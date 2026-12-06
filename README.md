@@ -101,3 +101,7 @@ Hosted run 47679952082 failed to compile src/reconcile.rs:35 because `101..=>` w
 ## Toroidal Genesis — AaaA to ZzzZ
 
 Visual constitution: continuous clockwise toroidal maelstrom, three colored helical currents, 26 longitudinal meridians and a 27-position axial reference (13 + 1 + 13). This is a geometric interpretation of the supplied notation, not a change to Genesis arithmetic or authenticated organic records. Canvas2D depth-sorted projection; native execution unchanged.
+
+## TOROID-001 — Axial traversal
+
+Map ordinal n to (n mod 27 - 13, floor(n/27)-13), with exact inverse and complementary negation. Native acquisition and browser hashing use the mapping without changing digest inputs. White marker shows next retained ordinal cell, not a physical simulation. Tests enumerate 729 cells in Rust and JS; existing digest parity remains required. ORGANIC-009 recovery expansion deferred.
