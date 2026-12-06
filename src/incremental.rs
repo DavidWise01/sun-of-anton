@@ -26,13 +26,15 @@ impl IncrementalStore{
  pub fn snapshot(&self)->Vec<u8>{self.channel.snapshot()}
  pub fn checkpoint(&self)->[u8;32]{self.channel.checkpoint()}
  pub fn issue(&self,e:Element,p:[u8;32])->R<Message>{if self.poisoned{return Err("HOLD: poisoned".into())}self.channel.issue(e,p).map_err(str::to_owned)}
- pub fn consume(&mut self,m:&Message)->R<[u8;32]>{
+ pub fn rolling_checkpoint(&self)->[u8;32]{self.channel.rolling_checkpoint()}
+ pub fn consume(&mut self,m:&Message)->R<[u8;32]>{self.consume_rolling(m)?;Ok(self.checkpoint())}
+ pub fn consume_rolling(&mut self,m:&Message)->R<[u8;32]>{
  if self.poisoned{return Err("HOLD: poisoned".into())}
  self.channel.validate(m).map_err(str::to_owned)?;
  self.poisoned=true;let record=m.canonical_record();let bytes=record.as_slice();let stage=self.root.join("stage");let target=self.root.join(format!("delta-{:04}.bin",self.ordinal+1));
  let mut f=OpenOptions::new().write(true).create_new(true).open(&stage).map_err(err)?;f.write_all(bytes).map_err(err)?;f.sync_all().map_err(err)?;
  fs::hard_link(&stage,&target).map_err(err)?;sync_dir(&self.root)?;if bounded(&target)?.as_slice()!=bytes{return Err("HOLD: readback".into())}
- fs::remove_file(&stage).map_err(err)?;sync_dir(&self.root)?;self.channel.consume(m).map_err(str::to_owned)?;self.ordinal+=1;self.poisoned=false;Ok(self.checkpoint())
+ fs::remove_file(&stage).map_err(err)?;sync_dir(&self.root)?;self.channel.consume(m).map_err(str::to_owned)?;self.ordinal+=1;self.poisoned=false;Ok(self.rolling_checkpoint())
  }
  pub fn close(self)->R<()>{if self.poisoned{return Err("HOLD: poisoned".into())}fs::remove_file(self.root.join("writer.lock")).map_err(err)?;sync_dir(&self.root)}
 }
@@ -60,4 +62,10 @@ mod index_tests{
  let mut h=Sha256::new();h.update(b"ANTON/ORGANIC/HISTORY/2");h.update(&bytes);let expected:[u8;32]=h.finalize().into();assert_eq!(c.checkpoint(),expected);
  }}
  }
+}
+
+#[cfg(test)]
+mod rolling_store_tests{
+ use super::*;
+ #[test]fn rolling_publication(){let p=std::env::temp_dir().join(format!("anton-roll-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));fs::create_dir(&p).unwrap();let k=[[1;32],[2;32],[3;32]];let mut c=Channel::new(k).unwrap();let mut s=IncrementalStore::open(&p,k,c.checkpoint()).unwrap();for e in crate::ELEMENTS{let m=c.issue(e,[9;32]).unwrap();c.consume(&m).unwrap();assert_eq!(s.consume_rolling(&m).unwrap(),c.rolling_checkpoint());}assert_eq!(s.checkpoint(),c.checkpoint());s.close().unwrap();let s=IncrementalStore::open(&p,k,c.checkpoint()).unwrap();assert_eq!(s.rolling_checkpoint(),c.rolling_checkpoint());s.close().unwrap();fs::remove_dir_all(p).unwrap();}
 }
