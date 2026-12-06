@@ -81,3 +81,7 @@ Separate Unix incremental store publishes one 100-byte delta per admission, reco
 ## ORGANIC-005 — Incremental Metabolic Index
 
 Separate nonmutating frontier validation and canonical fixed-record encoding from admission. Incremental store validates before publishing and consumes only after synchronized exact readback, without restoring the entire channel on every write. Checkpoint hashing streams the canonical header and records without allocating a full snapshot; because the count precedes the records, legacy checkpoint computation still scans history. Retained history remains bounded but resident. Full-capacity frontier/encoding/checkpoint parity test added. Trusted directory, cooperative lock and independent custody limitations unchanged.
+
+## ORGANIC-006 — Hegemonic Rolling Commitment
+
+Parallel domain-separated SHA-256 rolling head advances only on accepted messages, binding global admission order. Restore reconstructs it from unchanged ORGAN002 records. IncrementalStore::consume_rolling returns the rolling head without a full canonical scan; existing consume retains its legacy checkpoint return semantics. Canonical checkpoint remains required on open. Tests cover all 3072 advances and replay stability, global order, and file-backed reopen. No independent checkpoint custody or measured latency claim.
