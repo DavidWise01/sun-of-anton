@@ -89,3 +89,7 @@ Parallel domain-separated SHA-256 rolling head advances only on accepted message
 ## ORGANIC-007 — Dual Commitment Admission
 
 DualCheckpoint binds record count, canonical digest and rolling digest. Strict restore_dual/open_dual paths replay authenticated history and compare all three fields. Existing legacy entry points remain available for compatibility; dual admission is opt-in. Tests cover 528 single-bit mutations, reordered and stale histories, and interrupted file publication. Failed dual open retains the cooperative lock for assessment. Independently retained commitments and crash recovery remain unresolved.
+
+## ORGANIC-008 — Interrupted Metabolic Recovery
+
+Read-only Unix reconciliation inspects a trusted, quiescent incremental archive without acquiring or deleting its lock or modifying evidence. Replays contiguous published records, compares an expected dual checkpoint at its retained prefix, and classifies stage as absent, partial, oversized, duplicate tip, valid successor or conflict. A valid successor is authenticated bytes, not proof of prior synchronization. Lock presence does not prove owner liveness. Concurrent changes are not excluded; no recovery authorization is granted. Tests cover all 100 partial lengths and six stage classifications, anchor mismatch and gaps.
