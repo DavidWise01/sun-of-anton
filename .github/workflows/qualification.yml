@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo test --all-targets
+      - run: cargo run --example checkpoint
+      - run: node tests/parity.mjs
   publish:
     needs: qualify
     runs-on: ubuntu-latest
