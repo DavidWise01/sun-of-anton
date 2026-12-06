@@ -73,3 +73,7 @@ Canonical ORGAN002 history retains consumed messages in admission order: 10-byte
 ## ORGANIC-003 — Persistent Elemental Inheritance
 
 Unix cooperative store uses create-new writer lock, bounded full-history receipt files, staged sync, no-overwrite hard-link publication, directory sync and exact readback. Open requires caller-held expected checkpoint, contiguous receipts and prefix replay. Explicit close releases lock; failed recovery or abandoned lock remains HOLD for manual assessment. Full snapshots per receipt cost at most 472043520 bytes of receipt payloads (excluding filesystem overhead). No automatic lock reclamation or proven power-loss durability. Trusted directory and cooperating writers required; no independent custody. Browser remains Genesis-only.
+
+## ORGANIC-004 — Conservation of Historical Substance
+
+Separate Unix incremental store publishes one 100-byte delta per admission, reconstructing ORGAN002 canonical history via ordered authenticated replay. Existing full-snapshot archive remains untouched and supported. Payload ceiling 307200 bytes; canonical export 307210 bytes. Tests compare 81 admissions against legacy store and reopen, reject gaps, and check capacity arithmetic. Write path still reconstructs the snapshot in memory; no automatic migration, crash recovery, or independent custody claim. Browser remains Genesis-only.
