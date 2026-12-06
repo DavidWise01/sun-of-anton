@@ -671,3 +671,36 @@ mod collective_tests{
  let id=origin_id([-13,13,13]).unwrap();let mut t=Trajectory::new([-13,13,13]).unwrap();a.retain(id,&t.snapshot(),t.commitment()).unwrap();let before=a.collective();t.pulse().unwrap();a.retain(id,&t.snapshot(),t.commitment()).unwrap();assert_ne!(a.collective(),before);
  }
 }
+
+pub const TREE_DEPTH:usize=9;
+pub const TREE_NODES:usize=29524;
+fn tree_leaf(id:u16,value:Option<[u8;32]>)->[u8;32]{
+ let mut b=b"ANTON/TOROID/12/LEAF".to_vec();b.extend(id.to_be_bytes());b.push(value.is_some() as u8);if let Some(v)=value{b.extend(v)}digest(&b)
+}
+fn tree_parent(level:u8,children:&[[u8;32]])->[u8;32]{
+ let mut b=b"ANTON/TOROID/12/NODE".to_vec();b.push(level);for c in children{b.extend(c)}digest(&b)
+}
+pub struct TernaryTree{levels:Vec<Vec<[u8;32]>>}
+impl TernaryTree{
+ pub fn from_registry(reg:&TrajectoryRegistry)->Self{
+ let mut levels=vec![(0..ORIGIN_COUNT as u16).map(|id|tree_leaf(id,reg.get(id).map(Trajectory::commitment))).collect::<Vec<_>>()];
+ for level in 1..=TREE_DEPTH{let next=levels[level-1].chunks_exact(3).map(|c|tree_parent(level as u8,c)).collect();levels.push(next);}
+ Self{levels}
+ }
+ pub fn root(&self)->[u8;32]{self.levels[TREE_DEPTH][0]}
+ pub fn node_count(&self)->usize{self.levels.iter().map(Vec::len).sum()}
+ pub fn canonical_nodes(&self)->Vec<u8>{let mut b=Vec::with_capacity(TREE_NODES*32);for level in &self.levels{for node in level{b.extend(node)}}b}
+}
+#[cfg(test)]
+mod tree_tests{
+ use super::*;
+ #[test]fn dimensions_and_domains(){
+ let mut r=TrajectoryRegistry::default();let empty=TernaryTree::from_registry(&r);
+ assert_eq!(empty.node_count(),TREE_NODES);assert_eq!(empty.canonical_nodes().len(),944768);
+ for level in 0..=TREE_DEPTH{assert_eq!(empty.levels[level].len(),3usize.pow((9-level) as u32));}
+ assert_ne!(tree_leaf(0,None),tree_leaf(1,None));assert_ne!(tree_leaf(0,None),tree_leaf(0,Some([0;32])));
+ let t=Trajectory::new(origin_labels(9841).unwrap()).unwrap();r.retain(9841,&t.snapshot(),t.commitment()).unwrap();
+ let occupied=TernaryTree::from_registry(&r);assert_ne!(empty.root(),occupied.root());
+ for level in 0..=TREE_DEPTH{assert_eq!(empty.levels[level].iter().zip(&occupied.levels[level]).filter(|(a,b)|a!=b).count(),1);}
+ }
+}
