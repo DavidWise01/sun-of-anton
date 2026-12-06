@@ -145,3 +145,43 @@ mod inheritance_tests {
         assert_eq!(Anton::restore(&Anton::default().snapshot()).unwrap().cycles(),0);
     }
 }
+
+pub const REVOLUTION: usize = 360;
+pub const SECTOR: usize = 120;
+pub fn periodic_tick(cycles: usize) -> usize { cycles % REVOLUTION + 1 }
+pub fn periodic_element(tick: usize) -> Option<Element> {
+    if !(1..=REVOLUTION).contains(&tick) { return None; }
+    Some(ELEMENTS[(tick-1)/SECTOR])
+}
+#[derive(Default)]
+pub struct Machina { running: bool }
+impl Machina {
+    pub fn start(&mut self) { self.running=true; }
+    pub fn pause(&mut self) { self.running=false; }
+    pub fn running(&self) -> bool { self.running }
+    pub fn pulse(&mut self, engine: &mut Anton) -> Result<Option<[u8;32]>, &'static str> {
+        if !self.running { return Ok(None); }
+        match engine.step() {
+            Ok(r) => { if engine.cycles() == CAPACITY { self.pause(); } Ok(Some(r)) }
+            Err(e) => { self.pause(); Err(e) }
+        }
+    }
+}
+#[cfg(test)]
+mod machina_tests {
+    use super::*;
+    #[test] fn periodic_partition() {
+        let mut counts=[0;3];
+        for t in 1..=360 { counts[periodic_element(t).unwrap().index()]+=1; }
+        assert_eq!(counts,[120;3]);
+        assert_eq!(periodic_tick(359),360); assert_eq!(periodic_tick(360),1);
+        assert_eq!(periodic_element(0),None); assert_eq!(periodic_element(361),None);
+    }
+    #[test] fn pause_resume_capacity() {
+        let mut m=Machina::default(); let mut a=Anton::default();
+        assert_eq!(m.pulse(&mut a),Ok(None)); m.start(); assert!(m.pulse(&mut a).unwrap().is_some());
+        m.pause(); let before=a.snapshot(); assert_eq!(m.pulse(&mut a),Ok(None)); assert_eq!(before,a.snapshot());
+        m.start(); for _ in 1..CAPACITY { assert!(m.pulse(&mut a).unwrap().is_some()); }
+        assert!(!m.running()); m.start(); assert!(m.pulse(&mut a).is_err()); assert!(!m.running());
+    }
+}
