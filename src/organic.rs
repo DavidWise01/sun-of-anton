@@ -19,11 +19,14 @@ impl Channel {
  let mut m=Message{sender,receiver:successor(sender),ordinal:self.next[i],payload,prior:self.heads[i],tag:[0;32]};
  m.tag=mac(&self.keys[i],&m).finalize().into_bytes().into();Ok(m)
  }
- pub fn consume(&mut self,m:&Message)->Result<(),&'static str>{
+ pub fn validate(&self,m:&Message)->Result<(),&'static str>{
  let i=m.sender.index();
  if m.receiver!=successor(m.sender)||m.ordinal!=self.next[i]||m.ordinal as usize>=CAPACITY||m.prior!=self.heads[i]{return Err("HOLD: frontier")}
  mac(&self.keys[i],m).verify_slice(&m.tag).map_err(|_|"HOLD: authentication")?;
- self.history.push(m.clone());self.heads[i]=m.tag;self.next[i]+=1;Ok(())
+ Ok(())
+ }
+ pub fn consume(&mut self,m:&Message)->Result<(),&'static str>{
+ self.validate(m)?;let i=m.sender.index();self.history.push(m.clone());self.heads[i]=m.tag;self.next[i]+=1;Ok(())
  }
  pub fn consumed(&self,sender:Element)->u16{self.next[sender.index()]}
 }
@@ -40,7 +43,7 @@ pub const HISTORY_MAX:usize=10+3*CAPACITY*RECORD_BYTES;
 impl Channel {
  pub fn snapshot(&self)->Vec<u8>{
  let mut out=b"ORGAN002".to_vec();out.extend_from_slice(&(self.history.len() as u16).to_be_bytes());
- for m in &self.history{out.extend_from_slice(&[m.sender.index() as u8,m.receiver.index() as u8]);out.extend_from_slice(&m.ordinal.to_be_bytes());out.extend_from_slice(&m.payload);out.extend_from_slice(&m.prior);out.extend_from_slice(&m.tag);}
+ for m in &self.history{out.extend_from_slice(&m.canonical_record());}
  out
  }
  pub fn restore(keys:[[u8;32];3],bytes:&[u8])->Result<Self,&'static str>{
@@ -55,7 +58,7 @@ impl Channel {
  c.consume(&m)?;
  } Ok(c)
  }
- pub fn checkpoint(&self)->[u8;32]{use sha2::Digest;let mut h=Sha256::new();h.update(b"ANTON/ORGANIC/HISTORY/2");h.update(self.snapshot());h.finalize().into()}
+ pub fn checkpoint(&self)->[u8;32]{use sha2::Digest;let mut h=Sha256::new();h.update(b"ANTON/ORGANIC/HISTORY/2");h.update(b"ORGAN002");h.update((self.history.len() as u16).to_be_bytes());for m in &self.history{h.update(m.canonical_record());}h.finalize().into()}
  pub fn restore_checked(keys:[[u8;32];3],bytes:&[u8],expected:[u8;32])->Result<Self,&'static str>{
  let c=Self::restore(keys,bytes)?;if c.checkpoint()!=expected{return Err("HOLD: checkpoint")}Ok(c)
  }
@@ -74,4 +77,11 @@ mod history_tests{
  }
  #[test]fn continuation(){let mut c=Channel::new(KEYS).unwrap();let m=c.issue(Element::Hydrogen,[4;32]).unwrap();c.consume(&m).unwrap();let mut r=Channel::restore(KEYS,&c.snapshot()).unwrap();assert!(r.consume(&m).is_err());let next=c.issue(Element::Hydrogen,[5;32]).unwrap();c.consume(&next).unwrap();r.consume(&next).unwrap();assert_eq!(r.snapshot(),c.snapshot());}
  #[test]fn tamper_and_truncation(){let mut c=Channel::new(KEYS).unwrap();let m=c.issue(Element::Hydrogen,[4;32]).unwrap();c.consume(&m).unwrap();let b=c.snapshot();for i in 0..b.len(){let mut x=b.clone();x[i]^=1;assert!(Channel::restore(KEYS,&x).is_err());assert!(Channel::restore(KEYS,&b[..i]).is_err());}assert!(Channel::restore_checked(KEYS,&b,[0;32]).is_err());assert!(Channel::restore([[9;32],[2;32],[3;32]],&b).is_err());}
+}
+
+impl Message {
+ pub fn canonical_record(&self)->[u8;100]{
+ let mut r=[0;100];r[0]=self.sender.index() as u8;r[1]=self.receiver.index() as u8;
+ r[2..4].copy_from_slice(&self.ordinal.to_be_bytes());r[4..36].copy_from_slice(&self.payload);r[36..68].copy_from_slice(&self.prior);r[68..100].copy_from_slice(&self.tag);r
+ }
 }
