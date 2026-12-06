@@ -97,3 +97,7 @@ Read-only Unix reconciliation inspects a trusted, quiescent incremental archive 
 ## ORGANIC-008R — Compiler correction
 
 Hosted run 47679952082 failed to compile src/reconcile.rs:35 because `101..=>` was parsed as an inclusive range followed by `>`. Insert one space: `101.. =>`. No classification semantics or historical storage formats changed. ORGANIC-009 remains gated on successful qualification. See the Actions run for actual results.
+
+## Toroidal Genesis — AaaA to ZzzZ
+
+Visual constitution: continuous clockwise toroidal maelstrom, three colored helical currents, 26 longitudinal meridians and a 27-position axial reference (13 + 1 + 13). This is a geometric interpretation of the supplied notation, not a change to Genesis arithmetic or authenticated organic records. Canvas2D depth-sorted projection; native execution unchanged.
