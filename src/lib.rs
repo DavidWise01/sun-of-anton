@@ -534,3 +534,37 @@ mod homeostasis_tests{
  assert_eq!(Calvin::homeostatic_pulse([0,14,0]),None);
  }
 }
+
+pub const TRAJECTORY_MAX:usize=8+3+1+13*6;
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Trajectory{initial:[i8;3],current:[i8;3],receipts:Vec<[i8;6]>}
+impl Trajectory{
+ pub fn new(a:[i8;3])->Option<Self>{Calvin::pressure(a)?;Some(Self{initial:a,current:a,receipts:Vec::new()})}
+ pub fn current(&self)->[i8;3]{self.current}
+ pub fn pulse(&mut self)->Option<[i8;6]>{
+ let d=Calvin::pressure(self.current)?;if d==0||self.receipts.len()>=13{return None}
+ let b=Calvin::homeostatic_pulse(self.current)?;
+ let r=[self.receipts.len() as i8+1,d.signum(),b[0],b[1],b[2],Calvin::pressure(b)?];
+ self.receipts.push(r);self.current=b;Some(r)
+ }
+ pub fn snapshot(&self)->Vec<u8>{
+ let mut b=b"TOROID08".to_vec();b.extend(self.initial.map(|v|v as u8));b.push(self.receipts.len() as u8);
+ for r in &self.receipts{b.extend(r.map(|v|v as u8));}b
+ }
+ pub fn restore(b:&[u8])->Option<Self>{
+ if b.len()<12||b.len()>TRAJECTORY_MAX||&b[..8]!=b"TOROID08"{return None}
+ let count=b[11] as usize;if count>13||b.len()!=12+6*count{return None}
+ let mut t=Self::new([b[8] as i8,b[9] as i8,b[10] as i8])?;
+ for r in b[12..].chunks_exact(6){if t.pulse()?.map(|v|v as u8).as_slice()!=r{return None}}Some(t)
+ }
+ pub fn commitment(&self)->[u8;32]{let mut b=b"ANTON/TOROID/8".to_vec();b.extend(self.snapshot());digest(&b)}
+ pub fn restore_checked(b:&[u8],expected:[u8;32])->Option<Self>{let t=Self::restore(b)?;if t.commitment()==expected{Some(t)}else{None}}
+}
+#[cfg(test)]
+mod trajectory_tests{
+ use super::*;
+ #[test]fn every_prefix(){let mut prefixes=0;for h in -13i8..=13{for o in -13i8..=13{for n in -13i8..=13{
+ let mut t=Trajectory::new([h,o,n]).unwrap();loop{let b=t.snapshot();assert_eq!(Trajectory::restore_checked(&b,t.commitment()),Some(t.clone()));prefixes+=1;if t.pulse().is_none(){break}}
+ }}}assert_eq!(prefixes,152361);}
+ #[test]fn mutation_and_capacity(){let mut t=Trajectory::new([-13,13,13]).unwrap();for _ in 0..13{assert!(t.pulse().is_some());}let b=t.snapshot();assert_eq!(b.len(),TRAJECTORY_MAX);assert!(t.pulse().is_none());assert_eq!(t.snapshot(),b);for i in 0..b.len(){assert!(Trajectory::restore(&b[..i]).is_none());for bit in 0..8{let mut bad=b.clone();bad[i]^=1<<bit;assert!(Trajectory::restore_checked(&bad,t.commitment()).is_none());}}}
+}
