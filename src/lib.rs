@@ -787,3 +787,40 @@ mod succession_tests{
  for _ in 0..13{let old=t.clone();let prior=tree.root();let proof=tree.proof(id).unwrap();t.pulse().unwrap();r.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&r,id).unwrap();let next=tree.root();let b=succession_receipt(id,Some(&old),&t,&proof,prior,next).unwrap();assert!(verify_succession(&b,Some(&old),&t,prior,next));assert!(succession_receipt(id,Some(&t),&old,&proof,next,prior).is_none());assert!(succession_receipt(id,Some(&t),&t,&proof,next,next).is_none());}
  }
 }
+
+pub const SUCCESSION_CAPACITY:usize=1024;
+pub const LEDGER_RECORD_BYTES:usize=SUCCESSION_BYTES+2+90+90;
+pub struct SuccessionLedger{initial:[u8;32],root:[u8;32],head:[u8;32],records:Vec<Vec<u8>>}
+impl SuccessionLedger{
+ pub fn new(initial:[u8;32])->Self{let mut b=b"ANTON/TOROID/16/GENESIS".to_vec();b.extend(initial);Self{initial,root:initial,head:digest(&b),records:Vec::new()}}
+ pub fn head(&self)->[u8;32]{self.head}
+ pub fn root(&self)->[u8;32]{self.root}
+ pub fn len(&self)->usize{self.records.len()}
+ pub fn append(&mut self,receipt:&[u8],old:Option<&Trajectory>,next:&Trajectory)->Option<()>{
+ if self.len()>=SUCCESSION_CAPACITY||receipt.len()!=SUCCESSION_BYTES{return None}
+ let root:[u8;32]=receipt[107..139].try_into().ok()?;
+ if !verify_succession(receipt,old,next,self.root,root){return None}
+ let a=old.map(Trajectory::snapshot).unwrap_or_default();let b=next.snapshot();
+ let mut record=receipt.to_vec();record.push(a.len() as u8);record.extend(a);record.push(b.len() as u8);record.extend(b);
+ let mut input=b"ANTON/TOROID/16/STEP".to_vec();input.extend(self.head);input.extend(&record);
+ self.head=digest(&input);self.root=root;self.records.push(record);Some(())
+ }
+ pub fn snapshot(&self)->Vec<u8>{let mut b=b"TOROID16".to_vec();b.extend(self.initial);b.extend((self.len() as u16).to_be_bytes());for r in &self.records{b.extend(r)}b}
+ pub fn restore(bytes:&[u8],expected:[u8;32])->Option<Self>{
+ if bytes.len()<42||bytes.len()>42+SUCCESSION_CAPACITY*LEDGER_RECORD_BYTES||&bytes[..8]!=b"TOROID16"{return None}
+ let mut l=Self::new(bytes[8..40].try_into().ok()?);let count=u16::from_be_bytes(bytes[40..42].try_into().ok()?) as usize;if count>SUCCESSION_CAPACITY{return None}
+ let mut at=42;for _ in 0..count{let receipt=bytes.get(at..at+SUCCESSION_BYTES)?;at+=SUCCESSION_BYTES;
+ let n=*bytes.get(at)? as usize;at+=1;if n>90{return None}let a=bytes.get(at..at+n)?;at+=n;let old=if n==0{None}else{Some(Trajectory::restore(a)?)};
+ let n=*bytes.get(at)? as usize;at+=1;if n>90{return None}let next=Trajectory::restore(bytes.get(at..at+n)?)?;at+=n;l.append(receipt,old.as_ref(),&next)?;}
+ if at!=bytes.len()||l.head!=expected{return None}Some(l)
+ }
+}
+#[cfg(test)]
+mod ledger16_tests{
+ use super::*;
+ #[test]fn capacity_and_replay(){
+ let mut reg=TrajectoryRegistry::default();let mut tree=TernaryTree::from_registry(&reg);let mut ledger=SuccessionLedger::new(tree.root());
+ for id in 0..=1024u16{let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();let prior=tree.root();let p=tree.proof(id).unwrap();reg.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&reg,id).unwrap();let r=succession_receipt(id,None,&t,&p,prior,tree.root()).unwrap();if id==1024{let before=ledger.snapshot();assert!(ledger.append(&r,None,&t).is_none());assert_eq!(ledger.snapshot(),before);}else{assert!(ledger.append(&r,None,&t).is_some());assert!(ledger.append(&r,None,&t).is_none());}}
+ assert_eq!(ledger.len(),1024);let bytes=ledger.snapshot();let restored=SuccessionLedger::restore(&bytes,ledger.head()).unwrap();assert_eq!(restored.snapshot(),bytes);assert_eq!(restored.root(),ledger.root());assert!(SuccessionLedger::restore(&bytes,[0;32]).is_none());assert!(SuccessionLedger::restore(&bytes[..bytes.len()-1],ledger.head()).is_none());
+ }
+}
