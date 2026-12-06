@@ -1,0 +1,48 @@
+//! Linux/Unix cooperative, append-only publication laboratory.
+use crate::{Element,organic::{Channel,Message,HISTORY_MAX}};
+pub const ARCHIVE_MAX:usize=3072*100;
+use std::{fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf}};
+type R<T>=Result<T,String>;
+fn err(e:std::io::Error)->String{format!("HOLD: {e}")}
+fn bounded(p:&Path)->R<Vec<u8>>{let mut b=Vec::new();File::open(p).map_err(err)?.take((HISTORY_MAX+1) as u64).read_to_end(&mut b).map_err(err)?;if b.len()>HISTORY_MAX{return Err("HOLD: oversized".into())}Ok(b)}
+fn sync_dir(p:&Path)->R<()>{File::open(p).map_err(err)?.sync_all().map_err(err)}
+pub struct IncrementalStore{root:PathBuf,keys:[[u8;32];3],channel:Channel,ordinal:usize,poisoned:bool,_lock:File}
+impl IncrementalStore{
+ pub fn open(root:&Path,keys:[[u8;32];3],expected:[u8;32])->R<Self>{
+ let lock=OpenOptions::new().write(true).create_new(true).open(root.join("writer.lock")).map_err(err)?;
+ // A failed acquisition/reconciliation deliberately leaves the lock for inspection.
+ let mut c=Channel::new(keys).map_err(str::to_owned)?;let mut ordinal=0;
+ if root.join("stage").exists(){return Err("HOLD: interrupted publication".into())}
+ let mut names=Vec::new();
+ for e in fs::read_dir(root).map_err(err)?{let e=e.map_err(err)?;let n=e.file_name().into_string().map_err(|_|"HOLD: filename".to_owned())?;if n=="writer.lock"{continue}if !n.starts_with("delta-")||!n.ends_with(".bin"){return Err("HOLD: unknown file".into())}names.push(n);}
+ if names.len()>3072{return Err("HOLD: capacity".into())}names.sort();
+ for n in names{ordinal+=1;if n!=format!("delta-{ordinal:04}.bin"){return Err("HOLD: gap".into())}
+ let bytes=bounded(&root.join(n))?;if bytes.len()!=100{return Err("HOLD: record length".into())}
+ let sender=*crate::ELEMENTS.get(bytes[0] as usize).ok_or("HOLD: sender")?;let receiver=*crate::ELEMENTS.get(bytes[1] as usize).ok_or("HOLD: receiver")?;
+ let m=Message{sender,receiver,ordinal:u16::from_be_bytes([bytes[2],bytes[3]]),payload:bytes[4..36].try_into().unwrap(),prior:bytes[36..68].try_into().unwrap(),tag:bytes[68..100].try_into().unwrap()};c.consume(&m).map_err(str::to_owned)?;}
+ if c.checkpoint()!=expected{return Err("HOLD: retained checkpoint mismatch".into())}
+ Ok(Self{root:root.to_owned(),keys,channel:c,ordinal,poisoned:false,_lock:lock})
+ }
+ pub fn snapshot(&self)->Vec<u8>{self.channel.snapshot()}
+ pub fn checkpoint(&self)->[u8;32]{self.channel.checkpoint()}
+ pub fn issue(&self,e:Element,p:[u8;32])->R<Message>{if self.poisoned{return Err("HOLD: poisoned".into())}self.channel.issue(e,p).map_err(str::to_owned)}
+ pub fn consume(&mut self,m:&Message)->R<[u8;32]>{
+ if self.poisoned{return Err("HOLD: poisoned".into())}
+ let mut next=Channel::restore(self.keys,&self.channel.snapshot()).map_err(str::to_owned)?;next.consume(m).map_err(str::to_owned)?;
+ self.poisoned=true;let snapshot=next.snapshot();let bytes=&snapshot[snapshot.len()-100..];let stage=self.root.join("stage");let target=self.root.join(format!("delta-{:04}.bin",self.ordinal+1));
+ let mut f=OpenOptions::new().write(true).create_new(true).open(&stage).map_err(err)?;f.write_all(bytes).map_err(err)?;f.sync_all().map_err(err)?;
+ fs::hard_link(&stage,&target).map_err(err)?;sync_dir(&self.root)?;if bounded(&target)?.as_slice()!=bytes{return Err("HOLD: readback".into())}
+ fs::remove_file(&stage).map_err(err)?;sync_dir(&self.root)?;self.channel=next;self.ordinal+=1;self.poisoned=false;Ok(self.checkpoint())
+ }
+ pub fn close(self)->R<()>{if self.poisoned{return Err("HOLD: poisoned".into())}fs::remove_file(self.root.join("writer.lock")).map_err(err)?;sync_dir(&self.root)}
+}
+
+#[cfg(test)]
+mod tests{
+use super::*;use crate::persistence::Store;
+const K:[[u8;32];3]=[[1;32],[2;32],[3;32]];
+fn fixture(s:&str)->PathBuf{let p=std::env::temp_dir().join(format!("anton-delta-{s}-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));fs::create_dir(&p).unwrap();p}
+#[test]fn archive_parity(){let p=fixture("old");let q=fixture("new");let initial=Channel::new(K).unwrap().checkpoint();let mut old=Store::open(&p,K,initial).unwrap();let mut new=IncrementalStore::open(&q,K,initial).unwrap();let mut tip=initial;let mut last=None;for n in 0..27{for e in crate::ELEMENTS{let m=old.issue(e,[n;32]).unwrap();tip=old.consume(&m).unwrap();assert_eq!(new.consume(&m).unwrap(),tip);last=Some(m);}}assert_eq!(new.snapshot().len(),8110);old.close().unwrap();new.close().unwrap();let mut reopened=IncrementalStore::open(&q,K,tip).unwrap();assert!(reopened.consume(&last.unwrap()).is_err());assert_eq!(reopened.checkpoint(),tip);reopened.close().unwrap();let total:u64=fs::read_dir(&q).unwrap().map(|e|e.unwrap().metadata().unwrap().len()).sum();assert_eq!(total,8100);fs::remove_dir_all(p).unwrap();fs::remove_dir_all(q).unwrap();}
+#[test]fn interrupted_and_gap(){let p=fixture("gap");fs::write(p.join("delta-0002.bin"),[0;100]).unwrap();assert!(IncrementalStore::open(&p,K,Channel::new(K).unwrap().checkpoint()).is_err());assert!(p.join("delta-0002.bin").exists());fs::remove_dir_all(p).unwrap();}
+#[test]fn capacity_math(){assert_eq!(ARCHIVE_MAX,307200);assert_eq!(ARCHIVE_MAX+10,HISTORY_MAX);}
+}
