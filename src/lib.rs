@@ -824,3 +824,22 @@ mod ledger16_tests{
  assert_eq!(ledger.len(),1024);let bytes=ledger.snapshot();let restored=SuccessionLedger::restore(&bytes,ledger.head()).unwrap();assert_eq!(restored.snapshot(),bytes);assert_eq!(restored.root(),ledger.root());assert!(SuccessionLedger::restore(&bytes,[0;32]).is_none());assert!(SuccessionLedger::restore(&bytes[..bytes.len()-1],ledger.head()).is_none());
  }
 }
+
+impl SuccessionLedger{
+ pub fn inherit(&mut self,bytes:&[u8],expected:[u8;32])->Option<()>{
+ let next=Self::restore(bytes,expected)?;
+ if next.initial!=self.initial||!next.records.starts_with(&self.records){return None}
+ *self=next;Some(())
+ }
+}
+#[cfg(test)]
+mod restoration17_tests{
+ use super::*;
+ #[test]fn retained_prefix_and_wrong_anchor(){
+ let mut reg=TrajectoryRegistry::default();let mut tree=TernaryTree::from_registry(&reg);let mut ledger=SuccessionLedger::new(tree.root());let mut saved=SuccessionLedger::new(tree.root());
+ let mut history=vec![(ledger.snapshot(),ledger.head())];
+ for id in 0..=13u16{let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();let prior=tree.root();let p=tree.proof(id).unwrap();reg.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&reg,id).unwrap();let r=succession_receipt(id,None,&t,&p,prior,tree.root()).unwrap();ledger.append(&r,None,&t).unwrap();let bytes=ledger.snapshot();saved.inherit(&bytes,ledger.head()).unwrap();assert_eq!(saved.snapshot(),bytes);history.push((bytes,ledger.head()));}
+ let before=saved.snapshot();for (bytes,head) in &history[..14]{assert!(saved.inherit(bytes,*head).is_none());assert_eq!(saved.snapshot(),before);}
+ let other=SuccessionLedger::new([7;32]);assert!(saved.inherit(&other.snapshot(),other.head()).is_none());assert!(saved.inherit(&before,[0;32]).is_none());assert_eq!(saved.snapshot(),before);
+ }
+}
