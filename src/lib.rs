@@ -348,3 +348,23 @@ mod genesis_tests {
         assert_eq!(a.snapshot(),before);
     }
 }
+
+#[cfg(test)]
+mod root009_tests {
+    use super::*;
+    #[test] fn every_continuation_boundary() {
+        let mut full=Anton::default();
+        for _ in 0..CAPACITY { full.step().unwrap(); }
+        let bytes=full.snapshot();
+        for n in 0..=CAPACITY {
+            let mut prefix=bytes[..12+96*n].to_vec();
+            prefix[8..12].copy_from_slice(&(n as u32).to_be_bytes());
+            let mut a=Anton::restore(&prefix).unwrap();
+            assert_eq!(a.snapshot(),prefix);
+            if n<CAPACITY {
+                assert_eq!(a.step().unwrap(),full.memory().read(Element::Nitrogen)[n]);
+                for e in ELEMENTS { assert_eq!(a.memory().read(e)[n],full.memory().read(e)[n]); }
+            } else { assert!(a.step().is_err()); assert_eq!(a.snapshot(),bytes); }
+        }
+    }
+}
