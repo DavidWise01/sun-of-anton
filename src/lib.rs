@@ -370,3 +370,6 @@ mod root009_tests {
 }
 
 pub mod organic;
+
+#[cfg(unix)]
+pub mod persistence;
