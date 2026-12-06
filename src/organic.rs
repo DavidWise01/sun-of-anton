@@ -1,0 +1,36 @@
+use crate::{Element,CAPACITY};
+use hmac::{Hmac,Mac};
+use sha2::Sha256;
+type Tag=Hmac<Sha256>;
+#[derive(Clone,Debug)]
+pub struct Message { pub sender: Element,pub receiver: Element,pub ordinal:u16,pub payload:[u8;32],pub prior:[u8;32],pub tag:[u8;32] }
+fn successor(e:Element)->Element { match e {Element::Hydrogen=>Element::Oxygen,Element::Oxygen=>Element::Nitrogen,Element::Nitrogen=>Element::Hydrogen} }
+fn mac(key:&[u8;32],m:&Message)->Tag {
+ let mut h=Tag::new_from_slice(key).expect("fixed key");h.update(b"ANTON/ORGANIC/1");h.update(&[m.sender.index() as u8,m.receiver.index() as u8]);h.update(&m.ordinal.to_be_bytes());h.update(&m.payload);h.update(&m.prior);h
+}
+pub struct Channel { keys:[[u8;32];3], next:[u16;3], heads:[[u8;32];3] }
+impl Channel {
+ pub fn new(keys:[[u8;32];3])->Result<Self,&'static str>{
+ if keys.iter().any(|k|*k==[0;32])||keys[0]==keys[1]||keys[0]==keys[2]||keys[1]==keys[2]{return Err("HOLD: keys")}
+ Ok(Self{keys,next:[0;3],heads:[[0;32];3]})
+ }
+ pub fn issue(&self,sender:Element,payload:[u8;32])->Result<Message,&'static str>{
+ let i=sender.index();if self.next[i] as usize>=CAPACITY{return Err("HOLD: capacity")}
+ let mut m=Message{sender,receiver:successor(sender),ordinal:self.next[i],payload,prior:self.heads[i],tag:[0;32]};
+ m.tag=mac(&self.keys[i],&m).finalize().into_bytes().into();Ok(m)
+ }
+ pub fn consume(&mut self,m:&Message)->Result<(),&'static str>{
+ let i=m.sender.index();
+ if m.receiver!=successor(m.sender)||m.ordinal!=self.next[i]||m.ordinal as usize>=CAPACITY||m.prior!=self.heads[i]{return Err("HOLD: frontier")}
+ mac(&self.keys[i],m).verify_slice(&m.tag).map_err(|_|"HOLD: authentication")?;
+ self.heads[i]=m.tag;self.next[i]+=1;Ok(())
+ }
+ pub fn consumed(&self,sender:Element)->u16{self.next[sender.index()]}
+}
+#[cfg(test)]
+mod tests{
+ use super::*; use crate::ELEMENTS;
+ #[test]fn bounded_channels(){let mut c=Channel::new([[1;32],[2;32],[3;32]]).unwrap();for e in ELEMENTS{for _ in 0..CAPACITY{let m=c.issue(e,[7;32]).unwrap();assert!(c.consume(&m).is_ok());assert!(c.consume(&m).is_err());}assert!(c.issue(e,[7;32]).is_err());}}
+ #[test]fn mutation(){let mut c=Channel::new([[1;32],[2;32],[3;32]]).unwrap();let m=c.issue(Element::Hydrogen,[7;32]).unwrap();for field in 0..6{let mut x=m.clone();match field{0=>x.receiver=Element::Nitrogen,1=>x.ordinal=1,2=>x.payload[0]^=1,3=>x.prior[0]^=1,4=>x.tag[0]^=1,_=>x.sender=Element::Oxygen};assert!(c.consume(&x).is_err());assert_eq!(c.consumed(Element::Hydrogen),0);}assert!(c.consume(&m).is_ok());}
+ #[test]fn key_separation(){assert!(Channel::new([[1;32],[1;32],[3;32]]).is_err());assert!(Channel::new([[0;32],[2;32],[3;32]]).is_err());}
+}
