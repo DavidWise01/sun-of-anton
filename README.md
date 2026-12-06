@@ -121,3 +121,7 @@ H=v+u, O=v, N=v-u modulo 27. Each cross-family pair intersects once because 2 is
 ## TOROID-005 — Calvin Equilibrium Regulation
 
 Calvin derives O=14(H+N) modulo 27 and regulates only the oxygen label. Every valid triple maps to a coherent triple; regulation is idempotent and complement symmetric. Native and JavaScript tests enumerate 729 opposing pairs and 19683 regulatory states per runtime. An independent browser control allows direct adjustment and balancing without mutating metabolic history. Existing canonical snapshots and digest scheduling remain unchanged.
+
+## TOROID-006 — Constitutional Equilibrium Pressure
+
+Signed pressure is the balanced representative of equilibrium oxygen minus observed oxygen, in [-13,13]. Enumerate all 19683 triples per runtime. Each correction occurs exactly 729 times; signed sum 0, absolute sum 132678, squared sum 1194102. Complement negates pressure; regulation clears pressure. Browser meter observes the independent geometry laboratory, not canonical history. TOROID-004R qualification succeeded but Pages deployment failed; TOROID-005 subsequently qualified and deployed. Historical workflow outcomes remain distinct. ORGANIC-009 remains deferred.
