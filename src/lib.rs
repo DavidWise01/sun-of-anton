@@ -408,3 +408,20 @@ mod circulation_tests{
  use super::*;
  #[test]fn periodic_neighbors(){for n in 0..CELLS{let a=toroidal_cell(n).unwrap();let ns=toroidal_neighbors(a).unwrap();let x=n%27;let y=n/27;let expected=[(x+1)%27+27*y,(x+26)%27+27*y,x+27*((y+1)%27),x+27*((y+26)%27)];for i in 0..4{assert_eq!(toroidal_ordinal(ns[i]),Some(expected[i]));assert_eq!(toroidal_neighbors(ns[i]).unwrap()[i^1],a);assert_eq!(toroidal_neighbors([-a[0],-a[1]]).unwrap()[i^1],[-ns[i][0],-ns[i][1]]);}}assert_eq!(toroidal_neighbors([14,0]),None);}
 }
+
+pub const WINDING_PERIOD:usize=27;
+/// One positive longitudinal step, and a poloidal step set by polarity.
+pub fn toroidal_wind(a:[i8;2],e:Element)->Option<[i8;2]>{
+ let ns=toroidal_neighbors(a)?;
+ let b=ns[0];
+ Some(match e{Element::Hydrogen=>toroidal_neighbors(b)?[3],Element::Oxygen=>b,Element::Nitrogen=>toroidal_neighbors(b)?[2]})
+}
+pub fn winding_path(a:[i8;2],e:Element)->Option<[[i8;2];WINDING_PERIOD]>{
+ toroidal_ordinal(a)?;let mut p=[[0;2];WINDING_PERIOD];let mut at=a;
+ for v in &mut p{*v=at;at=toroidal_wind(at,e)?;}Some(p)
+}
+#[cfg(test)]
+mod winding_tests{
+ use super::*;
+ #[test]fn all_windings(){for n in 0..CELLS{let a=toroidal_cell(n).unwrap();for e in ELEMENTS{let p=winding_path(a,e).unwrap();let mut seen=[false;CELLS];let q=winding_path([-a[0],-a[1]],e).unwrap();for k in 0..WINDING_PERIOD{let id=toroidal_ordinal(p[k]).unwrap();assert!(!seen[id]);seen[id]=true;assert_eq!(toroidal_wind(p[k],e),Some(p[(k+1)%27]));let w=|x:i16| ((x+13).rem_euclid(27)-13) as i8;assert_eq!(p[k],[w(a[0] as i16+k as i16),w(a[1] as i16+k as i16*e.polarity() as i16)]);assert_eq!(q[(27-k)%27],[-p[k][0],-p[k][1]]);}}}assert!(winding_path([14,0],Element::Hydrogen).is_none());}
+}
