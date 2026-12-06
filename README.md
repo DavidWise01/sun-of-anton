@@ -85,3 +85,7 @@ Separate nonmutating frontier validation and canonical fixed-record encoding fro
 ## ORGANIC-006 — Hegemonic Rolling Commitment
 
 Parallel domain-separated SHA-256 rolling head advances only on accepted messages, binding global admission order. Restore reconstructs it from unchanged ORGAN002 records. IncrementalStore::consume_rolling returns the rolling head without a full canonical scan; existing consume retains its legacy checkpoint return semantics. Canonical checkpoint remains required on open. Tests cover all 3072 advances and replay stability, global order, and file-backed reopen. No independent checkpoint custody or measured latency claim.
+
+## ORGANIC-007 — Dual Commitment Admission
+
+DualCheckpoint binds record count, canonical digest and rolling digest. Strict restore_dual/open_dual paths replay authenticated history and compare all three fields. Existing legacy entry points remain available for compatibility; dual admission is opt-in. Tests cover 528 single-bit mutations, reordered and stale histories, and interrupted file publication. Failed dual open retains the cooperative lock for assessment. Independently retained commitments and crash recovery remain unresolved.
