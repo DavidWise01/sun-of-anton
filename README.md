@@ -49,3 +49,7 @@ Typed native acquisition and evaluation values pass through Hydrogen, Oxygen and
 ## ROOT-006 — Calvin
 
 Native admission verifies equal lane lengths and reserves one complete triad. Cooperative callbacks can reject at four checkpoints before any append; browser pause cancels before persistence at asynchronous hash boundaries. A committed triad is not rolled back. Existing snapshots and storage key remain unchanged. No crash-atomic disk persistence or independent custody claim.
+
+## ROOT-007 — Hegomon
+
+Checkpoint SHA-256 binds the canonical ANTON003 snapshot under ANTON/CHECKPOINT/1. Native verification replays ancestry and checks the retained head. Browser exports canonical binary snapshots after replay and stale-storage checks. CI compares 3072 digests using actual browser elemental functions under Node WebCrypto, not a full browser UI test. Checkpoints are not independently retained or signed; valid-prefix rollback remains possible.
