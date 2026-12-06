@@ -502,3 +502,35 @@ mod pressure_tests{
  assert_eq!(Calvin::pressure([0,14,0]),None);
  }
 }
+
+impl Calvin {
+ /// One signed homeostatic pulse; zero pressure is a fixed point.
+ pub fn homeostatic_pulse(labels:[i8;3])->Option<[i8;3]>{
+ let d=Self::pressure(labels)?;
+ Some([labels[0],axis_wrap(labels[1] as i16+d.signum() as i16),labels[2]])
+ }
+}
+#[cfg(test)]
+mod homeostasis_tests{
+ use super::*;
+ #[test]fn exhaustive_convergence(){
+ let mut transitions=0usize;let mut histogram=[0usize;14];
+ for h in -13i8..=13{for o in -13i8..=13{for n in -13i8..=13{
+ let initial=[h,o,n];let mut a=initial;
+ let length=Calvin::pressure(a).unwrap().unsigned_abs() as usize;
+ histogram[length]+=1;
+ for _ in 0..length{
+ let d=Calvin::pressure(a).unwrap();let b=Calvin::homeostatic_pulse(a).unwrap();
+ assert_eq!(Calvin::pressure(b),Some(d-d.signum()));
+ assert_eq!([b[0],b[2]],[h,n]);
+ assert_eq!(Calvin::homeostatic_pulse([-a[0],-a[1],-a[2]]),Some([-b[0],-b[1],-b[2]]));
+ a=b;transitions+=1;
+ }
+ assert_eq!(Some(a),Calvin::regulate(initial));
+ assert_eq!(Calvin::homeostatic_pulse(a),Some(a));
+ }}}
+ assert_eq!(transitions,132678);assert_eq!(histogram[0],729);
+ assert!(histogram[1..].iter().all(|&n|n==1458));
+ assert_eq!(Calvin::homeostatic_pulse([0,14,0]),None);
+ }
+}
