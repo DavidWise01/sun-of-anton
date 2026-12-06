@@ -77,3 +77,7 @@ Unix cooperative store uses create-new writer lock, bounded full-history receipt
 ## ORGANIC-004 — Conservation of Historical Substance
 
 Separate Unix incremental store publishes one 100-byte delta per admission, reconstructing ORGAN002 canonical history via ordered authenticated replay. Existing full-snapshot archive remains untouched and supported. Payload ceiling 307200 bytes; canonical export 307210 bytes. Tests compare 81 admissions against legacy store and reopen, reject gaps, and check capacity arithmetic. Write path still reconstructs the snapshot in memory; no automatic migration, crash recovery, or independent custody claim. Browser remains Genesis-only.
+
+## ORGANIC-005 — Incremental Metabolic Index
+
+Separate nonmutating frontier validation and canonical fixed-record encoding from admission. Incremental store validates before publishing and consumes only after synchronized exact readback, without restoring the entire channel on every write. Checkpoint hashing streams the canonical header and records without allocating a full snapshot; because the count precedes the records, legacy checkpoint computation still scans history. Retained history remains bounded but resident. Full-capacity frontier/encoding/checkpoint parity test added. Trusted directory, cooperative lock and independent custody limitations unchanged.
