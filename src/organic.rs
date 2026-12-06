@@ -8,11 +8,11 @@ fn successor(e:Element)->Element { match e {Element::Hydrogen=>Element::Oxygen,E
 fn mac(key:&[u8;32],m:&Message)->Tag {
  let mut h=Tag::new_from_slice(key).expect("fixed key");h.update(b"ANTON/ORGANIC/1");h.update(&[m.sender.index() as u8,m.receiver.index() as u8]);h.update(&m.ordinal.to_be_bytes());h.update(&m.payload);h.update(&m.prior);h
 }
-pub struct Channel { keys:[[u8;32];3], next:[u16;3], heads:[[u8;32];3], history:Vec<Message> }
+pub struct Channel { keys:[[u8;32];3], next:[u16;3], heads:[[u8;32];3], history:Vec<Message>, rolling:[u8;32] }
 impl Channel {
  pub fn new(keys:[[u8;32];3])->Result<Self,&'static str>{
  if keys.iter().any(|k|*k==[0;32])||keys[0]==keys[1]||keys[0]==keys[2]||keys[1]==keys[2]{return Err("HOLD: keys")}
- Ok(Self{keys,next:[0;3],heads:[[0;32];3],history:Vec::new()})
+ Ok(Self{keys,next:[0;3],heads:[[0;32];3],history:Vec::new(),rolling:rolling_genesis()})
  }
  pub fn issue(&self,sender:Element,payload:[u8;32])->Result<Message,&'static str>{
  let i=sender.index();if self.next[i] as usize>=CAPACITY{return Err("HOLD: capacity")}
@@ -26,7 +26,7 @@ impl Channel {
  Ok(())
  }
  pub fn consume(&mut self,m:&Message)->Result<(),&'static str>{
- self.validate(m)?;let i=m.sender.index();self.history.push(m.clone());self.heads[i]=m.tag;self.next[i]+=1;Ok(())
+ self.validate(m)?;let i=m.sender.index();self.rolling=rolling_step(self.rolling,&m.canonical_record());self.history.push(m.clone());self.heads[i]=m.tag;self.next[i]+=1;Ok(())
  }
  pub fn consumed(&self,sender:Element)->u16{self.next[sender.index()]}
 }
@@ -84,4 +84,17 @@ impl Message {
  let mut r=[0;100];r[0]=self.sender.index() as u8;r[1]=self.receiver.index() as u8;
  r[2..4].copy_from_slice(&self.ordinal.to_be_bytes());r[4..36].copy_from_slice(&self.payload);r[36..68].copy_from_slice(&self.prior);r[68..100].copy_from_slice(&self.tag);r
  }
+}
+
+pub fn rolling_genesis()->[u8;32]{use sha2::Digest;Sha256::digest(b"ANTON/ORGANIC/ROLLING/6/GENESIS").into()}
+pub fn rolling_step(prior:[u8;32],record:&[u8;100])->[u8;32]{use sha2::Digest;let mut h=Sha256::new();h.update(b"ANTON/ORGANIC/ROLLING/6");h.update(prior);h.update(record);h.finalize().into()}
+impl Channel {
+ pub fn rolling_checkpoint(&self)->[u8;32]{self.rolling}
+ pub fn verify_rolling(&self,expected:[u8;32])->Result<(),&'static str>{if self.rolling!=expected{return Err("HOLD: rolling checkpoint")}Ok(())}
+}
+#[cfg(test)]
+mod rolling_tests {
+ use super::*;const K:[[u8;32];3]=[[1;32],[2;32],[3;32]];
+ #[test]fn full_frontier(){let mut c=Channel::new(K).unwrap();let mut r=rolling_genesis();for n in 0..CAPACITY{for e in crate::ELEMENTS{let m=c.issue(e,[(n%256)as u8;32]).unwrap();r=rolling_step(r,&m.canonical_record());c.consume(&m).unwrap();assert_eq!(c.rolling_checkpoint(),r);assert!(c.consume(&m).is_err());assert_eq!(c.rolling_checkpoint(),r);}}let restored=Channel::restore(K,&c.snapshot()).unwrap();assert_eq!(restored.rolling_checkpoint(),r);assert_eq!(restored.checkpoint(),c.checkpoint());}
+ #[test]fn global_order(){let mut a=Channel::new(K).unwrap();let mut b=Channel::new(K).unwrap();let h=a.issue(Element::Hydrogen,[1;32]).unwrap();let o=a.issue(Element::Oxygen,[2;32]).unwrap();a.consume(&h).unwrap();a.consume(&o).unwrap();b.consume(&o).unwrap();b.consume(&h).unwrap();assert_ne!(a.rolling_checkpoint(),b.rolling_checkpoint());assert!(b.verify_rolling(a.rolling_checkpoint()).is_err());}
 }
