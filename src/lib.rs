@@ -843,3 +843,32 @@ mod restoration17_tests{
  let other=SuccessionLedger::new([7;32]);assert!(saved.inherit(&other.snapshot(),other.head()).is_none());assert!(saved.inherit(&before,[0;32]).is_none());assert_eq!(saved.snapshot(),before);
  }
 }
+
+impl SuccessionLedger{
+ /// Prepare a verified append without modifying the input ledger or registry.
+ /// A storage adapter must atomically publish both outputs.
+ pub fn prepare_admission(&self,reg:&TrajectoryRegistry,id:u16,next:&Trajectory)->Option<(Vec<u8>,[u8;32])>{
+ if self.len()>=SUCCESSION_CAPACITY||origin_id(next.initial)?!=id{return None}
+ let tree=TernaryTree::from_registry(reg);if tree.root()!=self.root{return None}
+ let proof=tree.proof(id)?;let old=reg.get(id);
+ let mut index=id as usize;let mut node=tree_leaf(id,Some(next.commitment()));
+ for level in 0..TREE_DEPTH{let mut children=[[0;32];3];let mut j=0;for k in 0..3{children[k]=if k==index%3{node}else{let s=proof[level*2+j];j+=1;s};}node=tree_parent((level+1) as u8,&children);index/=3;}
+ let receipt=succession_receipt(id,old,next,&proof,self.root,node)?;
+ let mut candidate=Self::restore(&self.snapshot(),self.head)?;candidate.append(&receipt,old,next)?;
+ Some((candidate.snapshot(),candidate.head()))
+ }
+}
+#[cfg(test)]
+mod unified18_tests{
+ use super::*;
+ #[test]fn immutable_preparation(){
+ let mut reg=TrajectoryRegistry::default();let mut ledger=SuccessionLedger::new(TernaryTree::from_registry(&reg).root());let id=origin_id([-13,13,13]).unwrap();let mut t=Trajectory::new([-13,13,13]).unwrap();
+ for _ in 0..14{
+ let before=ledger.snapshot();let inventory=reg.inventory();
+ let (b,head)=ledger.prepare_admission(&reg,id,&t).unwrap();assert_eq!(ledger.snapshot(),before);assert_eq!(reg.inventory(),inventory);
+ let successor=SuccessionLedger::restore(&b,head).unwrap();reg.retain(id,&t.snapshot(),t.commitment()).unwrap();assert_eq!(successor.root(),TernaryTree::from_registry(&reg).root());assert!(ledger.prepare_admission(&reg,id,&t).is_none());ledger=successor;
+ assert!(ledger.prepare_admission(&reg,id,&t).is_none());t.pulse();
+ }
+ assert_eq!(ledger.len(),14);assert!(ledger.prepare_admission(&reg,id+1,&t).is_none());
+ }
+}
