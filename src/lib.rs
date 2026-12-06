@@ -373,3 +373,6 @@ pub mod organic;
 
 #[cfg(unix)]
 pub mod persistence;
+
+#[cfg(unix)]
+pub mod incremental;
