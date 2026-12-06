@@ -45,3 +45,7 @@ Native canonical binary snapshots retain all H/O/N triples, and restoration repl
 ## ROOT-005 — Icarium
 
 Typed native acquisition and evaluation values pass through Hydrogen, Oxygen and Nitrogen; the coordinator alone admits complete triads. The previous byte layout, snapshots and browser storage key remain unchanged. Native regression compares every elemental digest against the preceding algorithm over all 1024 cycles. Browser stages are separately named functions, not independent processes or authenticated agents. Native/browser parity is still unqualified.
+
+## ROOT-006 — Calvin
+
+Native admission verifies equal lane lengths and reserves one complete triad. Cooperative callbacks can reject at four checkpoints before any append; browser pause cancels before persistence at asynchronous hash boundaries. A committed triad is not rolled back. Existing snapshots and storage key remain unchanged. No crash-atomic disk persistence or independent custody claim.
