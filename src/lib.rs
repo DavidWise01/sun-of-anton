@@ -194,7 +194,7 @@ impl Evaluation {
 impl Hydrogen {
     pub fn acquire(n: usize, prior: [u8;32]) -> Result<Acquisition, &'static str> {
         if n >= CAPACITY { return Err("HOLD: ordinal"); }
-        let a=coordinate(n%CELLS).ok_or("coordinate")?;
+        let a=toroidal_digits(toroidal_cell(n%CELLS).ok_or("coordinate")?).ok_or("coordinate")?;
         let mut input=b"ANTON/H/1".to_vec();
         input.extend_from_slice(&(n as u64).to_be_bytes());
         input.extend_from_slice(&prior);
@@ -379,3 +379,21 @@ pub mod incremental;
 
 #[cfg(unix)]
 pub mod reconcile;
+
+pub const AXIS:usize=27;
+/// Two signed balanced-ternary triples, each spanning -13..=13.
+pub fn toroidal_cell(n:usize)->Option<[i8;2]>{
+ if n>=CELLS{return None} Some([(n%AXIS) as i8-13,(n/AXIS) as i8-13])
+}
+pub fn toroidal_ordinal(a:[i8;2])->Option<usize>{
+ if a.iter().any(|&v|!(-13..=13).contains(&v)){return None}
+ Some((a[0]+13) as usize+AXIS*(a[1]+13) as usize)
+}
+pub fn toroidal_digits(a:[i8;2])->Option<[i8;6]>{
+ let mut n=toroidal_ordinal(a)?;let mut d=[0;6];for v in &mut d{*v=(n%3) as i8-1;n/=3;}Some(d)
+}
+#[cfg(test)]
+mod toroidal_tests{
+ use super::*;
+ #[test]fn all_cells(){for n in 0..CELLS{let a=toroidal_cell(n).unwrap();assert_eq!(toroidal_ordinal(a),Some(n));assert_eq!(toroidal_digits(a),coordinate(n));assert_eq!(toroidal_cell(CELLS-1-n),Some([-a[0],-a[1]]));}assert_eq!(toroidal_cell(364),Some([0,0]));assert_eq!(toroidal_cell(729),None);assert_eq!(toroidal_ordinal([14,0]),None);}
+}
