@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sun of Anton · ROOT-004</title>
+<title>Sun of Anton · ROOT-005</title>
 <style>body{background:#05090b;color:#d4e9db;font:16px system-ui;max-width:900px;margin:auto;padding:24px}h1{color:#a8ff45;letter-spacing:.12em}a{color:#27d8ff}canvas{width:100%;height:auto}button{background:#14251b;color:#a8ff45;border:1px solid #77ff32;padding:10px}small{color:#aabdb0}</style>
-<h1>SUN OF ANTON</h1><p>ROOT-004 · Hegemonic. Diodic. Temporal.</p>
+<h1>SUN OF ANTON</h1><p>ROOT-005 · Hegemonic. Diodic. Temporal.</p>
 <canvas id="c" width="800" height="520" aria-label="Three clockwise elemental orbits surrounding Calvin"></canvas>
 <button id="pause">Pause / resume orbits</button> <button id="run" disabled>Start metabolism</button> <button id="halt">Pause metabolism</button><p id="clock">Reconciling periodic clock…</p>
 <p><span style="color:#ff9d32">H −1 · Somatic</span> · <span style="color:#84ff35">O 0 · Semantic</span> · <span style="color:#26d5ff">N +1 · Organic</span></p>
-<p>729 lattice cells · 364 complementary pairs · 3 × 1024 memory slots</p>
+<p>729 lattice cells · 364 complementary pairs · 3 × 1024 memory slots</p><p style="font-family:monospace"><span style="color:#ff9d32">ACQUIRE</span> → <span style="color:#84ff35">EVALUATE</span> → <span style="color:#26d5ff">SEAL</span> → AKASHA</p>
 <p><a href="https://github.com/DavidWise01/sun-of-anton">Git source and constitution</a></p>
 <small>Orbits are illustrative. The cycle button executes an independent browser implementation; Rust/WASM parity is not yet qualified.</small>
 <script>
@@ -22,7 +22,10 @@ const KEY='anton-root003',LOCK='anton-root003-writer',MAX=1024,enc=new TextEncod
 let rows=[],head=new Uint8Array(32),raw=null,hold=false,automatic=false,ready=false,busy=false;btn.disabled=true;const run=document.getElementById('run'),halt=document.getElementById('halt'),clock=document.getElementById('clock');run.onclick=()=>{if(ready&&!hold&&rows.length<MAX){automatic=true;run.disabled=true}};halt.onclick=()=>{automatic=false;run.disabled=!ready||hold||rows.length>=MAX};setInterval(()=>{if(automatic&&!busy&&!btn.disabled)btn.click()},600);
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 const hash=async(tag,...chunks)=>{const bytes=enc.encode(tag),all=new Uint8Array(bytes.length+chunks.reduce((s,c)=>s+c.length,0));all.set(bytes);let p=bytes.length;for(const c of chunks){all.set(c,p);p+=c.length}return new Uint8Array(await crypto.subtle.digest('SHA-256',all))};
-async function triad(n,prior,live=false){let k=n%729,a=new Uint8Array(6);for(let i=0;i<6;i++){a[i]=k%3;k=Math.floor(k/3)}const b=a.map(v=>2-v),ordinal=new Uint8Array(8);new DataView(ordinal.buffer).setBigUint64(0,BigInt(n));if(live)activeElement=0;const h=await hash('ANTON/H/1',ordinal,prior,a);if(live)activeElement=1;const o=await hash('ANTON/O/1',h,b);if(live)activeElement=2;const r=await hash('ANTON/N/1',prior,h,o);return {row:[hex(h),hex(o),hex(r)],head:r}}
+async function hydrogen(n,prior){if(!Number.isSafeInteger(n)||n<0||n>=MAX)throw Error('ordinal');let k=n%729,a=new Uint8Array(6);for(let i=0;i<6;i++){a[i]=k%3;k=Math.floor(k/3)}const ordinal=new Uint8Array(8);new DataView(ordinal.buffer).setBigUint64(0,BigInt(n));return {n,prior,a,h:await hash('ANTON/H/1',ordinal,prior,a)}}
+async function oxygen(h){const b=h.a.map(v=>2-v);if(h.a.some((v,i)=>v+b[i]!==2))throw Error('complement');return {h,o:await hash('ANTON/O/1',h.h,b)}}
+async function nitrogen(o){const {h}=o,r=await hash('ANTON/N/1',h.prior,h.h,o.o);return {row:[hex(h.h),hex(o.o),hex(r)],head:r}}
+async function triad(n,prior,live=false){if(live)activeElement=0;const h=await hydrogen(n,prior);if(live)activeElement=1;const o=await oxygen(h);if(live)activeElement=2;return nitrogen(o)}
 function show(){out.textContent='RETAINED '+rows.length+' / 1024\n'+(rows.length?rows.at(-1).map((v,i)=>['H ','O ','N '][i]+v).join('\n'):'GENESIS');btn.disabled=hold||rows.length>=MAX;const tick=rows.length%360+1;clock.textContent='NEXT TICK '+tick+' / 360 · '+['H','O','N'][Math.floor((tick-1)/120)]+' sector';if(rows.length>=MAX)automatic=false;run.disabled=!ready||hold||automatic||rows.length>=MAX}
 function fail(e){hold=true;automatic=false;run.disabled=true;btn.disabled=true;out.textContent='HOLD: '+e.message}
 async function restore(){if(!navigator.locks)throw Error('exclusive browser lock unavailable');raw=localStorage.getItem(KEY);if(raw!==null){if(raw.length>220000)throw Error('snapshot too large');const s=JSON.parse(raw);if(s.version!==3||!Array.isArray(s.rows)||s.rows.length>MAX)throw Error('snapshot schema');for(const row of s.rows){const t=await triad(rows.length,head);if(JSON.stringify(row)!==JSON.stringify(t.row))throw Error('ancestry');rows.push(t.row);head=t.head}}ready=true;show()}
