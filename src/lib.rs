@@ -452,3 +452,28 @@ mod interference_tests{
  for (p,q) in [(&hp,&op),(&hp,&np),(&op,&np)]{assert_eq!(p.iter().filter(|x|q.contains(*x)).count(),1);assert!(p.contains(&a)&&q.contains(&a));}
  }}assert_eq!(triadic_intersection([0,0,0]),Some([0,0]));assert_eq!(triadic_intersection([0,14,0]),None);}
 }
+
+impl Calvin {
+ pub fn equilibrium(h:i8,n:i8)->Option<i8>{Some(winding_intersection(h,n)?[1])}
+ pub fn regulate(labels:[i8;3])->Option<[i8;3]>{
+ if !(-13..=13).contains(&labels[1]){return None}
+ Some([labels[0],Self::equilibrium(labels[0],labels[2])?,labels[2]])
+ }
+}
+#[cfg(test)]
+mod equilibrium_tests{
+ use super::*;
+ #[test]fn every_regulation(){
+ for h in -13i8..=13{for n in -13i8..=13{
+ let o=Calvin::equilibrium(h,n).unwrap();
+ assert_eq!((h as i16+n as i16-2*o as i16).rem_euclid(27),0);
+ assert_eq!(Calvin::equilibrium(-h,-n),Some(-o));
+ for initial in -13i8..=13{
+ let b=Calvin::regulate([h,initial,n]).unwrap();
+ assert_eq!(b,[h,o,n]);assert_eq!(Calvin::regulate(b),Some(b));assert!(triadic_intersection(b).is_some());
+ }
+ }}
+ assert_eq!(Calvin::regulate([0,14,0]),None);
+ assert_eq!(Calvin::equilibrium(-14,0),None);
+ }
+}
