@@ -133,3 +133,7 @@ A pulse advances only Oxygen by the sign of its balanced modular pressure; zero 
 ## TOROID-008 — Homeostatic Temporal Inheritance
 
 Separate session trajectory: TOROID08 header, three signed initial labels, one count, up to thirteen six-byte receipts (ordinal, direction, resulting H/O/N, remaining signed pressure). Maximum 90 bytes. Replay reconstructs every pulse; SHA-256 domain ANTON/TOROID/8 binds the snapshot. Tests cover 152361 prefixes per runtime and 720 checked bit mutations of a maximal trajectory. Browser shows session receipts and digest, not independent custody or durable retention. Changing sliders begins a new trajectory; Genesis history unchanged. ORGANIC-009 remains deferred.
+
+## TOROID-009 — Hegemonic Temporal Closure
+
+Checked inheritance requires the same initial labels and an equal or extending receipt prefix. Native checkpoint example exports all 152361 trajectory prefixes with SHA-256 commitments for actual JavaScript byte parity. Browser explicit retention uses a separate localStorage key, cooperative Web Locks and exact readback; one retained lineage only. Retained bytes and digest share the same storage authority, so independent custody, power-loss durability and hostile-writer resistance are not established. Genesis ledger unchanged. ORGANIC-009 remains deferred.
