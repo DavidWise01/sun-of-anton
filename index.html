@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sun of Anton · ROOT-002</title>
+<title>Sun of Anton · ROOT-003</title>
 <style>body{background:#05090b;color:#d4e9db;font:16px system-ui;max-width:900px;margin:auto;padding:24px}h1{color:#a8ff45;letter-spacing:.12em}a{color:#27d8ff}canvas{width:100%;height:auto}button{background:#14251b;color:#a8ff45;border:1px solid #77ff32;padding:10px}small{color:#aabdb0}</style>
-<h1>SUN OF ANTON</h1><p>ROOT-002 · Hegemonic. Diodic. Temporal.</p>
+<h1>SUN OF ANTON</h1><p>ROOT-003 · Hegemonic. Diodic. Temporal.</p>
 <canvas id="c" width="800" height="520" aria-label="Three clockwise elemental orbits surrounding Calvin"></canvas>
 <button id="pause">Pause / resume</button>
 <p><span style="color:#ff9d32">H −1 · Somatic</span> · <span style="color:#84ff35">O 0 · Semantic</span> · <span style="color:#26d5ff">N +1 · Organic</span></p>
@@ -15,7 +15,18 @@ document.getElementById('pause').onclick=()=>paused=!paused;
 function draw(t){if(!paused)phase+=(Math.min(t-last,50)||0)*.0005;last=t;g.clearRect(0,0,800,520);
 const glow=g.createRadialGradient(400,260,4,400,260,100);glow.addColorStop(0,'#ffffff');glow.addColorStop(.22,'#86ff30');glow.addColorStop(1,'transparent');g.fillStyle=glow;g.fillRect(300,160,200,200);
 ['#ff9d32','#84ff35','#26d5ff'].forEach((color,i)=>{const r=115+i*55;g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=12;g.beginPath();g.ellipse(400,260,r,r*.8,0,0,Math.PI*2);g.stroke();for(let j=0;j<9;j++){let a=phase+j*2*Math.PI/9+i*2*Math.PI/3;g.fillStyle=color;g.beginPath();g.arc(400+r*Math.cos(a),260+r*.8*Math.sin(a),4,0,Math.PI*2);g.fill();}g.shadowBlur=0;});g.fillStyle='#06200b';g.font='bold 16px monospace';g.textAlign='center';g.fillText('0',400,265);requestAnimationFrame(draw);}requestAnimationFrame(draw);
-</script><button id="step">Execute metabolic cycle</button><pre id="receipt" style="white-space:pre-wrap;overflow-wrap:anywhere">Ready · 0 / 1024</pre>
+</script><button id="step">Execute metabolic cycle</button><pre id="receipt" style="white-space:pre-wrap;overflow-wrap:anywhere">Reconciling retained memory…</pre>
 <script>
-(()=>{let n=0,head=new Uint8Array(32),lanes=[[],[],[]],busy=false;const enc=new TextEncoder(),out=document.getElementById('receipt'),btn=document.getElementById('step');const hash=async(tag,...chunks)=>{let bytes=enc.encode(tag),length=bytes.length+chunks.reduce((s,c)=>s+c.length,0),all=new Uint8Array(length),p=bytes.length;all.set(bytes);for(const c of chunks){all.set(c,p);p+=c.length}return new Uint8Array(await crypto.subtle.digest('SHA-256',all))};const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');btn.onclick=async()=>{if(busy||n>=1024)return;busy=true;btn.disabled=true;try{let k=n%729,a=new Uint8Array(6);for(let i=0;i<6;i++){a[i]=k%3;k=Math.floor(k/3)}let b=a.map(v=>2-v),ordinal=new Uint8Array(8);new DataView(ordinal.buffer).setBigUint64(0,BigInt(n));let h=await hash('ANTON/H/1',ordinal,head,a),o=await hash('ANTON/O/1',h,b),r=await hash('ANTON/N/1',head,h,o);[h,o,r].forEach((v,i)=>lanes[i].push(hex(v)));head=r;n++;out.textContent='COMMITTED '+n+' / 1024\nH '+hex(h)+'\nO '+hex(o)+'\nN '+hex(r);}catch(e){out.textContent='HOLD: '+e.message}finally{busy=false;btn.disabled=n>=1024}}})();
+(()=>{
+const KEY='anton-root003',LOCK='anton-root003-writer',MAX=1024,enc=new TextEncoder(),out=document.getElementById('receipt'),btn=document.getElementById('step');
+let rows=[],head=new Uint8Array(32),raw=null,hold=false;btn.disabled=true;
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const hash=async(tag,...chunks)=>{const bytes=enc.encode(tag),all=new Uint8Array(bytes.length+chunks.reduce((s,c)=>s+c.length,0));all.set(bytes);let p=bytes.length;for(const c of chunks){all.set(c,p);p+=c.length}return new Uint8Array(await crypto.subtle.digest('SHA-256',all))};
+async function triad(n,prior){let k=n%729,a=new Uint8Array(6);for(let i=0;i<6;i++){a[i]=k%3;k=Math.floor(k/3)}const b=a.map(v=>2-v),ordinal=new Uint8Array(8);new DataView(ordinal.buffer).setBigUint64(0,BigInt(n));const h=await hash('ANTON/H/1',ordinal,prior,a),o=await hash('ANTON/O/1',h,b),r=await hash('ANTON/N/1',prior,h,o);return {row:[hex(h),hex(o),hex(r)],head:r}}
+function show(){out.textContent='RETAINED '+rows.length+' / 1024\n'+(rows.length?rows.at(-1).map((v,i)=>['H ','O ','N '][i]+v).join('\n'):'GENESIS');btn.disabled=hold||rows.length>=MAX}
+function fail(e){hold=true;btn.disabled=true;out.textContent='HOLD: '+e.message}
+async function restore(){if(!navigator.locks)throw Error('exclusive browser lock unavailable');raw=localStorage.getItem(KEY);if(raw!==null){if(raw.length>220000)throw Error('snapshot too large');const s=JSON.parse(raw);if(s.version!==3||!Array.isArray(s.rows)||s.rows.length>MAX)throw Error('snapshot schema');for(const row of s.rows){const t=await triad(rows.length,head);if(JSON.stringify(row)!==JSON.stringify(t.row))throw Error('ancestry');rows.push(t.row);head=t.head}}show()}
+btn.onclick=async()=>{if(hold||btn.disabled)return;btn.disabled=true;try{await navigator.locks.request(LOCK,async()=>{if(localStorage.getItem(KEY)!==raw)throw Error('stale writer; reload');if(rows.length>=MAX)throw Error('capacity');const t=await triad(rows.length,head),next=JSON.stringify({version:3,rows:[...rows,t.row]});localStorage.setItem(KEY,next);if(localStorage.getItem(KEY)!==next)throw Error('storage readback');raw=next;rows.push(t.row);head=t.head});show()}catch(e){fail(e)}};
+restore().catch(fail);
+})();
 </script></html>
