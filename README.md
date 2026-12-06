@@ -29,3 +29,7 @@ Run `cargo test` for native qualification once the Rust foundation is installed.
 Every iteration should commit source and HTML, verify qualification and Pages independently, and report unresolved gates. This is a new lineage; earlier Geometria evidence is not silently imported.
 
 .dlw
+
+## ROOT-002
+
+Deterministic complement workload, domain-separated SHA-256 H/O/N receipts, three preflighted in-memory appends, 1024-cycle ceiling. Browser implements the same byte layout independently; durable storage, authentication and cross-runtime parity remain unqualified. Pages requires repository Settings → Pages → Source: GitHub Actions.
