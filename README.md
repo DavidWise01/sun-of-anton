@@ -93,3 +93,7 @@ DualCheckpoint binds record count, canonical digest and rolling digest. Strict r
 ## ORGANIC-008 — Interrupted Metabolic Recovery
 
 Read-only Unix reconciliation inspects a trusted, quiescent incremental archive without acquiring or deleting its lock or modifying evidence. Replays contiguous published records, compares an expected dual checkpoint at its retained prefix, and classifies stage as absent, partial, oversized, duplicate tip, valid successor or conflict. A valid successor is authenticated bytes, not proof of prior synchronization. Lock presence does not prove owner liveness. Concurrent changes are not excluded; no recovery authorization is granted. Tests cover all 100 partial lengths and six stage classifications, anchor mismatch and gaps.
+
+## ORGANIC-008R — Compiler correction
+
+Hosted run 47679952082 failed to compile src/reconcile.rs:35 because `101..=>` was parsed as an inclusive range followed by `>`. Insert one space: `101.. =>`. No classification semantics or historical storage formats changed. ORGANIC-009 remains gated on successful qualification. See the Actions run for actual results.
