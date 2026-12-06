@@ -61,3 +61,7 @@ Canonical checkpoint import requires an explicitly supplied expected digest, ful
 ## ROOT-009 — Organic Genesis RC1
 
 All 1025 canonical prefix boundaries (0 through 1024 cycles) are exercised in native Rust and actual browser computation functions under Node WebCrypto. Each nonterminal continuation compares three elemental digests to the full reference history; terminal capacity must reject. Release candidate is source-committed, not a certified release. Full browser UI, crash durability and independent custody remain unqualified.
+
+## ORGANIC-001 — Elemental Symbiosis
+
+Native channel laboratory: H→O→N→H, distinct caller-provided nonzero HMAC-SHA256 keys, fixed 32-byte payload and predecessor, 1024 consumed messages per sender, strict ordinal and tag verification. Replays reject within a channel instance. This is not integrated into Genesis metabolism, does not persist across restart, and does not establish independent identity custody. Browser labels the native experiment without pretending to execute it.
