@@ -109,3 +109,7 @@ Map ordinal n to (n mod 27 - 13, floor(n/27)-13), with exact inverse and complem
 ## TOROID-002 — Periodic Maelstrom Circulation
 
 Four directed neighbors on Z27 × Z27, wrapping +13 to -13 and conversely. Rust and browser tests enumerate 2916 directed neighbor mappings each, including reversal and complement symmetry. Browser shows four green neighbors of the next white metabolic cell. Historical digest sequence and ordinal traversal remain unchanged; adjacency is not yet a new execution scheduler. ORGANIC-009 remains deferred.
+
+## TOROID-003 — Triadic Winding
+
+Discrete winding directions (1,-1), (1,0), (1,+1) on Z27 × Z27. Each orbit has 27 distinct cells, and each direction partitions the lattice into 27 disjoint orbits. Tests cover 59049 sampled positions per runtime with uniqueness, successor closure, modular formula and complementary reverse-index symmetry. Diagonal winding is a two-edge composite step, not a new single graph edge. Browser overlays exact discrete paths with continuous angular interpolation; existing Genesis digest scheduling and organic histories are unchanged. ORGANIC-009 remains deferred.
