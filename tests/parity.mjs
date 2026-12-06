@@ -23,3 +23,12 @@ await assert.rejects(decodeSnapshot(native,'00'.repeat(32)));
 const damaged=Buffer.from(native);damaged[12]^=1;
 await assert.rejects(decodeSnapshot(damaged,hex(await hash('ANTON/CHECKPOINT/1',damaged))));
 console.log('PASS: canonical import, 729-cycle prefix continuation, wrong checkpoint and corrupted ancestry rejection');
+
+for(let n=0;n<=1024;n++){
+  const p=Buffer.from(native.subarray(0,12+96*n));p.writeUInt32BE(n,8);
+  const r=await decodeSnapshot(p,hex(await hash('ANTON/CHECKPOINT/1',p)));
+  assert.equal(r.rows.length,n);
+  if(n<1024){const t=await triad(n,r.head);for(let j=0;j<3;j++)assert.equal(t.row[j],native.subarray(12+n*96+j*32,12+n*96+(j+1)*32).toString('hex'));}
+  else await assert.rejects(triad(n,r.head));
+}
+console.log('PASS: 1025 historical boundaries, 3072 next-element comparisons, capacity rejection');
