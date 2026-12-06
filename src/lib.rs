@@ -55,10 +55,17 @@ impl Anton {
     pub fn head(&self) -> [u8;32] { self.head }
     pub fn memory(&self) -> &Memory { &self.memory }
     pub fn step(&mut self) -> Result<[u8;32], &'static str> {
-        if ELEMENTS.iter().any(|&e| self.memory.read(e).len() >= CAPACITY) { return Err("HOLD: capacity"); }
+        self.step_with(|_| true)
+    }
+    pub fn step_with(&mut self, mut permit: impl FnMut(Element)->bool) -> Result<[u8;32], &'static str> {
+        Calvin::admit(self)?;
+        if !permit(Element::Hydrogen) { return Err("PAUSED"); }
         let acquired = Hydrogen::acquire(self.cycles, self.head)?;
+        if !permit(Element::Oxygen) { return Err("PAUSED"); }
         let evaluated = Oxygen::evaluate(acquired)?;
+        if !permit(Element::Nitrogen) { return Err("PAUSED"); }
         let [h,o,r] = Nitrogen::seal(evaluated);
+        if !permit(Element::Nitrogen) { return Err("PAUSED"); }
         // All three admissions preflighted; exclusive mutable borrow prevents concurrent mutation.
         for (e,d) in ELEMENTS.into_iter().zip([h,o,r]) { self.memory.append(e,d)?; }
         self.head=r; self.cycles+=1; Ok(r)
@@ -235,5 +242,43 @@ mod icarium_tests {
         assert_eq!(h.ordinal(),364); assert_eq!(h.coordinate(),[0;6]);
         let hd=h.commitment(); let o=Oxygen::evaluate(h).unwrap(); let od=o.commitment();
         let r=Nitrogen::seal(o); assert_eq!(r[0],hd); assert_eq!(r[1],od);
+    }
+}
+
+pub struct Calvin;
+impl Calvin {
+    pub fn remaining(engine: &Anton) -> Result<usize, &'static str> {
+        if engine.cycles > CAPACITY || ELEMENTS.iter().any(|&e|engine.memory.read(e).len()!=engine.cycles) {
+            return Err("HOLD: unbalanced memory");
+        }
+        Ok(CAPACITY-engine.cycles)
+    }
+    pub fn admit(engine: &Anton) -> Result<(), &'static str> {
+        if Self::remaining(engine)? == 0 { return Err("HOLD: capacity"); }
+        Ok(())
+    }
+}
+#[cfg(test)]
+mod calvin_tests {
+    use super::*;
+    #[test] fn interruption_conserves_history() {
+        for boundary in 0..4 {
+            let mut a=Anton::default(); a.step().unwrap(); let before=a.snapshot();
+            let mut calls=0;
+            assert_eq!(a.step_with(|_|{let ok=calls!=boundary;calls+=1;ok}),Err("PAUSED"));
+            assert_eq!(a.snapshot(),before);
+            let mut expected=Anton::restore(&before).unwrap();
+            assert_eq!(a.step(),expected.step());
+        }
+    }
+    #[test] fn remaining_budget() {
+        let mut a=Anton::default();
+        for n in 0..CAPACITY { assert_eq!(Calvin::remaining(&a),Ok(CAPACITY-n)); a.step().unwrap(); }
+        assert_eq!(Calvin::remaining(&a),Ok(0)); assert!(Calvin::admit(&a).is_err());
+    }
+    #[test] fn unbalanced_rejected() {
+        let mut a=Anton::default(); a.memory.append(Element::Hydrogen,[0;32]).unwrap();
+        assert!(Calvin::admit(&a).is_err()); assert!(a.step().is_err());
+        assert_eq!(a.memory.read(Element::Oxygen).len(),0);
     }
 }
