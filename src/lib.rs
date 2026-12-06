@@ -591,3 +591,49 @@ mod closure_tests{
  }
  #[test]fn divergent_and_wrong_commitment(){let mut t=Trajectory::new([-13,13,13]).unwrap();let other=Trajectory::new([13,-13,-13]).unwrap();let before=t.clone();assert!(t.inherit(&other.snapshot(),other.commitment()).is_none());assert!(t.inherit(&before.snapshot(),[0;32]).is_none());assert_eq!(t,before);}
 }
+
+pub const ORIGIN_COUNT:usize=27*27*27;
+pub fn origin_id(a:[i8;3])->Option<u16>{
+ Calvin::pressure(a)?;
+ Some((a[0] as i32+13+27*(a[1] as i32+13)+729*(a[2] as i32+13)) as u16)
+}
+pub fn origin_labels(id:u16)->Option<[i8;3]>{
+ let n=id as usize;if n>=ORIGIN_COUNT{return None}
+ Some([(n%27) as i8-13,((n/27)%27) as i8-13,(n/729) as i8-13])
+}
+#[derive(Default)]
+pub struct TrajectoryRegistry{entries:std::collections::BTreeMap<u16,Trajectory>}
+impl TrajectoryRegistry{
+ pub fn len(&self)->usize{self.entries.len()}
+ pub fn get(&self,id:u16)->Option<&Trajectory>{self.entries.get(&id)}
+ pub fn retain(&mut self,id:u16,b:&[u8],expected:[u8;32])->Option<()>{
+ let next=Trajectory::restore_checked(b,expected)?;
+ if origin_id(next.initial)?!=id{return None}
+ if let Some(old)=self.entries.get_mut(&id){return old.inherit(b,expected)}
+ if self.entries.len()>=ORIGIN_COUNT{return None}
+ self.entries.insert(id,next);Some(())
+ }
+}
+#[cfg(test)]
+mod registry_tests{
+ use super::*;
+ #[test]fn full_population(){
+ let mut r=TrajectoryRegistry::default();let mut total=0usize;
+ for id in 0..ORIGIN_COUNT as u16{
+ let a=origin_labels(id).unwrap();assert_eq!(origin_id(a),Some(id));
+ let mut t=Trajectory::new(a).unwrap();assert_eq!(r.retain(id,&t.snapshot(),t.commitment()),Some(()));
+ let before=t.clone();while t.pulse().is_some(){}
+ assert_eq!(r.retain(id,&t.snapshot(),t.commitment()),Some(()));
+ if before!=t{assert_eq!(r.retain(id,&before.snapshot(),before.commitment()),None);}
+ assert_eq!(r.get(id),Some(&t));total+=t.snapshot().len();
+ }
+ assert_eq!(r.len(),ORIGIN_COUNT);assert_eq!(total,1032264);
+ for id in 0..ORIGIN_COUNT as u16{let t=r.get(id).unwrap();assert_eq!(origin_id(t.initial),Some(id));assert_eq!(Calvin::pressure(t.current()),Some(0));}
+ assert_eq!(origin_labels(19683),None);
+ }
+ #[test]fn identity_and_commitment_isolation(){
+ let mut r=TrajectoryRegistry::default();let t=Trajectory::new([0,0,0]).unwrap();let id=origin_id([0,0,0]).unwrap();
+ assert!(r.retain(id+1,&t.snapshot(),t.commitment()).is_none());assert!(r.retain(id,&t.snapshot(),[0;32]).is_none());assert_eq!(r.len(),0);
+ assert_eq!(r.retain(id,&t.snapshot(),t.commitment()),Some(()));assert_eq!(r.len(),1);
+ }
+}
