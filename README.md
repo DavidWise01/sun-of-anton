@@ -149,3 +149,7 @@ Canonical inventory is a big-endian u16 count followed by ascending u16 origin I
 ## TOROID-012 — Recursive Ternary Commitment Tree
 
 Fixed 19683 indexed leaves, nine internal levels, 29524 total nodes. SHA-256 leaf domain ANTON/TOROID/12/LEAF binds u16 big-endian origin ID and occupancy byte, followed by the 32-byte trajectory commitment only when occupied. Internal domain ANTON/TOROID/12/NODE binds u8 level and three ordered child hashes. Native exporter emits 944768 bytes in leaf-to-root level order and a separate root. JavaScript compares all node bytes with native output. Empty versus single occupied registry changes exactly one node per level. Browser computes both flat and tree roots under the existing read-only scan. No incremental update implementation, proofs or independent custody yet. Genesis history unchanged.
+
+## TOROID-013 — Diodic Inclusion Proof
+
+A proof is 18 ordered 32-byte sibling commitments, 576 bytes, leaf-to-root. Origin ID determines each ternary child position. Verification binds the selected ID and occupied commitment or empty flag to a caller-supplied root. Full-population inclusion and false absence tests cover all 19683 origins per runtime; an empty-center fixture receives 4608 single-bit mutations per runtime, plus JavaScript length checks. Browser scan displays selected proof against its observed root, not an independent historical root. Existing flat commitment and Genesis history unchanged. Corrective workflow #120 passed after attempt-specific artifact naming.
