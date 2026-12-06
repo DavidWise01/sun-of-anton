@@ -704,3 +704,27 @@ mod tree_tests{
  for level in 0..=TREE_DEPTH{assert_eq!(empty.levels[level].iter().zip(&occupied.levels[level]).filter(|(a,b)|a!=b).count(),1);}
  }
 }
+
+pub const PROOF_BYTES:usize=18*32;
+impl TernaryTree{
+ pub fn proof(&self,id:u16)->Option<[[u8;32];18]>{
+ origin_labels(id)?;let mut index=id as usize;let mut p=[[0;32];18];
+ for level in 0..TREE_DEPTH{let base=index/3*3;let mut j=0;for k in 0..3{if k!=index%3{p[level*2+j]=self.levels[level][base+k];j+=1;}}index/=3;}
+ Some(p)
+ }
+}
+pub fn verify_origin_proof(id:u16,value:Option<[u8;32]>,proof:&[[u8;32];18],root:[u8;32])->bool{
+ if origin_labels(id).is_none(){return false}
+ let mut index=id as usize;let mut node=tree_leaf(id,value);
+ for level in 0..TREE_DEPTH{let mut children=[[0;32];3];let mut j=0;for k in 0..3{children[k]=if k==index%3{node}else{let s=proof[level*2+j];j+=1;s};}node=tree_parent((level+1) as u8,&children);index/=3;}
+ node==root
+}
+#[cfg(test)]
+mod proof_tests{
+ use super::*;
+ #[test]fn all_origins(){let mut r=TrajectoryRegistry::default();for id in 0..ORIGIN_COUNT as u16{let mut t=Trajectory::new(origin_labels(id).unwrap()).unwrap();while t.pulse().is_some(){}r.retain(id,&t.snapshot(),t.commitment()).unwrap();}
+ let tree=TernaryTree::from_registry(&r);let root=tree.root();for id in 0..ORIGIN_COUNT as u16{let p=tree.proof(id).unwrap();assert!(verify_origin_proof(id,r.get(id).map(Trajectory::commitment),&p,root));assert!(!verify_origin_proof(id,None,&p,root));}
+ assert!(tree.proof(19683).is_none());}
+ #[test]fn empty_and_mutated_proof(){let r=TrajectoryRegistry::default();let tree=TernaryTree::from_registry(&r);let root=tree.root();let p=tree.proof(9841).unwrap();assert!(verify_origin_proof(9841,None,&p,root));assert!(!verify_origin_proof(9840,None,&p,root));assert!(!verify_origin_proof(9841,Some([0;32]),&p,root));
+ for i in 0..18{for j in 0..32{for bit in 0..8{let mut bad=p;bad[i][j]^=1<<bit;assert!(!verify_origin_proof(9841,None,&bad,root));}}}}
+}
