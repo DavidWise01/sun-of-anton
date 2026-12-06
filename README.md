@@ -137,3 +137,7 @@ Separate session trajectory: TOROID08 header, three signed initial labels, one c
 ## TOROID-009 — Hegemonic Temporal Closure
 
 Checked inheritance requires the same initial labels and an equal or extending receipt prefix. Native checkpoint example exports all 152361 trajectory prefixes with SHA-256 commitments for actual JavaScript byte parity. Browser explicit retention uses a separate localStorage key, cooperative Web Locks and exact readback; one retained lineage only. Retained bytes and digest share the same storage authority, so independent custody, power-loss durability and hostile-writer resistance are not established. Genesis ledger unchanged. ORGANIC-009 remains deferred.
+
+## TOROID-010 — Recursive Maelstrom Inheritance
+
+Origin identity is H+13 + 27(O+13) + 729(N+13), in [0,19682]. Native in-memory registry and JavaScript registry qualify all 19683 origins, checked prefix replacement, rollback and identity isolation. Completed population contains 1032264 canonical snapshot bytes excluding indexing and commitments. Browser uses one localStorage key per origin under cooperative Web Locks, retains legacy TOROID-009 key unchanged, and provides explicit import. Browser capacity is quota-dependent; no full-population persistence claim, no independent custody or native durable registry yet. Genesis history unchanged.
