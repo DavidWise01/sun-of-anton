@@ -376,3 +376,6 @@ pub mod persistence;
 
 #[cfg(unix)]
 pub mod incremental;
+
+#[cfg(unix)]
+pub mod reconcile;
