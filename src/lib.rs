@@ -42,3 +42,51 @@ mod tests {
         }
     }
 }
+
+pub const ELEMENTS: [Element;3] = [Element::Hydrogen,Element::Oxygen,Element::Nitrogen];
+fn digest(bytes: &[u8]) -> [u8;32] {
+    use sha2::{Digest,Sha256};
+    Sha256::digest(bytes).into()
+}
+#[derive(Default)]
+pub struct Anton { memory: Memory, head: [u8;32], cycles: usize }
+impl Anton {
+    pub fn cycles(&self) -> usize { self.cycles }
+    pub fn head(&self) -> [u8;32] { self.head }
+    pub fn memory(&self) -> &Memory { &self.memory }
+    pub fn step(&mut self) -> Result<[u8;32], &'static str> {
+        if ELEMENTS.iter().any(|&e| self.memory.read(e).len() >= CAPACITY) { return Err("HOLD: capacity"); }
+        let n = self.cycles;
+        let a = coordinate(n % CELLS).ok_or("coordinate")?;
+        let b = coordinate(CELLS-1-n%CELLS).ok_or("complement")?;
+        if a.iter().zip(b).any(|(&x,y)| x+y != 0) { return Err("HOLD: complement"); }
+        let mut input = b"ANTON/H/1".to_vec();
+        input.extend_from_slice(&(n as u64).to_be_bytes());
+        input.extend_from_slice(&self.head);
+        input.extend(a.map(|x| (x+1) as u8));
+        let h = digest(&input);
+        let mut evaluation = b"ANTON/O/1".to_vec();
+        evaluation.extend_from_slice(&h);
+        evaluation.extend(b.map(|x| (x+1) as u8));
+        let o = digest(&evaluation);
+        let mut receipt = b"ANTON/N/1".to_vec();
+        receipt.extend_from_slice(&self.head);
+        receipt.extend_from_slice(&h);
+        receipt.extend_from_slice(&o);
+        let r = digest(&receipt);
+        // All three admissions preflighted; exclusive mutable borrow prevents concurrent mutation.
+        for (e,d) in ELEMENTS.into_iter().zip([h,o,r]) { self.memory.append(e,d)?; }
+        self.head=r; self.cycles+=1; Ok(r)
+    }
+}
+#[cfg(test)]
+mod metabolism_tests {
+    use super::*;
+    #[test] fn deterministic_and_bounded() {
+        let (mut a,mut b)=(Anton::default(),Anton::default());
+        for _ in 0..CAPACITY { let previous=a.head(); assert_eq!(a.step(),b.step()); assert_ne!(previous,a.head()); }
+        let head=a.head(); assert!(a.step().is_err()); assert_eq!(a.head(),head); assert_eq!(a.cycles(),CAPACITY);
+        for e in ELEMENTS { assert_eq!(a.memory().read(e),b.memory().read(e)); assert_eq!(a.memory().read(e).len(),CAPACITY); }
+    }
+    #[test] fn sha256_known_vector() { assert_eq!(digest(b"abc"),[0xba,0x78,0x16,0xbf,0x8f,0x01,0xcf,0xea,0x41,0x41,0x40,0xde,0x5d,0xae,0x22,0x23,0xb0,0x03,0x61,0xa3,0x96,0x17,0x7a,0x9c,0xb4,0x10,0xff,0x61,0xf2,0x00,0x15,0xad]); }
+}
