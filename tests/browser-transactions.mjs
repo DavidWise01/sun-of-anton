@@ -1,0 +1,28 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createServer} from 'node:http';
+const html=readFileSync('index.html','utf8');
+const start=html.indexOf('const hex=b=>'),end=html.indexOf('\nfunction show()',start);
+const storageStart=html.indexOf('function openUnified()'),storageEnd=html.indexOf('let unifiedBusy=',storageStart);
+assert(start>=0&&end>start&&storageStart>=0&&storageEnd>storageStart);
+const source="const enc=new TextEncoder(),MAX=1024;\n"+html.slice(start,end)+html.slice(storageStart,storageEnd)+"\nObject.assign(globalThis,{openUnified,readUnified,commitUnified,prepareUnified,encodeUnified,decodeUnified,ternaryTree,ledgerNew,trajectoryNew,trajectoryPulse,trajectorySnapshot,trajectoryRestore,hex});";
+const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>TOROID-019 qualification</title>')});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser;
+try{
+ browser=await chromium.launch({headless:true});const context=await browser.newContext(),url='http://127.0.0.1:'+server.address().port;
+ const a=await context.newPage(),b=await context.newPage();
+ for(const page of [a,b]){await page.goto(url);await page.addScriptTag({content:source});}
+ const prepared=await a.evaluate(async()=>{const records=new Map(),tree=await ternaryTree(records),ledger=await ledgerNew(tree[9][0]),t=trajectoryNew([-13,13,13]);const p=await prepareUnified(records,ledger,t);const first=await encodeUnified(p.records,p.ledger);const next=trajectoryRestore(trajectorySnapshot(t));trajectoryPulse(next);const q=await prepareUnified(p.records,p.ledger,next);const second=await encodeUnified(q.records,q.ledger);const alternative=await prepareUnified(p.records,p.ledger,trajectoryNew([0,0,0]));return {first,second,alternative:await encodeUnified(alternative.records,alternative.ledger)}});
+ const initial=await a.evaluate(async raw=>{const db=await openUnified();try{await commitUnified(db,undefined,raw);return await readUnified(db)}finally{db.close()}},prepared.first);assert.equal(initial,prepared.first);
+ const aborted=await a.evaluate(async raw=>{const db=await openUnified();try{await new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite'),q=tx.objectStore('state').put(raw,'current');q.onsuccess=()=>tx.abort();tx.onabort=resolve;tx.oncomplete=()=>reject(Error('abort unexpectedly committed'));tx.onerror=()=>reject(tx.error)});return await readUnified(db)}finally{db.close()}},prepared.second);assert.equal(aborted,prepared.first);
+ const compete=(page,next)=>page.evaluate(async ({prior,next})=>{const db=await openUnified();try{await commitUnified(db,prior,next);return 'committed'}catch(e){return e.message}finally{db.close()}},{prior:prepared.first,next});
+ const outcomes=await Promise.all([compete(a,prepared.second),compete(b,prepared.alternative)]);assert.equal(outcomes.filter(x=>x==='committed').length,1);assert.equal(outcomes.filter(x=>x==='stale transactional state').length,1);
+ const winner=outcomes[0]==='committed'?prepared.second:prepared.alternative;
+ await a.reload();await a.addScriptTag({content:source});
+ const restored=await a.evaluate(async()=>{const db=await openUnified();try{const raw=await readUnified(db),s=await decodeUnified(raw);return {raw,count:s.ledger.records.length,canonical:await encodeUnified(s.records,s.ledger)}}finally{db.close()}});assert.equal(restored.raw,winner);assert.equal(restored.canonical,winner);assert.equal(restored.count,2);
+ const stale=await compete(b,prepared.first);assert.equal(stale,'stale transactional state');
+ const final=await b.evaluate(async()=>{const db=await openUnified();try{return await readUnified(db)}finally{db.close()}});assert.equal(final,winner);
+ console.log('PASS: actual Chromium IndexedDB initial admission, abort after put, competing writers, reload replay, stale rejection, exact readback');
+}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
