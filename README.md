@@ -33,3 +33,7 @@ Every iteration should commit source and HTML, verify qualification and Pages in
 ## ROOT-002
 
 Deterministic complement workload, domain-separated SHA-256 H/O/N receipts, three preflighted in-memory appends, 1024-cycle ceiling. Browser implements the same byte layout independently; durable storage, authentication and cross-runtime parity remain unqualified. Pages requires repository Settings → Pages → Source: GitHub Actions.
+
+## ROOT-003 — Akasha
+
+Native canonical binary snapshots retain all H/O/N triples, and restoration replays every commitment before returning an engine. Browser JSON snapshots use localStorage, a cooperative Web Locks writer boundary and exact readback; reload validates every row. ROOT-002 volatile browser history is not recoverable. Native snapshot API does not itself persist to disk. Rollback to an older valid prefix, noncooperating writers, power-loss durability and independent custody remain unqualified.
