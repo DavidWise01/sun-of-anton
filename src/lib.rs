@@ -312,3 +312,39 @@ mod hegomon_tests {
         assert!(Hegomon::checkpoint(&a).is_err());
     }
 }
+
+impl Anton {
+    /// Import only an equal or extending, replay-validated history.
+    pub fn inherit(&mut self, bytes: &[u8], expected: [u8;32]) -> Result<(), &'static str> {
+        Calvin::remaining(self)?;
+        let next=Self::restore(bytes)?;
+        Hegomon::verify(&next,expected)?;
+        if next.cycles < self.cycles { return Err("HOLD: rollback"); }
+        for e in ELEMENTS {
+            if !next.memory.read(e).starts_with(self.memory.read(e)) { return Err("HOLD: divergent prefix"); }
+        }
+        *self=next; Ok(())
+    }
+}
+#[cfg(test)]
+mod genesis_tests {
+    use super::*;
+    #[test] fn every_prefix_continues() {
+        let mut source=Anton::default(); let mut target=Anton::default();
+        for _ in 0..CAPACITY {
+            source.step().unwrap();
+            target.inherit(&source.snapshot(),Hegomon::checkpoint(&source).unwrap()).unwrap();
+            assert_eq!(target.head(),source.head());
+        }
+        assert_eq!(target.snapshot(),source.snapshot());
+    }
+    #[test] fn rejected_import_preserves_state() {
+        let mut a=Anton::default(); a.step().unwrap(); let before=a.snapshot();
+        let genesis=Anton::default();
+        assert!(a.inherit(&genesis.snapshot(),Hegomon::checkpoint(&genesis).unwrap()).is_err());
+        assert!(a.inherit(&before,[0;32]).is_err());
+        let mut bad=before.clone(); bad[12]^=1;
+        assert!(a.inherit(&bad,Hegomon::checkpoint(&a).unwrap()).is_err());
+        assert_eq!(a.snapshot(),before);
+    }
+}
