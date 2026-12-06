@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sun of Anton · ROOT-001</title>
+<style>body{background:#05090b;color:#d4e9db;font:16px system-ui;max-width:900px;margin:auto;padding:24px}h1{color:#a8ff45;letter-spacing:.12em}a{color:#27d8ff}canvas{width:100%;height:auto}button{background:#14251b;color:#a8ff45;border:1px solid #77ff32;padding:10px}small{color:#aabdb0}</style>
+<h1>SUN OF ANTON</h1><p>ROOT-001 · Hegemonic. Diodic. Temporal.</p>
+<canvas id="c" width="800" height="520" aria-label="Three clockwise elemental orbits surrounding Calvin"></canvas>
+<button id="pause">Pause / resume</button>
+<p><span style="color:#ff9d32">H −1 · Somatic</span> · <span style="color:#84ff35">O 0 · Semantic</span> · <span style="color:#26d5ff">N +1 · Organic</span></p>
+<p>729 lattice cells · 364 complementary pairs · 3 × 1024 memory slots</p>
+<p><a href="https://github.com/DavidWise01/sun-of-anton">Git source and constitution</a></p>
+<small>Animated architectural visualization, not agent execution telemetry or qualification evidence.</small>
+<script>
+const g=document.getElementById('c').getContext('2d');let phase=0,paused=false,last=0;
+document.getElementById('pause').onclick=()=>paused=!paused;
+function draw(t){if(!paused)phase+=(Math.min(t-last,50)||0)*.0005;last=t;g.clearRect(0,0,800,520);
+const glow=g.createRadialGradient(400,260,4,400,260,100);glow.addColorStop(0,'#ffffff');glow.addColorStop(.22,'#86ff30');glow.addColorStop(1,'transparent');g.fillStyle=glow;g.fillRect(300,160,200,200);
+['#ff9d32','#84ff35','#26d5ff'].forEach((color,i)=>{const r=115+i*55;g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=12;g.beginPath();g.ellipse(400,260,r,r*.8,0,0,Math.PI*2);g.stroke();for(let j=0;j<9;j++){let a=phase+j*2*Math.PI/9+i*2*Math.PI/3;g.fillStyle=color;g.beginPath();g.arc(400+r*Math.cos(a),260+r*.8*Math.sin(a),4,0,Math.PI*2);g.fill();}g.shadowBlur=0;});g.fillStyle='#06200b';g.font='bold 16px monospace';g.textAlign='center';g.fillText('0',400,265);requestAnimationFrame(draw);}requestAnimationFrame(draw);
+</script></html>
