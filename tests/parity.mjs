@@ -5,10 +5,16 @@ import assert from 'node:assert/strict';
 const html=readFileSync('index.html','utf8');
 const start=html.indexOf('const hex=b=>'),end=html.indexOf('\nfunction show()',start);
 assert(start>=0&&end>start);
-const {triad,decodeSnapshot,hash,hex,toroidalCell,toroidalDigits,toroidalNeighbors,toroidalWind,windingPath}=new Function('crypto','enc','MAX',html.slice(start,end)+'\nreturn {triad,decodeSnapshot,hash,hex,toroidalCell,toroidalDigits,toroidalNeighbors,toroidalWind,windingPath};')(webcrypto,new TextEncoder(),1024);
+const {triad,decodeSnapshot,hash,hex,toroidalCell,toroidalDigits,toroidalNeighbors,toroidalWind,windingPath,windingLabels,windingIntersection,triadicIntersection}=new Function('crypto','enc','MAX',html.slice(start,end)+'\nreturn {triad,decodeSnapshot,hash,hex,toroidalCell,toroidalDigits,toroidalNeighbors,toroidalWind,windingPath,windingLabels,windingIntersection,triadicIntersection};')(webcrypto,new TextEncoder(),1024);
 for(let n=0;n<729;n++){const a=toroidalCell(n);assert.equal(a[0]+13+27*(a[1]+13),n);assert.deepEqual(toroidalCell(728-n),a.map(x=>x===0?0:-x));let k=n;const d=[];for(let i=0;i<6;i++){d.push(k%3);k=Math.floor(k/3)}assert.deepEqual([...toroidalDigits(a)],d);}console.log('PASS: 729 toroidal cell mappings');
 for(let n=0;n<729;n++){const a=toroidalCell(n),x=n%27,y=Math.floor(n/27),ns=toroidalNeighbors(a),expected=[(x+1)%27+27*y,(x+26)%27+27*y,x+27*((y+1)%27),x+27*((y+26)%27)];for(let i=0;i<4;i++){assert.deepEqual(ns[i],toroidalCell(expected[i]));assert.deepEqual(toroidalNeighbors(ns[i])[i^1],a);assert.deepEqual(toroidalNeighbors(toroidalCell(728-n))[i^1],toroidalCell(728-expected[i]));}}assert.throws(()=>toroidalNeighbors([14,0]));console.log('PASS: 2916 directional neighbors, reverse and complement parity');
 for(let n=0;n<729;n++){const a=toroidalCell(n);for(const e of [-1,0,1]){const p=windingPath(a,e),q=windingPath(toroidalCell(728-n),e),seen=new Set(),w=x=>((x+13)%27+27)%27-13;for(let k=0;k<27;k++){const id=p[k][0]+13+27*(p[k][1]+13);assert(!seen.has(id));seen.add(id);assert.deepEqual(toroidalWind(p[k],e),p[(k+1)%27]);assert.deepEqual(p[k],[w(a[0]+k),w(a[1]+k*e)]);assert.deepEqual(q[(27-k)%27],p[k].map(x=>x===0?0:-x));}}}assert.throws(()=>windingPath([14,0],-1));assert.throws(()=>windingPath([0,0],2));console.log('PASS: 59049 winding samples; uniqueness, closure, formula and complement checks');
+let accepted=0;
+for(let h=-13;h<=13;h++)for(let o=-13;o<=13;o++)for(let n=-13;n<=13;n++){const a=triadicIntersection([h,o,n]);assert.equal(a!==null,(h+n-2*o)%27===0);if(a){accepted++;assert.deepEqual(windingLabels(a),[h,o,n]);assert.deepEqual(triadicIntersection([-h,-o,-n]),a.map(v=>v===0?0:-v));}}
+assert.equal(accepted,729);
+for(let h=-13;h<=13;h++)for(let n=-13;n<=13;n++){const a=windingIntersection(h,n),l=windingLabels(a);assert.equal(l[0],h);assert.equal(l[2],n);const p=windingPath([0,h],-1),q=windingPath([0,l[1]],0),r=windingPath([0,n],1);for(const [x,y] of [[p,q],[p,r],[q,r]]){assert.equal(x.filter(c=>y.some(d=>c[0]===d[0]&&c[1]===d[1])).length,1);assert(x.some(c=>c[0]===a[0]&&c[1]===a[1])&&y.some(c=>c[0]===a[0]&&c[1]===a[1]));}}
+assert.deepEqual(triadicIntersection([0,0,0]),[0,0]);assert.equal(triadicIntersection([0,14,0]),null);
+console.log('PASS: 19683 triadic candidates, 729 accepted; pairwise intersections');
 const native=readFileSync('native-snapshot.bin');
 assert.equal(native.length,98316);assert.equal(native.subarray(0,8).toString(),'ANTON003');assert.equal(native.readUInt32BE(8),1024);
 let prior=new Uint8Array(32);
