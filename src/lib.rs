@@ -568,3 +568,26 @@ mod trajectory_tests{
  }}}assert_eq!(prefixes,152361);}
  #[test]fn mutation_and_capacity(){let mut t=Trajectory::new([-13,13,13]).unwrap();for _ in 0..13{assert!(t.pulse().is_some());}let b=t.snapshot();assert_eq!(b.len(),TRAJECTORY_MAX);assert!(t.pulse().is_none());assert_eq!(t.snapshot(),b);for i in 0..b.len(){assert!(Trajectory::restore(&b[..i]).is_none());for bit in 0..8{let mut bad=b.clone();bad[i]^=1<<bit;assert!(Trajectory::restore_checked(&bad,t.commitment()).is_none());}}}
 }
+
+impl Trajectory {
+ /// Accept only a checked snapshot of this initial state and an equal or extending prefix.
+ pub fn inherit(&mut self,b:&[u8],expected:[u8;32])->Option<()>{
+ let next=Self::restore_checked(b,expected)?;
+ if next.initial!=self.initial||!next.receipts.starts_with(&self.receipts){return None}
+ *self=next;Some(())
+ }
+}
+#[cfg(test)]
+mod closure_tests{
+ use super::*;
+ #[test]fn prefix_inheritance(){
+ let mut count=0;for h in -13i8..=13{for o in -13i8..=13{for n in -13i8..=13{
+ let mut t=Trajectory::new([h,o,n]).unwrap();let mut prior=t.clone();
+ loop{assert_eq!(prior.inherit(&t.snapshot(),t.commitment()),Some(()));assert_eq!(prior,t);count+=1;
+ let old=t.clone();if t.pulse().is_none(){break}
+ let mut later=t.clone();assert_eq!(later.inherit(&old.snapshot(),old.commitment()),None);assert_eq!(later,t);
+ }
+ }}}assert_eq!(count,152361);
+ }
+ #[test]fn divergent_and_wrong_commitment(){let mut t=Trajectory::new([-13,13,13]).unwrap();let other=Trajectory::new([13,-13,-13]).unwrap();let before=t.clone();assert!(t.inherit(&other.snapshot(),other.commitment()).is_none());assert!(t.inherit(&before.snapshot(),[0;32]).is_none());assert_eq!(t,before);}
+}
