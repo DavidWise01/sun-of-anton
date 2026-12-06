@@ -65,3 +65,7 @@ All 1025 canonical prefix boundaries (0 through 1024 cycles) are exercised in na
 ## ORGANIC-001 — Elemental Symbiosis
 
 Native channel laboratory: H→O→N→H, distinct caller-provided nonzero HMAC-SHA256 keys, fixed 32-byte payload and predecessor, 1024 consumed messages per sender, strict ordinal and tag verification. Replays reject within a channel instance. This is not integrated into Genesis metabolism, does not persist across restart, and does not establish independent identity custody. Browser labels the native experiment without pretending to execute it.
+
+## ORGANIC-002 — Elemental Memory
+
+Canonical ORGAN002 history retains consumed messages in admission order: 10-byte header and 100-byte records, at most 3072 records. Restoration replays HMAC authentication and ordinal frontiers with caller-provided keys. Optional expected checkpoint binds exact history bytes. Keys are not serialized. Snapshot export/restore is an API, not automatic disk persistence; older valid snapshots and independent custody remain unresolved. Genesis browser execution is unchanged.
