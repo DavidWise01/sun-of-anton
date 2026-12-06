@@ -69,3 +69,7 @@ Native channel laboratory: H→O→N→H, distinct caller-provided nonzero HMAC-
 ## ORGANIC-002 — Elemental Memory
 
 Canonical ORGAN002 history retains consumed messages in admission order: 10-byte header and 100-byte records, at most 3072 records. Restoration replays HMAC authentication and ordinal frontiers with caller-provided keys. Optional expected checkpoint binds exact history bytes. Keys are not serialized. Snapshot export/restore is an API, not automatic disk persistence; older valid snapshots and independent custody remain unresolved. Genesis browser execution is unchanged.
+
+## ORGANIC-003 — Persistent Elemental Inheritance
+
+Unix cooperative store uses create-new writer lock, bounded full-history receipt files, staged sync, no-overwrite hard-link publication, directory sync and exact readback. Open requires caller-held expected checkpoint, contiguous receipts and prefix replay. Explicit close releases lock; failed recovery or abandoned lock remains HOLD for manual assessment. Full snapshots per receipt cost at most 472043520 bytes of receipt payloads (excluding filesystem overhead). No automatic lock reclamation or proven power-loss durability. Trusted directory and cooperating writers required; no independent custody. Browser remains Genesis-only.
