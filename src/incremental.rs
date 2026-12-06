@@ -1,5 +1,5 @@
 //! Linux/Unix cooperative, append-only publication laboratory.
-use crate::{Element,organic::{Channel,Message,HISTORY_MAX}};
+use crate::{Element,organic::{Channel,Message,HISTORY_MAX,DualCheckpoint}};
 pub const ARCHIVE_MAX:usize=3072*100;
 use std::{fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf}};
 type R<T>=Result<T,String>;
@@ -23,6 +23,10 @@ impl IncrementalStore{
  if c.checkpoint()!=expected{return Err("HOLD: retained checkpoint mismatch".into())}
  Ok(Self{root:root.to_owned(),channel:c,ordinal,poisoned:false,_lock:lock})
  }
+ pub fn open_dual(root:&Path,keys:[[u8;32];3],expected:DualCheckpoint)->R<Self>{
+ let s=Self::open(root,keys,expected.canonical)?;s.channel.verify_dual(expected).map_err(str::to_owned)?;Ok(s)
+ }
+ pub fn dual_checkpoint(&self)->DualCheckpoint{self.channel.dual_checkpoint()}
  pub fn snapshot(&self)->Vec<u8>{self.channel.snapshot()}
  pub fn checkpoint(&self)->[u8;32]{self.channel.checkpoint()}
  pub fn issue(&self,e:Element,p:[u8;32])->R<Message>{if self.poisoned{return Err("HOLD: poisoned".into())}self.channel.issue(e,p).map_err(str::to_owned)}
@@ -68,4 +72,16 @@ mod index_tests{
 mod rolling_store_tests{
  use super::*;
  #[test]fn rolling_publication(){let p=std::env::temp_dir().join(format!("anton-roll-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));fs::create_dir(&p).unwrap();let k=[[1;32],[2;32],[3;32]];let mut c=Channel::new(k).unwrap();let mut s=IncrementalStore::open(&p,k,c.checkpoint()).unwrap();for e in crate::ELEMENTS{let m=c.issue(e,[9;32]).unwrap();c.consume(&m).unwrap();assert_eq!(s.consume_rolling(&m).unwrap(),c.rolling_checkpoint());}assert_eq!(s.checkpoint(),c.checkpoint());s.close().unwrap();let s=IncrementalStore::open(&p,k,c.checkpoint()).unwrap();assert_eq!(s.rolling_checkpoint(),c.rolling_checkpoint());s.close().unwrap();fs::remove_dir_all(p).unwrap();}
+}
+
+#[cfg(test)]
+mod dual_store_tests{
+ use super::*;
+ #[test]fn dual_reopen_and_interruption(){
+ let k=[[1;32],[2;32],[3;32]];let p=std::env::temp_dir().join(format!("anton-dual-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));fs::create_dir(&p).unwrap();
+ let mut s=IncrementalStore::open_dual(&p,k,Channel::new(k).unwrap().dual_checkpoint()).unwrap();let m=s.issue(Element::Hydrogen,[3;32]).unwrap();s.consume_rolling(&m).unwrap();let tip=s.dual_checkpoint();s.close().unwrap();
+ let s=IncrementalStore::open_dual(&p,k,tip).unwrap();s.close().unwrap();
+ let mut bad=tip;bad.rolling[0]^=1;assert!(IncrementalStore::open_dual(&p,k,bad).is_err());assert!(p.join("writer.lock").exists());fs::remove_file(p.join("writer.lock")).unwrap();
+ fs::write(p.join("stage"),b"interrupted").unwrap();assert!(IncrementalStore::open_dual(&p,k,tip).is_err());assert_eq!(fs::read(p.join("stage")).unwrap(),b"interrupted");fs::remove_dir_all(p).unwrap();
+ }
 }
