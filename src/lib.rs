@@ -90,3 +90,58 @@ mod metabolism_tests {
     }
     #[test] fn sha256_known_vector() { assert_eq!(digest(b"abc"),[0xba,0x78,0x16,0xbf,0x8f,0x01,0xcf,0xea,0x41,0x41,0x40,0xde,0x5d,0xae,0x22,0x23,0xb0,0x03,0x61,0xa3,0x96,0x17,0x7a,0x9c,0xb4,0x10,0xff,0x61,0xf2,0x00,0x15,0xad]); }
 }
+
+pub const SNAPSHOT_MAX: usize = 12 + CAPACITY * 96;
+impl Anton {
+    /// Canonical snapshot: 8-byte version, u32 BE count, H/O/N digest triples.
+    pub fn snapshot(&self) -> Vec<u8> {
+        let mut out=b"ANTON003".to_vec();
+        out.extend_from_slice(&(self.cycles as u32).to_be_bytes());
+        for i in 0..self.cycles {
+            for e in ELEMENTS { out.extend_from_slice(&self.memory.read(e)[i]); }
+        }
+        out
+    }
+    pub fn restore(bytes: &[u8]) -> Result<Self, &'static str> {
+        if bytes.len()<12 || bytes.len()>SNAPSHOT_MAX || &bytes[..8]!=b"ANTON003" { return Err("HOLD: snapshot header"); }
+        let n=u32::from_be_bytes(bytes[8..12].try_into().map_err(|_| "count")?) as usize;
+        if n>CAPACITY || bytes.len()!=12+96*n { return Err("HOLD: snapshot length"); }
+        let mut a=Self::default();
+        for i in 0..n {
+            a.step()?;
+            for (j,e) in ELEMENTS.into_iter().enumerate() {
+                let p=12+i*96+j*32;
+                if a.memory.read(e)[i].as_slice()!=&bytes[p..p+32] { return Err("HOLD: ancestry"); }
+            }
+        }
+        Ok(a)
+    }
+}
+#[cfg(test)]
+mod inheritance_tests {
+    use super::*;
+    #[test] fn continuation() {
+        let mut a=Anton::default();
+        for _ in 0..17 { a.step().unwrap(); }
+        let mut b=Anton::restore(&a.snapshot()).unwrap();
+        assert_eq!(a.step(),b.step());
+        assert_eq!(a.snapshot(),b.snapshot());
+    }
+    #[test] fn mutations_and_truncation() {
+        let mut a=Anton::default(); a.step().unwrap(); a.step().unwrap();
+        let s=a.snapshot();
+        for i in 0..s.len() {
+            let mut bad=s.clone(); bad[i]^=1; assert!(Anton::restore(&bad).is_err());
+            assert!(Anton::restore(&s[..i]).is_err());
+        }
+        let mut extra=s.clone(); extra.push(0); assert!(Anton::restore(&extra).is_err());
+    }
+    #[test] fn full_snapshot() {
+        let mut a=Anton::default();
+        for _ in 0..CAPACITY { a.step().unwrap(); }
+        assert_eq!(a.snapshot().len(),SNAPSHOT_MAX);
+        let mut b=Anton::restore(&a.snapshot()).unwrap();
+        assert!(b.step().is_err()); assert_eq!(a.snapshot(),b.snapshot());
+        assert_eq!(Anton::restore(&Anton::default().snapshot()).unwrap().cycles(),0);
+    }
+}
