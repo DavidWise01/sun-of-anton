@@ -145,3 +145,7 @@ Origin identity is H+13 + 27(O+13) + 729(N+13), in [0,19682]. Native in-memory r
 ## TOROID-011 — Collective Hegemonic Commitment
 
 Canonical inventory is a big-endian u16 count followed by ascending u16 origin IDs and 32-byte trajectory commitments. Maximum 669224 bytes. SHA-256 domain ANTON/TOROID/11 binds the inventory. Native exporter produces full-population bytes and root for JavaScript parity. Three-entry fixture tests 832 single-bit mutations and 104 truncations per runtime, ordering, duplicate IDs and changed trajectory roots. Browser read-only scan uses cooperative Web Locks and exact readback of the origin inventory; it is not independent custody, and inventory verification alone does not prove receipt availability. TOROID-010 workflow status unresolved at start. Genesis history unchanged.
+
+## TOROID-012 — Recursive Ternary Commitment Tree
+
+Fixed 19683 indexed leaves, nine internal levels, 29524 total nodes. SHA-256 leaf domain ANTON/TOROID/12/LEAF binds u16 big-endian origin ID and occupancy byte, followed by the 32-byte trajectory commitment only when occupied. Internal domain ANTON/TOROID/12/NODE binds u8 level and three ordered child hashes. Native exporter emits 944768 bytes in leaf-to-root level order and a separate root. JavaScript compares all node bytes with native output. Empty versus single occupied registry changes exactly one node per level. Browser computes both flat and tree roots under the existing read-only scan. No incremental update implementation, proofs or independent custody yet. Genesis history unchanged.
