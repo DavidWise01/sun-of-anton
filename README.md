@@ -53,3 +53,7 @@ Native admission verifies equal lane lengths and reserves one complete triad. Co
 ## ROOT-007 — Hegomon
 
 Checkpoint SHA-256 binds the canonical ANTON003 snapshot under ANTON/CHECKPOINT/1. Native verification replays ancestry and checks the retained head. Browser exports canonical binary snapshots after replay and stale-storage checks. CI compares 3072 digests using actual browser elemental functions under Node WebCrypto, not a full browser UI test. Checkpoints are not independently retained or signed; valid-prefix rollback remains possible.
+
+## ROOT-008 — Organic Genesis
+
+Canonical checkpoint import requires an explicitly supplied expected digest, full replay and preservation of the currently retained prefix. Rust and browser reject shorter or divergent histories. The chamber displays the next complementary lattice pair. Node parity tests exercise canonical import and continuation at cycle 729. Caller-supplied digests do not establish independent historical custody; a deleted local store can still permit rollback.
