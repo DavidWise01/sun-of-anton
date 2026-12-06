@@ -728,3 +728,34 @@ mod proof_tests{
  #[test]fn empty_and_mutated_proof(){let r=TrajectoryRegistry::default();let tree=TernaryTree::from_registry(&r);let root=tree.root();let p=tree.proof(9841).unwrap();assert!(verify_origin_proof(9841,None,&p,root));assert!(!verify_origin_proof(9840,None,&p,root));assert!(!verify_origin_proof(9841,Some([0;32]),&p,root));
  for i in 0..18{for j in 0..32{for bit in 0..8{let mut bad=p;bad[i][j]^=1<<bit;assert!(!verify_origin_proof(9841,None,&bad,root));}}}}
 }
+
+impl TernaryTree{
+ /// Update a leaf from an already admitted registry entry, preserving all other paths.
+ pub fn refresh_origin(&mut self,reg:&TrajectoryRegistry,id:u16)->Option<usize>{
+ origin_labels(id)?;let mut index=id as usize;
+ let next=tree_leaf(id,reg.get(id).map(Trajectory::commitment));
+ if self.levels[0][index]==next{return Some(0)}
+ self.levels[0][index]=next;
+ for level in 1..=TREE_DEPTH{let base=index/3*3;let parent=tree_parent(level as u8,&self.levels[level-1][base..base+3]);index/=3;self.levels[level][index]=parent;}
+ Some(TREE_DEPTH+1)
+ }
+}
+#[cfg(test)]
+mod incremental_tree_tests{
+ use super::*;
+ #[test]fn all_origin_admissions(){
+ let mut r=TrajectoryRegistry::default();let mut tree=TernaryTree::from_registry(&r);let mut updates=0;
+ for id in 0..ORIGIN_COUNT as u16{
+ let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();r.retain(id,&t.snapshot(),t.commitment()).unwrap();
+ assert_eq!(tree.refresh_origin(&r,id),Some(10));updates+=10;
+ assert_eq!(tree.refresh_origin(&r,id),Some(0));
+ let p=tree.proof(id).unwrap();assert!(verify_origin_proof(id,Some(t.commitment()),&p,tree.root()));
+ }
+ assert_eq!(updates,196830);assert_eq!(tree.canonical_nodes(),TernaryTree::from_registry(&r).canonical_nodes());
+ let root=tree.root();assert_eq!(tree.refresh_origin(&r,19683),None);assert_eq!(tree.root(),root);
+ }
+ #[test]fn pulse_locality(){
+ let mut r=TrajectoryRegistry::default();let id=origin_id([-13,13,13]).unwrap();let mut t=Trajectory::new([-13,13,13]).unwrap();r.retain(id,&t.snapshot(),t.commitment()).unwrap();let mut tree=TernaryTree::from_registry(&r);
+ for _ in 0..13{let old=tree.canonical_nodes();t.pulse().unwrap();r.retain(id,&t.snapshot(),t.commitment()).unwrap();assert_eq!(tree.refresh_origin(&r,id),Some(10));let next=tree.canonical_nodes();assert_eq!(old.chunks_exact(32).zip(next.chunks_exact(32)).filter(|(a,b)|a!=b).count(),10);assert_eq!(next,TernaryTree::from_registry(&r).canonical_nodes());}
+ }
+}
