@@ -397,3 +397,14 @@ mod toroidal_tests{
  use super::*;
  #[test]fn all_cells(){for n in 0..CELLS{let a=toroidal_cell(n).unwrap();assert_eq!(toroidal_ordinal(a),Some(n));assert_eq!(toroidal_digits(a),coordinate(n));assert_eq!(toroidal_cell(CELLS-1-n),Some([-a[0],-a[1]]));}assert_eq!(toroidal_cell(364),Some([0,0]));assert_eq!(toroidal_cell(729),None);assert_eq!(toroidal_ordinal([14,0]),None);}
 }
+
+pub fn toroidal_neighbors(a:[i8;2])->Option<[[i8;2];4]>{
+ toroidal_ordinal(a)?;
+ let wrap=|v:i8| if v>13{-13}else if v< -13{13}else{v};
+ Some([[wrap(a[0]+1),a[1]],[wrap(a[0]-1),a[1]],[a[0],wrap(a[1]+1)],[a[0],wrap(a[1]-1)]])
+}
+#[cfg(test)]
+mod circulation_tests{
+ use super::*;
+ #[test]fn periodic_neighbors(){for n in 0..CELLS{let a=toroidal_cell(n).unwrap();let ns=toroidal_neighbors(a).unwrap();let x=n%27;let y=n/27;let expected=[(x+1)%27+27*y,(x+26)%27+27*y,x+27*((y+1)%27),x+27*((y+26)%27)];for i in 0..4{assert_eq!(toroidal_ordinal(ns[i]),Some(expected[i]));assert_eq!(toroidal_neighbors(ns[i]).unwrap()[i^1],a);assert_eq!(toroidal_neighbors([-a[0],-a[1]]).unwrap()[i^1],[-ns[i][0],-ns[i][1]]);}}assert_eq!(toroidal_neighbors([14,0]),None);}
+}
