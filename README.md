@@ -117,3 +117,7 @@ Discrete winding directions (1,-1), (1,0), (1,+1) on Z27 × Z27. Each orbit has 
 ## TOROID-004R — Triadic Interference
 
 H=v+u, O=v, N=v-u modulo 27. Each cross-family pair intersects once because 2 is invertible modulo 27. Compatible triples satisfy H+N=2O. Tests enumerate 19683 candidates per runtime, with 729 accepted and 18954 rejected, plus pairwise incidence checks. Corrective publication split into separate commits after a script syntax error. Discrete incidence geometry, not physical wave interference. Existing Genesis scheduling and historical formats unchanged.
+
+## TOROID-005 — Calvin Equilibrium Regulation
+
+Calvin derives O=14(H+N) modulo 27 and regulates only the oxygen label. Every valid triple maps to a coherent triple; regulation is idempotent and complement symmetric. Native and JavaScript tests enumerate 729 opposing pairs and 19683 regulatory states per runtime. An independent browser control allows direct adjustment and balancing without mutating metabolic history. Existing canonical snapshots and digest scheduling remain unchanged.
