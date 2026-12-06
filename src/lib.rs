@@ -425,3 +425,30 @@ mod winding_tests{
  use super::*;
  #[test]fn all_windings(){for n in 0..CELLS{let a=toroidal_cell(n).unwrap();for e in ELEMENTS{let p=winding_path(a,e).unwrap();let mut seen=[false;CELLS];let q=winding_path([-a[0],-a[1]],e).unwrap();for k in 0..WINDING_PERIOD{let id=toroidal_ordinal(p[k]).unwrap();assert!(!seen[id]);seen[id]=true;assert_eq!(toroidal_wind(p[k],e),Some(p[(k+1)%27]));let w=|x:i16| ((x+13).rem_euclid(27)-13) as i8;assert_eq!(p[k],[w(a[0] as i16+k as i16),w(a[1] as i16+k as i16*e.polarity() as i16)]);assert_eq!(q[(27-k)%27],[-p[k][0],-p[k][1]]);}}}assert!(winding_path([14,0],Element::Hydrogen).is_none());}
 }
+
+fn axis_wrap(v:i16)->i8{((v+13).rem_euclid(27)-13) as i8}
+pub fn winding_labels(a:[i8;2])->Option<[i8;3]>{
+ toroidal_ordinal(a)?;let (u,v)=(a[0] as i16,a[1] as i16);
+ Some([axis_wrap(v+u),a[1],axis_wrap(v-u)])
+}
+pub fn winding_intersection(h:i8,n:i8)->Option<[i8;2]>{
+ if !(-13..=13).contains(&h)||!(-13..=13).contains(&n){return None}
+ Some([axis_wrap(14*(h as i16-n as i16)),axis_wrap(14*(h as i16+n as i16))])
+}
+pub fn triadic_intersection(labels:[i8;3])->Option<[i8;2]>{
+ let a=winding_intersection(labels[0],labels[2])?;
+ if winding_labels(a)?==labels{Some(a)}else{None}
+}
+#[cfg(test)]
+mod interference_tests{
+ use super::*;
+ #[test]fn all_triples(){let mut accepted=0;for h in -13i8..=13{for o in -13i8..=13{for n in -13i8..=13{
+ let actual=triadic_intersection([h,o,n]);let expected=(h as i16+n as i16-2*o as i16).rem_euclid(27)==0;assert_eq!(actual.is_some(),expected);
+ if let Some(a)=actual{accepted+=1;assert_eq!(winding_labels(a),Some([h,o,n]));assert_eq!(triadic_intersection([-h,-o,-n]),Some([-a[0],-a[1]]));}
+ }}}assert_eq!(accepted,CELLS);}
+ #[test]fn pairwise_intersections(){for h in -13i8..=13{for n in -13i8..=13{
+ let a=winding_intersection(h,n).unwrap();let labels=winding_labels(a).unwrap();assert_eq!(labels[0],h);assert_eq!(labels[2],n);
+ let hp=winding_path([0,h],Element::Hydrogen).unwrap();let op=winding_path([0,labels[1]],Element::Oxygen).unwrap();let np=winding_path([0,n],Element::Nitrogen).unwrap();
+ for (p,q) in [(&hp,&op),(&hp,&np),(&op,&np)]{assert_eq!(p.iter().filter(|x|q.contains(*x)).count(),1);assert!(p.contains(&a)&&q.contains(&a));}
+ }}assert_eq!(triadic_intersection([0,0,0]),Some([0,0]));assert_eq!(triadic_intersection([0,14,0]),None);}
+}
