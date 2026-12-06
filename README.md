@@ -165,3 +165,7 @@ Canonical TOROID15 receipt: eight-byte domain header, two-byte origin ID, one-by
 ## TOROID-016 — Temporal Succession Ledger
 
 1024 append-only admissions, root continuity and domain-separated chained SHA-256 commitments. Each record includes the 715-byte receipt and length-prefixed old/new canonical trajectory snapshots, enabling replay without an external trajectory inventory. Conservative record bound 897 bytes, snapshot bound 918570 bytes (42-byte header). Browser retains a session ledger and offers a checked binary export; automatic cross-reload persistence and import UI remain unimplemented. Initial scan anchors an observed root only; intermediate multi-origin transitions are reconstructed, not actual publication order. No independent custody. Genesis unchanged.
+
+## TOROID-017 — Persistent Akashic Restoration
+
+Native checked ledger inheritance verifies canonical replay, initial root and exact retained record prefix. Browser persists a bounded hex snapshot and chain head in a separate localStorage key under the existing cooperative lock; import requires a caller-supplied expected head, monotonic prefix and matching current trajectory inventory root. Rescan after reload requires exact terminal root agreement; unsynchronized trajectory changes produce HOLD rather than invent historical receipts. Full browser storage transaction, quota, reload and power-loss behavior are not qualified by Node pure-function tests. Ledger and head share a storage authority, so external historical custody is still HOLD. Genesis unchanged.
