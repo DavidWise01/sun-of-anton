@@ -1,4 +1,4 @@
-use sun_of_anton::{Anton,Hegomon,CAPACITY,Trajectory};
+use sun_of_anton::{Anton,Hegomon,CAPACITY,Trajectory,TrajectoryRegistry,ORIGIN_COUNT,origin_labels};
 fn main(){
  let mut a=Anton::default();for _ in 0..CAPACITY{a.step().unwrap();}
  std::fs::write("native-snapshot.bin",a.snapshot()).unwrap();
@@ -9,4 +9,5 @@ fn main(){
  loop{let b=t.snapshot();corpus.push(b.len() as u8);corpus.extend(b);corpus.extend(t.commitment());if t.pulse().is_none(){break}}
  }}}
  std::fs::write("native-trajectories.bin",corpus).unwrap();
+ let mut registry=TrajectoryRegistry::default();for id in 0..ORIGIN_COUNT as u16{let mut t=Trajectory::new(origin_labels(id).unwrap()).unwrap();while t.pulse().is_some(){}registry.retain(id,&t.snapshot(),t.commitment()).unwrap();}std::fs::write("native-inventory.bin",registry.inventory()).unwrap();std::fs::write("native-collective.bin",registry.collective()).unwrap();
 }
