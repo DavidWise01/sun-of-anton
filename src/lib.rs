@@ -56,24 +56,9 @@ impl Anton {
     pub fn memory(&self) -> &Memory { &self.memory }
     pub fn step(&mut self) -> Result<[u8;32], &'static str> {
         if ELEMENTS.iter().any(|&e| self.memory.read(e).len() >= CAPACITY) { return Err("HOLD: capacity"); }
-        let n = self.cycles;
-        let a = coordinate(n % CELLS).ok_or("coordinate")?;
-        let b = coordinate(CELLS-1-n%CELLS).ok_or("complement")?;
-        if a.iter().zip(b).any(|(&x,y)| x+y != 0) { return Err("HOLD: complement"); }
-        let mut input = b"ANTON/H/1".to_vec();
-        input.extend_from_slice(&(n as u64).to_be_bytes());
-        input.extend_from_slice(&self.head);
-        input.extend(a.map(|x| (x+1) as u8));
-        let h = digest(&input);
-        let mut evaluation = b"ANTON/O/1".to_vec();
-        evaluation.extend_from_slice(&h);
-        evaluation.extend(b.map(|x| (x+1) as u8));
-        let o = digest(&evaluation);
-        let mut receipt = b"ANTON/N/1".to_vec();
-        receipt.extend_from_slice(&self.head);
-        receipt.extend_from_slice(&h);
-        receipt.extend_from_slice(&o);
-        let r = digest(&receipt);
+        let acquired = Hydrogen::acquire(self.cycles, self.head)?;
+        let evaluated = Oxygen::evaluate(acquired)?;
+        let [h,o,r] = Nitrogen::seal(evaluated);
         // All three admissions preflighted; exclusive mutable borrow prevents concurrent mutation.
         for (e,d) in ELEMENTS.into_iter().zip([h,o,r]) { self.memory.append(e,d)?; }
         self.head=r; self.cycles+=1; Ok(r)
@@ -183,5 +168,72 @@ mod machina_tests {
         m.pause(); let before=a.snapshot(); assert_eq!(m.pulse(&mut a),Ok(None)); assert_eq!(before,a.snapshot());
         m.start(); for _ in 1..CAPACITY { assert!(m.pulse(&mut a).unwrap().is_some()); }
         assert!(!m.running()); m.start(); assert!(m.pulse(&mut a).is_err()); assert!(!m.running());
+    }
+}
+
+pub struct Hydrogen;
+pub struct Oxygen;
+pub struct Nitrogen;
+pub struct Acquisition { ordinal: usize, prior: [u8;32], coordinate: [i8;6], digest: [u8;32] }
+pub struct Evaluation { acquisition: Acquisition, digest: [u8;32] }
+impl Acquisition {
+    pub fn ordinal(&self) -> usize { self.ordinal }
+    pub fn coordinate(&self) -> [i8;6] { self.coordinate }
+    pub fn commitment(&self) -> [u8;32] { self.digest }
+}
+impl Evaluation {
+    pub fn commitment(&self) -> [u8;32] { self.digest }
+}
+impl Hydrogen {
+    pub fn acquire(n: usize, prior: [u8;32]) -> Result<Acquisition, &'static str> {
+        if n >= CAPACITY { return Err("HOLD: ordinal"); }
+        let a=coordinate(n%CELLS).ok_or("coordinate")?;
+        let mut input=b"ANTON/H/1".to_vec();
+        input.extend_from_slice(&(n as u64).to_be_bytes());
+        input.extend_from_slice(&prior);
+        input.extend(a.map(|x|(x+1) as u8));
+        Ok(Acquisition{ordinal:n,prior,coordinate:a,digest:digest(&input)})
+    }
+}
+impl Oxygen {
+    pub fn evaluate(a: Acquisition) -> Result<Evaluation, &'static str> {
+        let b=coordinate(CELLS-1-a.ordinal%CELLS).ok_or("complement")?;
+        if a.coordinate.iter().zip(b).any(|(&x,y)|x+y!=0) { return Err("HOLD: complement"); }
+        let mut input=b"ANTON/O/1".to_vec();
+        input.extend_from_slice(&a.digest);
+        input.extend(b.map(|x|(x+1) as u8));
+        Ok(Evaluation{acquisition:a,digest:digest(&input)})
+    }
+}
+impl Nitrogen {
+    pub fn seal(e: Evaluation) -> [[u8;32];3] {
+        let mut input=b"ANTON/N/1".to_vec();
+        input.extend_from_slice(&e.acquisition.prior);
+        input.extend_from_slice(&e.acquisition.digest);
+        input.extend_from_slice(&e.digest);
+        [e.acquisition.digest,e.digest,digest(&input)]
+    }
+}
+#[cfg(test)]
+mod icarium_tests {
+    use super::*;
+    #[test] fn historical_byte_parity() {
+        let mut a=Anton::default(); let mut prior=[0;32];
+        for n in 0..CAPACITY {
+            let x=coordinate(n%CELLS).unwrap(); let y=coordinate(CELLS-1-n%CELLS).unwrap();
+            let mut h=b"ANTON/H/1".to_vec(); h.extend_from_slice(&(n as u64).to_be_bytes()); h.extend_from_slice(&prior); h.extend(x.map(|v|(v+1) as u8)); let h=digest(&h);
+            let mut o=b"ANTON/O/1".to_vec(); o.extend_from_slice(&h); o.extend(y.map(|v|(v+1) as u8)); let o=digest(&o);
+            let mut r=b"ANTON/N/1".to_vec(); r.extend_from_slice(&prior); r.extend_from_slice(&h); r.extend_from_slice(&o); let r=digest(&r);
+            assert_eq!(a.step(),Ok(r));
+            for (e,v) in ELEMENTS.into_iter().zip([h,o,r]) { assert_eq!(a.memory().read(e)[n],v); }
+            prior=r;
+        }
+    }
+    #[test] fn typed_boundary() {
+        assert!(Hydrogen::acquire(CAPACITY,[0;32]).is_err());
+        let h=Hydrogen::acquire(364,[0;32]).unwrap();
+        assert_eq!(h.ordinal(),364); assert_eq!(h.coordinate(),[0;6]);
+        let hd=h.commitment(); let o=Oxygen::evaluate(h).unwrap(); let od=o.commitment();
+        let r=Nitrogen::seal(o); assert_eq!(r[0],hd); assert_eq!(r[1],od);
     }
 }
