@@ -637,3 +637,37 @@ mod registry_tests{
  assert_eq!(r.retain(id,&t.snapshot(),t.commitment()),Some(()));assert_eq!(r.len(),1);
  }
 }
+
+pub const COLLECTIVE_MAX:usize=2+34*ORIGIN_COUNT;
+impl TrajectoryRegistry{
+ pub fn inventory(&self)->Vec<u8>{
+ let mut b=Vec::with_capacity(2+34*self.entries.len());b.extend((self.entries.len() as u16).to_be_bytes());
+ for (&id,t) in &self.entries{b.extend(id.to_be_bytes());b.extend(t.commitment());}b
+ }
+ pub fn collective(&self)->[u8;32]{let mut b=b"ANTON/TOROID/11".to_vec();b.extend(self.inventory());digest(&b)}
+}
+/// Verify a canonical, strictly ordered inventory against a caller-held digest.
+pub fn verify_inventory(b:&[u8],expected:[u8;32])->bool{
+ if b.len()<2||b.len()>COLLECTIVE_MAX{return false}
+ let count=u16::from_be_bytes([b[0],b[1]]) as usize;
+ if count>ORIGIN_COUNT||b.len()!=2+34*count{return false}
+ let mut last=None;
+ for row in b[2..].chunks_exact(34){let id=u16::from_be_bytes([row[0],row[1]]);if id as usize>=ORIGIN_COUNT||last.map_or(false,|p|p>=id){return false}last=Some(id);}
+ let mut data=b"ANTON/TOROID/11".to_vec();data.extend(b);digest(&data)==expected
+}
+#[cfg(test)]
+mod collective_tests{
+ use super::*;
+ #[test]fn ordered_inventory(){
+ let mut a=TrajectoryRegistry::default();let mut b=TrajectoryRegistry::default();
+ for id in [0,9841,19682]{let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();a.retain(id,&t.snapshot(),t.commitment()).unwrap();}
+ for id in [19682,9841,0]{let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();b.retain(id,&t.snapshot(),t.commitment()).unwrap();}
+ assert_eq!(a.inventory(),b.inventory());assert_eq!(a.collective(),b.collective());
+ let bytes=a.inventory();let root=a.collective();assert!(verify_inventory(&bytes,root));
+ for i in 0..bytes.len(){for bit in 0..8{let mut bad=bytes.clone();bad[i]^=1<<bit;assert!(!verify_inventory(&bad,root));}}
+ for i in 0..bytes.len(){assert!(!verify_inventory(&bytes[..i],root));}
+ let mut duplicate=bytes.clone();duplicate[36..38].copy_from_slice(&bytes[2..4]);let mut input=b"ANTON/TOROID/11".to_vec();input.extend(&duplicate);assert!(!verify_inventory(&duplicate,digest(&input)));
+ let mut t=a.get(0).unwrap().clone();assert!(t.pulse().is_none());
+ let id=origin_id([-13,13,13]).unwrap();let mut t=Trajectory::new([-13,13,13]).unwrap();a.retain(id,&t.snapshot(),t.commitment()).unwrap();let before=a.collective();t.pulse().unwrap();a.retain(id,&t.snapshot(),t.commitment()).unwrap();assert_ne!(a.collective(),before);
+ }
+}
