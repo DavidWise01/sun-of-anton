@@ -759,3 +759,31 @@ mod incremental_tree_tests{
  for _ in 0..13{let old=tree.canonical_nodes();t.pulse().unwrap();r.retain(id,&t.snapshot(),t.commitment()).unwrap();assert_eq!(tree.refresh_origin(&r,id),Some(10));let next=tree.canonical_nodes();assert_eq!(old.chunks_exact(32).zip(next.chunks_exact(32)).filter(|(a,b)|a!=b).count(),10);assert_eq!(next,TernaryTree::from_registry(&r).canonical_nodes());}
  }
 }
+
+pub const SUCCESSION_BYTES:usize=8+2+1+32+32+32+32+576;
+/// Verify a single-origin transition. Old/new canonical snapshots are required
+/// to establish prefix conservation, not merely Merkle root equality.
+pub fn succession_receipt(id:u16,old:Option<&Trajectory>,new:&Trajectory,proof:&[[u8;32];18],prior:[u8;32],next:[u8;32])->Option<Vec<u8>>{
+ if origin_id(new.initial)?!=id{return None}
+ if let Some(t)=old{if t.initial!=new.initial||!new.receipts.starts_with(&t.receipts)||t.receipts.len()>=new.receipts.len(){return None}}
+ let before=old.map(Trajectory::commitment);let after=new.commitment();
+ if prior==next||!verify_origin_proof(id,before,proof,prior)||!verify_origin_proof(id,Some(after),proof,next){return None}
+ let mut b=b"TOROID15".to_vec();b.extend(id.to_be_bytes());b.push(before.is_some() as u8);b.extend(before.unwrap_or([0;32]));b.extend(after);b.extend(prior);b.extend(next);for sibling in proof{b.extend(sibling)}Some(b)
+}
+pub fn verify_succession(b:&[u8],old:Option<&Trajectory>,new:&Trajectory,expected_prior:[u8;32],expected_next:[u8;32])->bool{
+ if b.len()!=SUCCESSION_BYTES||&b[..8]!=b"TOROID15"{return false}
+ let id=u16::from_be_bytes([b[8],b[9]]);let mut proof=[[0;32];18];for (s,chunk) in proof.iter_mut().zip(b[139..].chunks_exact(32)){s.copy_from_slice(chunk)}
+ succession_receipt(id,old,new,&proof,expected_prior,expected_next).map_or(false,|r|r==b)
+}
+#[cfg(test)]
+mod succession_tests{
+ use super::*;
+ #[test]fn admission_and_pulses(){
+ let mut r=TrajectoryRegistry::default();let mut tree=TernaryTree::from_registry(&r);let mut t=Trajectory::new([-13,13,13]).unwrap();let id=origin_id(t.initial).unwrap();
+ let prior=tree.root();let proof=tree.proof(id).unwrap();r.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&r,id).unwrap();let next=tree.root();
+ let b=succession_receipt(id,None,&t,&proof,prior,next).unwrap();assert_eq!(b.len(),SUCCESSION_BYTES);assert!(verify_succession(&b,None,&t,prior,next));
+ for i in 0..b.len(){for bit in 0..8{let mut bad=b.clone();bad[i]^=1<<bit;assert!(!verify_succession(&bad,None,&t,prior,next));}}
+ for i in 0..b.len(){assert!(!verify_succession(&b[..i],None,&t,prior,next));}
+ for _ in 0..13{let old=t.clone();let prior=tree.root();let proof=tree.proof(id).unwrap();t.pulse().unwrap();r.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&r,id).unwrap();let next=tree.root();let b=succession_receipt(id,Some(&old),&t,&proof,prior,next).unwrap();assert!(verify_succession(&b,Some(&old),&t,prior,next));assert!(succession_receipt(id,Some(&t),&old,&proof,next,prior).is_none());assert!(succession_receipt(id,Some(&t),&t,&proof,next,next).is_none());}
+ }
+}
