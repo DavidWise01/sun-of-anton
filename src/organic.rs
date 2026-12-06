@@ -98,3 +98,32 @@ mod rolling_tests {
  #[test]fn full_frontier(){let mut c=Channel::new(K).unwrap();let mut r=rolling_genesis();for n in 0..CAPACITY{for e in crate::ELEMENTS{let m=c.issue(e,[(n%256)as u8;32]).unwrap();r=rolling_step(r,&m.canonical_record());c.consume(&m).unwrap();assert_eq!(c.rolling_checkpoint(),r);assert!(c.consume(&m).is_err());assert_eq!(c.rolling_checkpoint(),r);}}let restored=Channel::restore(K,&c.snapshot()).unwrap();assert_eq!(restored.rolling_checkpoint(),r);assert_eq!(restored.checkpoint(),c.checkpoint());}
  #[test]fn global_order(){let mut a=Channel::new(K).unwrap();let mut b=Channel::new(K).unwrap();let h=a.issue(Element::Hydrogen,[1;32]).unwrap();let o=a.issue(Element::Oxygen,[2;32]).unwrap();a.consume(&h).unwrap();a.consume(&o).unwrap();b.consume(&o).unwrap();b.consume(&h).unwrap();assert_ne!(a.rolling_checkpoint(),b.rolling_checkpoint());assert!(b.verify_rolling(a.rolling_checkpoint()).is_err());}
 }
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct DualCheckpoint {pub count:u16,pub canonical:[u8;32],pub rolling:[u8;32]}
+impl Channel {
+ pub fn dual_checkpoint(&self)->DualCheckpoint{DualCheckpoint{count:self.history.len() as u16,canonical:self.checkpoint(),rolling:self.rolling_checkpoint()}}
+ pub fn verify_dual(&self,expected:DualCheckpoint)->Result<(),&'static str>{
+ if self.history.len()!=expected.count as usize{return Err("HOLD: count")}
+ if self.checkpoint()!=expected.canonical{return Err("HOLD: canonical")}
+ self.verify_rolling(expected.rolling)
+ }
+ pub fn restore_dual(keys:[[u8;32];3],bytes:&[u8],expected:DualCheckpoint)->Result<Self,&'static str>{
+ let c=Self::restore(keys,bytes)?;c.verify_dual(expected)?;Ok(c)
+ }
+}
+#[cfg(test)]
+mod dual_tests{
+ use super::*;const K:[[u8;32];3]=[[1;32],[2;32],[3;32]];
+ #[test]fn bitwise_commitment_rejection(){
+ let mut c=Channel::new(K).unwrap();for e in crate::ELEMENTS{let m=c.issue(e,[7;32]).unwrap();c.consume(&m).unwrap();}
+ let bytes=c.snapshot();let d=c.dual_checkpoint();assert!(Channel::restore_dual(K,&bytes,d).is_ok());
+ for bit in 0..256{let mut x=d;x.canonical[bit/8]^=1<<(bit%8);assert!(Channel::restore_dual(K,&bytes,x).is_err());let mut x=d;x.rolling[bit/8]^=1<<(bit%8);assert!(Channel::restore_dual(K,&bytes,x).is_err());}
+ for bit in 0..16{let mut x=d;x.count^=1<<bit;assert!(Channel::restore_dual(K,&bytes,x).is_err());}
+ }
+ #[test]fn reordered_and_stale(){
+ let mut a=Channel::new(K).unwrap();let mut b=Channel::new(K).unwrap();let empty=a.snapshot();let h=a.issue(Element::Hydrogen,[1;32]).unwrap();let o=a.issue(Element::Oxygen,[2;32]).unwrap();
+ a.consume(&h).unwrap();let prefix=a.snapshot();let stale=a.dual_checkpoint();a.consume(&o).unwrap();b.consume(&o).unwrap();b.consume(&h).unwrap();
+ let d=a.dual_checkpoint();assert!(Channel::restore_dual(K,&b.snapshot(),d).is_err());assert!(Channel::restore_dual(K,&prefix,d).is_err());assert!(Channel::restore_dual(K,&empty,d).is_err());assert!(Channel::restore_dual(K,&a.snapshot(),stale).is_err());
+ }
+}
