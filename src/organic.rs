@@ -8,11 +8,11 @@ fn successor(e:Element)->Element { match e {Element::Hydrogen=>Element::Oxygen,E
 fn mac(key:&[u8;32],m:&Message)->Tag {
  let mut h=Tag::new_from_slice(key).expect("fixed key");h.update(b"ANTON/ORGANIC/1");h.update(&[m.sender.index() as u8,m.receiver.index() as u8]);h.update(&m.ordinal.to_be_bytes());h.update(&m.payload);h.update(&m.prior);h
 }
-pub struct Channel { keys:[[u8;32];3], next:[u16;3], heads:[[u8;32];3] }
+pub struct Channel { keys:[[u8;32];3], next:[u16;3], heads:[[u8;32];3], history:Vec<Message> }
 impl Channel {
  pub fn new(keys:[[u8;32];3])->Result<Self,&'static str>{
  if keys.iter().any(|k|*k==[0;32])||keys[0]==keys[1]||keys[0]==keys[2]||keys[1]==keys[2]{return Err("HOLD: keys")}
- Ok(Self{keys,next:[0;3],heads:[[0;32];3]})
+ Ok(Self{keys,next:[0;3],heads:[[0;32];3],history:Vec::new()})
  }
  pub fn issue(&self,sender:Element,payload:[u8;32])->Result<Message,&'static str>{
  let i=sender.index();if self.next[i] as usize>=CAPACITY{return Err("HOLD: capacity")}
@@ -23,7 +23,7 @@ impl Channel {
  let i=m.sender.index();
  if m.receiver!=successor(m.sender)||m.ordinal!=self.next[i]||m.ordinal as usize>=CAPACITY||m.prior!=self.heads[i]{return Err("HOLD: frontier")}
  mac(&self.keys[i],m).verify_slice(&m.tag).map_err(|_|"HOLD: authentication")?;
- self.heads[i]=m.tag;self.next[i]+=1;Ok(())
+ self.history.push(m.clone());self.heads[i]=m.tag;self.next[i]+=1;Ok(())
  }
  pub fn consumed(&self,sender:Element)->u16{self.next[sender.index()]}
 }
@@ -33,4 +33,45 @@ mod tests{
  #[test]fn bounded_channels(){let mut c=Channel::new([[1;32],[2;32],[3;32]]).unwrap();for e in ELEMENTS{for _ in 0..CAPACITY{let m=c.issue(e,[7;32]).unwrap();assert!(c.consume(&m).is_ok());assert!(c.consume(&m).is_err());}assert!(c.issue(e,[7;32]).is_err());}}
  #[test]fn mutation(){let mut c=Channel::new([[1;32],[2;32],[3;32]]).unwrap();let m=c.issue(Element::Hydrogen,[7;32]).unwrap();for field in 0..6{let mut x=m.clone();match field{0=>x.receiver=Element::Nitrogen,1=>x.ordinal=1,2=>x.payload[0]^=1,3=>x.prior[0]^=1,4=>x.tag[0]^=1,_=>x.sender=Element::Oxygen};assert!(c.consume(&x).is_err());assert_eq!(c.consumed(Element::Hydrogen),0);}assert!(c.consume(&m).is_ok());}
  #[test]fn key_separation(){assert!(Channel::new([[1;32],[1;32],[3;32]]).is_err());assert!(Channel::new([[0;32],[2;32],[3;32]]).is_err());}
+}
+
+pub const RECORD_BYTES:usize=100;
+pub const HISTORY_MAX:usize=10+3*CAPACITY*RECORD_BYTES;
+impl Channel {
+ pub fn snapshot(&self)->Vec<u8>{
+ let mut out=b"ORGAN002".to_vec();out.extend_from_slice(&(self.history.len() as u16).to_be_bytes());
+ for m in &self.history{out.extend_from_slice(&[m.sender.index() as u8,m.receiver.index() as u8]);out.extend_from_slice(&m.ordinal.to_be_bytes());out.extend_from_slice(&m.payload);out.extend_from_slice(&m.prior);out.extend_from_slice(&m.tag);}
+ out
+ }
+ pub fn restore(keys:[[u8;32];3],bytes:&[u8])->Result<Self,&'static str>{
+ if bytes.len()<10||bytes.len()>HISTORY_MAX||&bytes[..8]!=b"ORGAN002"{return Err("HOLD: header")}
+ let n=u16::from_be_bytes([bytes[8],bytes[9]]) as usize;
+ if n>3*CAPACITY||bytes.len()!=10+n*RECORD_BYTES{return Err("HOLD: length")}
+ let mut c=Self::new(keys)?;
+ for r in bytes[10..].chunks_exact(RECORD_BYTES){
+ let sender=*crate::ELEMENTS.get(r[0] as usize).ok_or("HOLD: sender")?;
+ let receiver=*crate::ELEMENTS.get(r[1] as usize).ok_or("HOLD: receiver")?;
+ let m=Message{sender,receiver,ordinal:u16::from_be_bytes([r[2],r[3]]),payload:r[4..36].try_into().unwrap(),prior:r[36..68].try_into().unwrap(),tag:r[68..100].try_into().unwrap()};
+ c.consume(&m)?;
+ } Ok(c)
+ }
+ pub fn checkpoint(&self)->[u8;32]{use sha2::Digest;let mut h=Sha256::new();h.update(b"ANTON/ORGANIC/HISTORY/2");h.update(self.snapshot());h.finalize().into()}
+ pub fn restore_checked(keys:[[u8;32];3],bytes:&[u8],expected:[u8;32])->Result<Self,&'static str>{
+ let c=Self::restore(keys,bytes)?;if c.checkpoint()!=expected{return Err("HOLD: checkpoint")}Ok(c)
+ }
+}
+#[cfg(test)]
+mod history_tests{
+ use super::*;use crate::ELEMENTS;
+ const KEYS:[[u8;32];3]=[[1;32],[2;32],[3;32]];
+ #[test]fn full_restore_and_replay(){
+ let mut c=Channel::new(KEYS).unwrap();let mut messages=Vec::new();
+ for n in 0..CAPACITY{for e in ELEMENTS{let m=c.issue(e,[(n%256) as u8;32]).unwrap();c.consume(&m).unwrap();messages.push(m);}}
+ let bytes=c.snapshot();assert_eq!(bytes.len(),HISTORY_MAX);
+ let mut r=Channel::restore_checked(KEYS,&bytes,c.checkpoint()).unwrap();
+ for m in messages{assert!(r.consume(&m).is_err());}
+ assert_eq!(r.snapshot(),bytes);
+ }
+ #[test]fn continuation(){let mut c=Channel::new(KEYS).unwrap();let m=c.issue(Element::Hydrogen,[4;32]).unwrap();c.consume(&m).unwrap();let mut r=Channel::restore(KEYS,&c.snapshot()).unwrap();assert!(r.consume(&m).is_err());let next=c.issue(Element::Hydrogen,[5;32]).unwrap();c.consume(&next).unwrap();r.consume(&next).unwrap();assert_eq!(r.snapshot(),c.snapshot());}
+ #[test]fn tamper_and_truncation(){let mut c=Channel::new(KEYS).unwrap();let m=c.issue(Element::Hydrogen,[4;32]).unwrap();c.consume(&m).unwrap();let b=c.snapshot();for i in 0..b.len(){let mut x=b.clone();x[i]^=1;assert!(Channel::restore(KEYS,&x).is_err());assert!(Channel::restore(KEYS,&b[..i]).is_err());}assert!(Channel::restore_checked(KEYS,&b,[0;32]).is_err());assert!(Channel::restore([[9;32],[2;32],[3;32]],&b).is_err());}
 }
