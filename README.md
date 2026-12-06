@@ -141,3 +141,7 @@ Checked inheritance requires the same initial labels and an equal or extending r
 ## TOROID-010 — Recursive Maelstrom Inheritance
 
 Origin identity is H+13 + 27(O+13) + 729(N+13), in [0,19682]. Native in-memory registry and JavaScript registry qualify all 19683 origins, checked prefix replacement, rollback and identity isolation. Completed population contains 1032264 canonical snapshot bytes excluding indexing and commitments. Browser uses one localStorage key per origin under cooperative Web Locks, retains legacy TOROID-009 key unchanged, and provides explicit import. Browser capacity is quota-dependent; no full-population persistence claim, no independent custody or native durable registry yet. Genesis history unchanged.
+
+## TOROID-011 — Collective Hegemonic Commitment
+
+Canonical inventory is a big-endian u16 count followed by ascending u16 origin IDs and 32-byte trajectory commitments. Maximum 669224 bytes. SHA-256 domain ANTON/TOROID/11 binds the inventory. Native exporter produces full-population bytes and root for JavaScript parity. Three-entry fixture tests 832 single-bit mutations and 104 truncations per runtime, ordering, duplicate IDs and changed trajectory roots. Browser read-only scan uses cooperative Web Locks and exact readback of the origin inventory; it is not independent custody, and inventory verification alone does not prove receipt availability. TOROID-010 workflow status unresolved at start. Genesis history unchanged.
