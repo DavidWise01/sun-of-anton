@@ -5,9 +5,21 @@ import assert from 'node:assert/strict';
 const html=readFileSync('index.html','utf8');
 const start=html.indexOf('const hex=b=>'),end=html.indexOf('\nfunction show()',start);
 assert(start>=0&&end>start);
-const triad=new Function('crypto','enc','MAX',html.slice(start,end)+'\nreturn triad;')(webcrypto,new TextEncoder(),1024);
+const {triad,decodeSnapshot,hash,hex}=new Function('crypto','enc','MAX',html.slice(start,end)+'\nreturn {triad,decodeSnapshot,hash,hex};')(webcrypto,new TextEncoder(),1024);
 const native=readFileSync('native-snapshot.bin');
 assert.equal(native.length,98316);assert.equal(native.subarray(0,8).toString(),'ANTON003');assert.equal(native.readUInt32BE(8),1024);
 let prior=new Uint8Array(32);
 for(let n=0;n<1024;n++){const t=await triad(n,prior);for(let j=0;j<3;j++)assert.equal(t.row[j],native.subarray(12+n*96+j*32,12+n*96+(j+1)*32).toString('hex'));prior=t.head;}
 console.log('PASS: 3072 elemental digest comparisons, Rust / browser JavaScript under Node WebCrypto');
+
+const expected=hex(await hash('ANTON/CHECKPOINT/1',native));
+const restored=await decodeSnapshot(native,expected);
+assert.equal(restored.rows.length,1024);assert.equal(hex(restored.head),hex(prior));
+const prefix=Buffer.from(native.subarray(0,12+96*729));prefix.writeUInt32BE(729,8);
+const partial=await decodeSnapshot(prefix,hex(await hash('ANTON/CHECKPOINT/1',prefix)));
+const continued=await triad(729,partial.head);
+for(let j=0;j<3;j++)assert.equal(continued.row[j],native.subarray(12+729*96+j*32,12+729*96+(j+1)*32).toString('hex'));
+await assert.rejects(decodeSnapshot(native,'00'.repeat(32)));
+const damaged=Buffer.from(native);damaged[12]^=1;
+await assert.rejects(decodeSnapshot(damaged,hex(await hash('ANTON/CHECKPOINT/1',damaged))));
+console.log('PASS: canonical import, 729-cycle prefix continuation, wrong checkpoint and corrupted ancestry rejection');
