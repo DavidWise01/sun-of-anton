@@ -477,3 +477,28 @@ mod equilibrium_tests{
  assert_eq!(Calvin::equilibrium(-14,0),None);
  }
 }
+
+impl Calvin {
+ /// Shortest signed displacement on the odd periodic oxygen axis.
+ pub fn pressure(labels:[i8;3])->Option<i8>{
+ let target=Self::regulate(labels)?;
+ Some(axis_wrap(target[1] as i16-labels[1] as i16))
+ }
+}
+#[cfg(test)]
+mod pressure_tests{
+ use super::*;
+ #[test]fn full_distribution(){
+ let mut hist=[0usize;27];let mut signed=0i64;let mut absolute=0i64;let mut squared=0i64;
+ for h in -13i8..=13{for o in -13i8..=13{for n in -13i8..=13{
+ let a=[h,o,n];let d=Calvin::pressure(a).unwrap();
+ hist[(d+13) as usize]+=1;signed+=d as i64;absolute+=(d as i64).abs();squared+=(d as i64).pow(2);
+ assert_eq!(Calvin::pressure([-h,-o,-n]),Some(-d));
+ assert_eq!(Calvin::regulate(a),Some([h,axis_wrap(o as i16+d as i16),n]));
+ assert_eq!(d==0,triadic_intersection(a).is_some());
+ assert_eq!(Calvin::pressure(Calvin::regulate(a).unwrap()),Some(0));
+ }}}
+ assert_eq!(hist,[729;27]);assert_eq!(signed,0);assert_eq!(absolute,132678);assert_eq!(squared,1194102);
+ assert_eq!(Calvin::pressure([0,14,0]),None);
+ }
+}
