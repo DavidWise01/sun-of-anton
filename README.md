@@ -129,3 +129,7 @@ Signed pressure is the balanced representative of equilibrium oxygen minus obser
 ## TOROID-007 — Incremental Homeostasis
 
 A pulse advances only Oxygen by the sign of its balanced modular pressure; zero is fixed. All 19683 initial states converge in exactly their initial absolute pressure, at most 13 pulses. Tests cover 132678 nonzero transitions per runtime, complement symmetry, preserved opposing labels and final equilibrium. Browser laboratory adds a manual pulse alongside direct balance; historical metabolic execution is unchanged. ORGANIC-009 remains deferred.
+
+## TOROID-008 — Homeostatic Temporal Inheritance
+
+Separate session trajectory: TOROID08 header, three signed initial labels, one count, up to thirteen six-byte receipts (ordinal, direction, resulting H/O/N, remaining signed pressure). Maximum 90 bytes. Replay reconstructs every pulse; SHA-256 domain ANTON/TOROID/8 binds the snapshot. Tests cover 152361 prefixes per runtime and 720 checked bit mutations of a maximal trajectory. Browser shows session receipts and digest, not independent custody or durable retention. Changing sliders begins a new trajectory; Genesis history unchanged. ORGANIC-009 remains deferred.
