@@ -105,3 +105,7 @@ Visual constitution: continuous clockwise toroidal maelstrom, three colored heli
 ## TOROID-001 — Axial traversal
 
 Map ordinal n to (n mod 27 - 13, floor(n/27)-13), with exact inverse and complementary negation. Native acquisition and browser hashing use the mapping without changing digest inputs. White marker shows next retained ordinal cell, not a physical simulation. Tests enumerate 729 cells in Rust and JS; existing digest parity remains required. ORGANIC-009 recovery expansion deferred.
+
+## TOROID-002 — Periodic Maelstrom Circulation
+
+Four directed neighbors on Z27 × Z27, wrapping +13 to -13 and conversely. Rust and browser tests enumerate 2916 directed neighbor mappings each, including reversal and complement symmetry. Browser shows four green neighbors of the next white metabolic cell. Historical digest sequence and ordinal traversal remain unchanged; adjacency is not yet a new execution scheduler. ORGANIC-009 remains deferred.
