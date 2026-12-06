@@ -32,7 +32,7 @@ pub fn inspect(root:&Path,keys:[[u8;32];3],expected:DualCheckpoint)->R<Observati
  }
  let published=c.dual_checkpoint();
  let anchor=if !anchored{Anchor::Conflict}else if published==expected{Anchor::Exact}else{Anchor::Extended};
- let stage=if !staged{Stage::Absent}else{let b=read(&root.join("stage"))?;match b.len(){0..=99=>Stage::Partial,101..=>Stage::Oversized,_=>{if !last.is_empty()&&b==last{Stage::DuplicateTip}else if decode(&b).and_then(|m|c.validate(&m).map_err(str::to_owned)).is_ok(){Stage::ValidSuccessor}else{Stage::Conflict}}}};
+ let stage=if !staged{Stage::Absent}else{let b=read(&root.join("stage"))?;match b.len(){0..=99=>Stage::Partial,101.. =>Stage::Oversized,_=>{if !last.is_empty()&&b==last{Stage::DuplicateTip}else if decode(&b).and_then(|m|c.validate(&m).map_err(str::to_owned)).is_ok(){Stage::ValidSuccessor}else{Stage::Conflict}}}};
  Ok(Observation{lock_present:lock,published,anchor,stage})
 }
 #[cfg(test)]
