@@ -57,3 +57,7 @@ Checkpoint SHA-256 binds the canonical ANTON003 snapshot under ANTON/CHECKPOINT/
 ## ROOT-008 — Organic Genesis
 
 Canonical checkpoint import requires an explicitly supplied expected digest, full replay and preservation of the currently retained prefix. Rust and browser reject shorter or divergent histories. The chamber displays the next complementary lattice pair. Node parity tests exercise canonical import and continuation at cycle 729. Caller-supplied digests do not establish independent historical custody; a deleted local store can still permit rollback.
+
+## ROOT-009 — Organic Genesis RC1
+
+All 1025 canonical prefix boundaries (0 through 1024 cycles) are exercised in native Rust and actual browser computation functions under Node WebCrypto. Each nonterminal continuation compares three elemental digests to the full reference history; terminal capacity must reject. Release candidate is source-committed, not a certified release. Full browser UI, crash durability and independent custody remain unqualified.
