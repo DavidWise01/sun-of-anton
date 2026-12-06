@@ -41,3 +41,7 @@ Native canonical binary snapshots retain all H/O/N triples, and restoration repl
 ## ROOT-004 — Machina
 
 360-tick logical clock (next cycle ordinal modulo 360), three sectors of 120 ticks. Native pulse controller and browser opt-in 600 ms scheduler pause between complete triads; a started triad finishes. Execution lighting reflects actual hash stages, potentially shorter than a display frame. Existing ROOT-003 storage key and format retained. Clock sectors are symbolic, not physical chemistry or wall-clock guarantees.
+
+## ROOT-005 — Icarium
+
+Typed native acquisition and evaluation values pass through Hydrogen, Oxygen and Nitrogen; the coordinator alone admits complete triads. The previous byte layout, snapshots and browser storage key remain unchanged. Native regression compares every elemental digest against the preceding algorithm over all 1024 cycles. Browser stages are separately named functions, not independent processes or authenticated agents. Native/browser parity is still unqualified.
