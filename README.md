@@ -125,3 +125,7 @@ Calvin derives O=14(H+N) modulo 27 and regulates only the oxygen label. Every va
 ## TOROID-006 — Constitutional Equilibrium Pressure
 
 Signed pressure is the balanced representative of equilibrium oxygen minus observed oxygen, in [-13,13]. Enumerate all 19683 triples per runtime. Each correction occurs exactly 729 times; signed sum 0, absolute sum 132678, squared sum 1194102. Complement negates pressure; regulation clears pressure. Browser meter observes the independent geometry laboratory, not canonical history. TOROID-004R qualification succeeded but Pages deployment failed; TOROID-005 subsequently qualified and deployed. Historical workflow outcomes remain distinct. ORGANIC-009 remains deferred.
+
+## TOROID-007 — Incremental Homeostasis
+
+A pulse advances only Oxygen by the sign of its balanced modular pressure; zero is fixed. All 19683 initial states converge in exactly their initial absolute pressure, at most 13 pulses. Tests cover 132678 nonzero transitions per runtime, complement symmetry, preserved opposing labels and final equilibrium. Browser laboratory adds a manual pulse alongside direct balance; historical metabolic execution is unchanged. ORGANIC-009 remains deferred.
