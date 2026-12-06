@@ -282,3 +282,33 @@ mod calvin_tests {
         assert_eq!(a.memory.read(Element::Oxygen).len(),0);
     }
 }
+
+pub struct Hegomon;
+impl Hegomon {
+    pub fn checkpoint(engine: &Anton) -> Result<[u8;32], &'static str> {
+        Calvin::remaining(engine)?;
+        let restored=Anton::restore(&engine.snapshot())?;
+        if restored.head()!=engine.head() { return Err("HOLD: head mismatch"); }
+        let mut bytes=b"ANTON/CHECKPOINT/1".to_vec();
+        bytes.extend_from_slice(&engine.snapshot());
+        Ok(digest(&bytes))
+    }
+    pub fn verify(engine: &Anton, expected: [u8;32]) -> Result<(), &'static str> {
+        if Self::checkpoint(engine)? != expected { return Err("HOLD: checkpoint mismatch"); }
+        Ok(())
+    }
+}
+#[cfg(test)]
+mod hegomon_tests {
+    use super::*;
+    #[test] fn checkpoint_inheritance() {
+        let mut a=Anton::default(); a.step().unwrap();
+        let c=Hegomon::checkpoint(&a).unwrap();
+        assert!(Hegomon::verify(&Anton::restore(&a.snapshot()).unwrap(),c).is_ok());
+        a.step().unwrap(); assert!(Hegomon::verify(&a,c).is_err());
+    }
+    #[test] fn corrupted_head() {
+        let mut a=Anton::default(); a.step().unwrap(); a.head[0]^=1;
+        assert!(Hegomon::checkpoint(&a).is_err());
+    }
+}
