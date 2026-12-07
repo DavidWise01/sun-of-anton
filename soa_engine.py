@@ -85,5 +85,51 @@ def execute_matrix(initial, orders, n=1, coordinate=None, *, binary=None):
     result["matrix_head"] = hashlib.sha256(b"SOA/IE/002" + bytes.fromhex(result["head"]) + bytes.fromhex(result["matrix"]["sha256"])).hexdigest()
     return result
 
+
+def inherit_matrix(initial, orders, n, coordinate, prior, expected_sha, *, binary=None):
+    """Restore a caller-retained canonical matrix, append exactly one cell."""
+    import struct
+    import subprocess
+    if not isinstance(prior, bytes) or len(prior) < 12 or len(prior) > 99340:
+        raise ValueError("prior snapshot length")
+    if hashlib.sha256(prior).hexdigest() != expected_sha:
+        raise ValueError("prior commitment mismatch")
+    if prior[:8] != b"MATRIX01":
+        raise ValueError("prior format")
+    dim, count = struct.unpack(">HH", prior[8:12])
+    if dim != n or count >= 1024 or len(prior) != 12 + count * 97:
+        raise ValueError("prior dimension or capacity")
+    records = [prior[i:i+97] for i in range(12, len(prior), 97)]
+    keys = [r[:96] for r in records]
+    if keys != sorted(set(keys)) or any(r[96] not in (0,1,255) or any(x >= n for x in struct.unpack(">48H",r[:96])) for r in records):
+        raise ValueError("noncanonical prior")
+    result = execute(ENVELOPE, initial, orders, n, coordinate)
+    key = struct.pack(">48H", *coordinate)
+    if key in keys:
+        raise ValueError("occupied coordinate")
+    value = result["result"]
+    element = (value > 0) - (value < 0)
+    request = b"IEMAT003" + struct.pack(">I", len(prior)) + bytes.fromhex(expected_sha) + prior + struct.pack(">HH48Hi", 1, 2, *coordinate, value)
+    root = Path(__file__).resolve().parent
+    binary = Path(binary) if binary is not None else root / "target" / "debug" / "ie_matrix"
+    actual = subprocess.run([str(binary.resolve())], input=request, capture_output=True, check=True, timeout=10).stdout
+    expected = b"MATRIX01" + struct.pack(">HH", n, count+1) + b"".join(sorted(records+[key+struct.pack(">b",element)]))
+    if actual != expected:
+        raise ValueError("successor readback mismatch")
+    digest = hashlib.sha256(actual).hexdigest()
+    result["matrix"] = {"owner":1,"executor":2,"snapshot":actual.hex(),"sha256":digest,"element":element,"prior_sha256":expected_sha,"count":count+1}
+    result["matrix_head"] = hashlib.sha256(b"SOA/IE/003"+bytes.fromhex(expected_sha)+bytes.fromhex(result["head"])+bytes.fromhex(digest)).hexdigest()
+    return result
+
+def persist_successor(path, snapshot):
+    """Create an immutable new snapshot file, never replace an existing file."""
+    import os
+    with open(path,"xb") as stream:
+        stream.write(snapshot)
+        stream.flush()
+        os.fsync(stream.fileno())
+    if Path(path).read_bytes() != snapshot:
+        raise ValueError("persistent readback mismatch")
+
 if __name__ == "__main__":
     print(json.dumps(execute_matrix(1, [{"e1":{"op":"add","arg":2},"e2":{"op":"mul","arg":3}}]), indent=2))
