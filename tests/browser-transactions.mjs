@@ -6,7 +6,7 @@ const html=readFileSync('index.html','utf8');
 const start=html.indexOf('const hex=b=>'),end=html.indexOf('\nfunction show()',start);
 const storageStart=html.indexOf('function openUnified()'),storageEnd=html.indexOf('let unifiedBusy=',storageStart);
 assert(start>=0&&end>start&&storageStart>=0&&storageEnd>storageStart);
-const source="const enc=new TextEncoder(),MAX=1024;\n"+html.slice(start,end)+html.slice(storageStart,storageEnd)+"\nObject.assign(globalThis,{openUnified,readUnified,commitUnified,prepareUnified,encodeUnified,decodeUnified,ternaryTree,ledgerNew,trajectoryNew,trajectoryPulse,trajectorySnapshot,trajectoryRestore,hex});";
+const source="const enc=new TextEncoder(),MAX=1024;\n"+html.slice(start,end)+html.slice(storageStart,storageEnd)+"\nObject.assign(globalThis,{openUnified,readUnified,commitUnified,prepareUnified,encodeUnified,decodeUnified,ternaryTree,ledgerNew,trajectoryNew,trajectoryPulse,trajectorySnapshot,trajectoryRestore,hex,observeAdmission});";
 const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>TOROID-019 qualification</title>')});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
@@ -24,5 +24,13 @@ try{
  const restored=await a.evaluate(async()=>{const db=await openUnified();try{const raw=await readUnified(db),s=await decodeUnified(raw);return {raw,count:s.ledger.records.length,canonical:await encodeUnified(s.records,s.ledger)}}finally{db.close()}});assert.equal(restored.raw,winner);assert.equal(restored.canonical,winner);assert.equal(restored.count,2);
  const stale=await compete(b,prepared.first);assert.equal(stale,'stale transactional state');
  const final=await b.evaluate(async()=>{const db=await openUnified();try{return await readUnified(db)}finally{db.close()}});assert.equal(final,winner);
+ const observed=await b.evaluate(async ({first,second,alternative,winner})=>{const db=await openUnified();try{const prior=(await decodeUnified(first)).ledger,prepared=(await decodeUnified(second)).ledger,actual=(await decodeUnified(await readUnified(db))).ledger,other=(await decodeUnified(alternative)).ledger;return [observeAdmission(prior,prepared,prior),observeAdmission(prior,prepared,prepared),observeAdmission(prior,prepared,other),observeAdmission(prior,prepared,actual),await readUnified(db)===winner]}finally{db.close()}},{...prepared,winner});assert.deepEqual(observed,['Predecessor','Successor','Conflict',winner===prepared.second?'Successor':'Conflict',true]);
+ // Commit a further valid successor, close the originating page before any UI acknowledgment,
+ // then independently reacquire the committed bytes from a fresh same-origin page.
+ const third=await b.evaluate(async raw=>{const state=await decodeUnified(raw),t=trajectoryNew([1,1,1]),p=await prepareUnified(state.records,state.ledger,t);return await encodeUnified(p.records,p.ledger)},winner);
+ await b.evaluate(async ({winner,third})=>{const db=await openUnified();try{await commitUnified(db,winner,third)}finally{db.close()}},{winner,third});
+ await b.close();const c=await context.newPage();await c.goto(url);await c.addScriptTag({content:source});
+ const recovery=await c.evaluate(async ({first,winner,third})=>{const db=await openUnified();try{const raw=await readUnified(db),prior=(await decodeUnified(first)).ledger,prepared=(await decodeUnified(winner)).ledger,actual=(await decodeUnified(raw)).ledger;return {classification:observeAdmission(prior,prepared,actual),exact:raw===third,unchanged:await readUnified(db)===raw}}finally{db.close()}},{first:prepared.first,winner,third});assert.deepEqual(recovery,{classification:'Extended',exact:true,unchanged:true});
+ console.log('PASS: read-only reconciliation, competing branch, committed successor after page closure and extended prefix');
  console.log('PASS: actual Chromium IndexedDB initial admission, abort after put, competing writers, reload replay, stale rejection, exact readback');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
