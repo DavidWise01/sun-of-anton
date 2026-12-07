@@ -213,3 +213,7 @@ Explicit enrollment of a complete quiescent archive creates a local highwater bi
 ## TOROID-028 — Separately Retained Akashic Witness
 
 Canonical 74-byte witness binds header, archived count, inventory commitment and historical prefix head. The browser displays a 148-character hex export for caller retention and requires explicitly supplied exact witness evidence at all three production write gates. After acknowledgment the previous witness becomes stale; caller must separately retain the new export. Native and Chromium mutation targets: 592 bit mutations and 74 truncations each. This is caller-held evidence, not independently signed or administered custody: a caller who exports a replacement from a rolled-back database can defeat the check. No automatic witness update, external service, repair or historical deletion. Genesis unchanged.
+
+## TOROID-029 — Witness Succession Receipt
+
+Canonical 262-byte receipt: TOROID29 header, prior 74-byte witness, 106-byte acknowledgment, successor 74-byte witness. Reconstructs exact adjacent archive frontiers from validated historical descriptors. Browser export requires the caller's preceding witness to match exactly. Native and Chromium target 2096 bit mutations and 262 truncations each. Receipt is reconstructed and exported, not automatically retained in a new journal or required for future admission. Direct current witness export remains available; independent custody and mandatory succession consumption remain unqualified. Genesis unchanged.
