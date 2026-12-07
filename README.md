@@ -177,3 +177,7 @@ Separate IndexedDB laboratory stores canonical trajectory inventory and successi
 ## TOROID-019 — Adversarial Transaction Qualification
 
 Hosted headless Chromium qualification using Playwright 1.56.1 loads the actual production storage functions and deterministic core extracted from index.html into two same-origin pages. Tests initial commit, explicit transaction abort after successful put request, two competing writers with the same expected prior state, exact winning envelope replay after reload, and stale writer rejection without state change. Pages deployment now requires this additional test. This is not a complete UI integration test, simulated quota exhaustion, operating-system crash, power-loss or independent custody qualification. Native Rust preparation and legacy histories unchanged.
+
+## TOROID-020 — Interrupted Custody Reconciliation
+
+Read-only classification against a verified preceding ledger and exact prepared one-record successor: Predecessor, Successor, Extended or Conflict. Browser retains only the last prepared intent in session memory; this is not a persistent intent journal or an acknowledgment proof. Chromium tests close the originating page after transaction completion without application readback, then reacquire from another page using test-retained evidence. No crash/power-loss or automatic recovery authority. Runner correction #149 qualified and deployed. Genesis unchanged.
