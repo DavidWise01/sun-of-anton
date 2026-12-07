@@ -20,9 +20,22 @@ fn bridge(raw:&[u8])->Option<Vec<u8>>{
  }
  Some(matrix.snapshot())
 }
+fn inherit(raw:&[u8])->Option<Vec<u8>>{
+ use sha2::{Digest,Sha256};
+ if raw.len()<44||&raw[..8]!=b"IEMAT003"{return None}
+ let len=u32::from_be_bytes(raw[8..12].try_into().ok()?) as usize;
+ if len>99340||raw.len()!=44+len+104{return None}
+ let prior=&raw[44..44+len];
+ if Sha256::digest(prior).as_slice()!=&raw[12..44]{return None}
+ let mut m=MatrixPrimitive::restore(prior)?;
+ let mut req=b"IEMAT002".to_vec();req.extend(m.dimension().to_be_bytes());req.extend(1u16.to_be_bytes());req.extend(&raw[44+len..]);
+ let single=bridge(&req)?;
+ let mut c=[0;RANK];for(i,x)in c.iter_mut().enumerate(){*x=u16::from_be_bytes(single[12+2*i..14+2*i].try_into().ok()?);}
+ m.retain(c,single[108] as i8)?;Some(m.snapshot())
+}
 fn main()->io::Result<()>{
  let mut raw=Vec::new();io::stdin().take((12+104*CAPACITY+1) as u64).read_to_end(&mut raw)?;
- let bytes=bridge(&raw).ok_or_else(||io::Error::new(io::ErrorKind::InvalidData,"I-E matrix admission denied"))?;
+ let bytes=(if raw.starts_with(b"IEMAT003"){inherit(&raw)}else{bridge(&raw)}).ok_or_else(||io::Error::new(io::ErrorKind::InvalidData,"I-E matrix admission denied"))?;
  io::stdout().write_all(&bytes)
 }
 #[cfg(test)]mod tests{use super::*;
