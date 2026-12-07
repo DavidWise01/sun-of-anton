@@ -249,3 +249,7 @@ Run `python3 soa_engine.py` from the repository root. Original Constructor and J
 ### I-E-005R qualification recovery
 
 Workflow 225 was cancelled without reported execution jobs. Requeue qualification by this documentation-only commit; engine and test sources remain unchanged. No qualification is inferred from cancellation.
+
+## I-E-006 — Atomic Index Succession
+
+`ie_atomic.append(directory, expected_head, initial, orders, n, coordinate)` publishes an IEATOM06 envelope containing the unchanged canonical I-E-004 record, complete successor IEINDEX5 index, previous envelope digest and index commitment. Header: 80 bytes. Maximum envelope: 557146 bytes. `inspect` verifies exact inventory, envelope ancestry, canonical record and index reconstruction and caller-retained envelope head; `full=True` additionally reexecutes all constructors. Uses exclusive lock, staged file fsync, directory fsync, exclusive hard link and exact readback. A separate initially empty directory is required; legacy JSON journals are not migrated or changed. Caller-retained head update remains outside the local atomic publication boundary. Cumulative index copies add quadratic byte overhead; actual crash recovery and independent custody remain unqualified. Hosted qualification pending.
