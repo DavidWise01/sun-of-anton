@@ -937,3 +937,30 @@ mod acknowledgment22_tests{
  reg.retain(0,&t.snapshot(),t.commitment()).unwrap();let (b,h)=prepared.prepare_admission(&reg,1,&alternate).unwrap();let extended=SuccessionLedger::restore(&b,h).unwrap();assert_ne!(acknowledgment(&prior,&prepared,&extended).unwrap(),ack);
  }
 }
+
+pub const COMPACT_ARCHIVE_BYTES:usize=INTENT_BYTES+ACK_BYTES;
+impl SuccessionLedger{
+ pub fn prefix(&self,n:usize)->Option<Self>{
+ if n>self.len(){return None}
+ let mut b=self.snapshot();let size=42+self.records[..n].iter().map(Vec::len).sum::<usize>();b.truncate(size);b[40..42].copy_from_slice(&(n as u16).to_be_bytes());
+ let mut head=Self::new(self.initial).head();for record in &self.records[..n]{let mut input=b"ANTON/TOROID/16/STEP".to_vec();input.extend(head);input.extend(record);head=digest(&input);}
+ Self::restore(&b,head)
+ }
+}
+pub fn verify_compact_archive(bytes:&[u8],ledger:&SuccessionLedger)->bool{
+ if bytes.len()!=COMPACT_ARCHIVE_BYTES{return false}
+ let n=u16::from_be_bytes([bytes[8],bytes[9]]) as usize;let m=u16::from_be_bytes([bytes[178],bytes[179]]) as usize;
+ if n==0||m<n||m>ledger.len(){return false}
+ let (Some(prior),Some(prepared),Some(actual))=(ledger.prefix(n-1),ledger.prefix(n),ledger.prefix(m))else{return false};
+ verify_admission_intent(&bytes[..INTENT_BYTES],&prior,&prepared)&&acknowledgment(&prior,&prepared,&actual).map_or(false,|a|a==bytes[INTENT_BYTES..])
+}
+#[cfg(test)]
+mod compact23_tests{
+ use super::*;
+ #[test]fn compact_replay_and_mutations(){
+ let mut reg=TrajectoryRegistry::default();let mut tree=TernaryTree::from_registry(&reg);let mut l=SuccessionLedger::new(tree.root());
+ for id in 0..3u16{let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();let prior=tree.root();let p=tree.proof(id).unwrap();reg.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&reg,id).unwrap();let r=succession_receipt(id,None,&t,&p,prior,tree.root()).unwrap();l.append(&r,None,&t).unwrap();}
+ let prior=l.prefix(0).unwrap();let prepared=l.prefix(1).unwrap();let actual=l.prefix(2).unwrap();let mut b=admission_intent(&prior,&prepared).unwrap();b.extend(acknowledgment(&prior,&prepared,&actual).unwrap());assert_eq!(b.len(),244);assert!(verify_compact_archive(&b,&l));assert!(!verify_compact_archive(&b,&prepared));
+ for i in 0..244{for bit in 0..8{let mut bad=b.clone();bad[i]^=1<<bit;assert!(!verify_compact_archive(&bad,&l));}assert!(!verify_compact_archive(&b[..i],&l));}
+ }
+}
