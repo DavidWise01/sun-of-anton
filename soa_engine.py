@@ -66,5 +66,24 @@ def execute(envelope, initial, orders, n=1, coordinate=None):
             value = vm
     return {"factory": root, "bodies": BODIES.copy(), "result": value, "receipts": receipts, "head": prior}
 
+
+def execute_matrix(initial, orders, n=1, coordinate=None, *, binary=None):
+    """Execute the complete pair pipeline before admitting one final matrix cell."""
+    import struct
+    import subprocess
+    c = [0] * 48 if coordinate is None else coordinate
+    result = execute(ENVELOPE, initial, orders, n, c)
+    root = Path(__file__).resolve().parent
+    binary = Path(binary) if binary is not None else root / "target" / "debug" / "ie_matrix"
+    request = b"IEMAT002" + struct.pack(">HHHH48Hi", n, 1, 1, 2, *c, result["result"])
+    completed = subprocess.run([str(binary.resolve())], input=request, capture_output=True, check=True, timeout=10)
+    snapshot = completed.stdout
+    expected = b"MATRIX01" + struct.pack(">HH48Hb", n, 1, *c, (result["result"] > 0) - (result["result"] < 0))
+    if snapshot != expected:
+        raise ValueError("native matrix readback mismatch")
+    result["matrix"] = {"owner": 1, "executor": 2, "snapshot": snapshot.hex(), "sha256": hashlib.sha256(snapshot).hexdigest(), "element": (result["result"] > 0) - (result["result"] < 0)}
+    result["matrix_head"] = hashlib.sha256(b"SOA/IE/002" + bytes.fromhex(result["head"]) + bytes.fromhex(result["matrix"]["sha256"])).hexdigest()
+    return result
+
 if __name__ == "__main__":
-    print(json.dumps(execute(ENVELOPE, 1, [{"e1":{"op":"add","arg":2},"e2":{"op":"mul","arg":3}}]), indent=2))
+    print(json.dumps(execute_matrix(1, [{"e1":{"op":"add","arg":2},"e2":{"op":"mul","arg":3}}]), indent=2))
