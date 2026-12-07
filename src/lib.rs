@@ -984,3 +984,19 @@ mod inventory24_tests{
  assert!(verify_archive_inventory(&entries,&l,3));entries.reverse();assert!(verify_archive_inventory(&entries,&l,3));assert!(!verify_archive_inventory(&entries[..2],&l,3));entries[0]=entries[1].clone();assert!(!verify_archive_inventory(&entries,&l,3));
  }
 }
+
+pub fn archive_commitment(entries:&[Vec<u8>],ledger:&SuccessionLedger,expected:usize)->Option<[u8;32]>{
+ if !verify_archive_inventory(entries,ledger,expected){return None}
+ let mut sorted=entries.iter().collect::<Vec<_>>();sorted.sort_by_key(|b|u16::from_be_bytes([b[8],b[9]]));
+ let mut b=b"ANTON/TOROID/26/INVENTORY".to_vec();b.extend((expected as u16).to_be_bytes());for r in sorted{b.extend(r)}Some(digest(&b))
+}
+#[cfg(test)]
+mod commitment26_tests{
+ use super::*;
+ #[test]fn canonical_order_and_substitution(){
+ let mut reg=TrajectoryRegistry::default();let mut tree=TernaryTree::from_registry(&reg);let mut l=SuccessionLedger::new(tree.root());let mut entries=Vec::new();
+ let empty=archive_commitment(&[],&l,0).unwrap();
+ for id in 0..3u16{let prior=l.prefix(l.len()).unwrap();let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();let p=tree.proof(id).unwrap();let root=tree.root();reg.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&reg,id).unwrap();let r=succession_receipt(id,None,&t,&p,root,tree.root()).unwrap();l.append(&r,None,&t).unwrap();let mut b=admission_intent(&prior,&l).unwrap();b.extend(acknowledgment(&prior,&l,&l).unwrap());entries.push(b);}
+ let h=archive_commitment(&entries,&l,3).unwrap();assert_ne!(h,empty);entries.reverse();assert_eq!(archive_commitment(&entries,&l,3),Some(h));assert!(archive_commitment(&entries[..2],&l,3).is_none());entries[0][100]^=1;assert!(archive_commitment(&entries,&l,3).is_none());
+ }
+}
