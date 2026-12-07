@@ -245,3 +245,7 @@ Run `python3 soa_engine.py` from the repository root. Original Constructor and J
 ## I-E-005 — Incremental Tensor Journal
 
 `qualify_index(directory, expected_head)` performs full executable replay and returns an IEINDEX5 binary index and its domain-separated SHA-256 digest. The index is 8-byte magic, 2-byte count, and 32-byte digests per record, at most 32778 bytes. `verify_index` checks exact inventory and hashes all retained files without reexecuting their constructors; `append_indexed` validates the retained index under the writer lock, executes the new admission and returns the successor head, index and digest. Caller must retain the qualified index commitment independently; substituted index plus commitment is not independent historical authentication. Journal bytes remain unchanged. Full replay is available and tests compare incremental index output against full replay. Index publication is caller-managed, not atomically coupled to journal publication; interruption after journal publication can require explicit reconciliation. Historical disk reads remain linear; bounded index size is not a measured process-memory ceiling. Hosted qualification pending.
+
+### I-E-005R qualification recovery
+
+Workflow 225 was cancelled without reported execution jobs. Requeue qualification by this documentation-only commit; engine and test sources remain unchanged. No qualification is inferred from cancellation.
