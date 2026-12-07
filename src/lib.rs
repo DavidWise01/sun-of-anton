@@ -1039,3 +1039,5 @@ mod witness29_tests{
  assert!(witness_succession(&[],&l).is_none());
  }
 }
+
+pub mod matrix;
