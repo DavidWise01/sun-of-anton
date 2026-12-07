@@ -6,7 +6,7 @@ const html=readFileSync('index.html','utf8');
 const start=html.indexOf('const hex=b=>'),end=html.indexOf('\nfunction show()',start);
 const storageStart=html.indexOf('function openUnified()'),storageEnd=html.indexOf('let unifiedBusy=',storageStart);
 assert(start>=0&&end>start&&storageStart>=0&&storageEnd>storageStart);
-const source="const enc=new TextEncoder(),MAX=1024;\n"+html.slice(start,end)+html.slice(storageStart,storageEnd)+"\nObject.assign(globalThis,{openUnified,readUnified,commitUnified,prepareUnified,encodeUnified,decodeUnified,ternaryTree,ledgerNew,trajectoryNew,trajectoryPulse,trajectorySnapshot,trajectoryRestore,hex,observeAdmission});";
+const source="const enc=new TextEncoder(),MAX=1024;\n"+html.slice(start,end)+html.slice(storageStart,storageEnd)+"\nObject.assign(globalThis,{openUnified,readUnified,commitUnified,prepareUnified,encodeUnified,decodeUnified,ternaryTree,ledgerNew,trajectoryNew,trajectoryPulse,trajectorySnapshot,trajectoryRestore,hex,observeAdmission,intentBytes,encodeIntent,decodeIntent,readIntent,retainIntent});";
 const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>TOROID-019 qualification</title>')});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
@@ -31,6 +31,13 @@ try{
  await b.evaluate(async ({winner,third})=>{const db=await openUnified();try{await commitUnified(db,winner,third)}finally{db.close()}},{winner,third});
  await b.close();const c=await context.newPage();await c.goto(url);await c.addScriptTag({content:source});
  const recovery=await c.evaluate(async ({first,winner,third})=>{const db=await openUnified();try{const raw=await readUnified(db),prior=(await decodeUnified(first)).ledger,prepared=(await decodeUnified(winner)).ledger,actual=(await decodeUnified(raw)).ledger;return {classification:observeAdmission(prior,prepared,actual),exact:raw===third,unchanged:await readUnified(db)===raw}}finally{db.close()}},{first:prepared.first,winner,third});assert.deepEqual(recovery,{classification:'Extended',exact:true,unchanged:true});
+ const fourth=await c.evaluate(async raw=>{const state=await decodeUnified(raw),p=await prepareUnified(state.records,state.ledger,trajectoryNew([2,2,2]));return {next:await encodeUnified(p.records,p.ledger),intent:await encodeIntent(state.ledger,p.ledger)}},third);
+ const intentResult=await c.evaluate(async ({third,fourth})=>{const db=await openUnified();try{await retainIntent(db,third,fourth.intent);const raw=await readIntent(db),i=await decodeIntent(raw),state=await decodeUnified(await readUnified(db));let duplicate=false;try{await retainIntent(db,third,fourth.intent)}catch(e){duplicate=true}return {exact:raw===fourth.intent,classification:observeAdmission(i.prior,i.prepared,state.ledger),duplicate}}finally{db.close()}},{third,fourth});assert.deepEqual(intentResult,{exact:true,classification:'Predecessor',duplicate:true});
+ await c.reload();await c.addScriptTag({content:source});
+ const recoveredIntent=await c.evaluate(async ({third,fourth})=>{const db=await openUnified();try{const raw=await readIntent(db),i=await decodeIntent(raw);if(raw!==fourth.intent)throw Error('intent changed');await commitUnified(db,third,fourth.next);return i.identity}finally{db.close()}},{third,fourth});assert.equal(recoveredIntent.length,64);
+ await c.reload();await c.addScriptTag({content:source});
+ const intentObserved=await c.evaluate(async ({fourth})=>{const db=await openUnified();try{const raw=await readIntent(db),i=await decodeIntent(raw),state=await decodeUnified(await readUnified(db)),bytes=intentBytes(i.prior,i.prepared);let rejected=false;try{await decodeIntent(raw.replace(i.identity,'00'.repeat(32)))}catch(e){rejected=true}return {classification:observeAdmission(i.prior,i.prepared,state.ledger),exact:raw===fourth.intent,bytes:bytes.length,rejected}}finally{db.close()}},{fourth});assert.deepEqual(intentObserved,{classification:'Successor',exact:true,bytes:138,rejected:true});
+ console.log('PASS: persistent intent before commit, duplicate rejection, reload before and after commit, exact identity and corruption rejection');
  console.log('PASS: read-only reconciliation, competing branch, committed successor after page closure and extended prefix');
  console.log('PASS: actual Chromium IndexedDB initial admission, abort after put, competing writers, reload replay, stale rejection, exact readback');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
