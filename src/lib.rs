@@ -964,3 +964,23 @@ mod compact23_tests{
  for i in 0..244{for bit in 0..8{let mut bad=b.clone();bad[i]^=1<<bit;assert!(!verify_compact_archive(&bad,&l));}assert!(!verify_compact_archive(&b[..i],&l));}
  }
 }
+
+pub fn verify_archive_inventory(entries:&[Vec<u8>],ledger:&SuccessionLedger,expected_count:usize)->bool{
+ if expected_count>ledger.len()||entries.len()!=expected_count{return false}
+ let mut seen=std::collections::BTreeSet::new();
+ for b in entries{
+ if !verify_compact_archive(b,ledger){return false}
+ let n=u16::from_be_bytes([b[8],b[9]]) as usize;
+ if n>expected_count||!seen.insert(n){return false}
+ }
+ seen.len()==expected_count
+}
+#[cfg(test)]
+mod inventory24_tests{
+ use super::*;
+ #[test]fn complete_and_missing_inventory(){
+ let mut reg=TrajectoryRegistry::default();let mut tree=TernaryTree::from_registry(&reg);let mut l=SuccessionLedger::new(tree.root());let mut entries=Vec::new();
+ for id in 0..3u16{let prior=l.prefix(l.len()).unwrap();let t=Trajectory::new(origin_labels(id).unwrap()).unwrap();let p=tree.proof(id).unwrap();let root=tree.root();reg.retain(id,&t.snapshot(),t.commitment()).unwrap();tree.refresh_origin(&reg,id).unwrap();let r=succession_receipt(id,None,&t,&p,root,tree.root()).unwrap();l.append(&r,None,&t).unwrap();let mut b=admission_intent(&prior,&l).unwrap();b.extend(acknowledgment(&prior,&l,&l).unwrap());entries.push(b);}
+ assert!(verify_archive_inventory(&entries,&l,3));entries.reverse();assert!(verify_archive_inventory(&entries,&l,3));assert!(!verify_archive_inventory(&entries[..2],&l,3));entries[0]=entries[1].clone();assert!(!verify_archive_inventory(&entries,&l,3));
+ }
+}
