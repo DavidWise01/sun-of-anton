@@ -47,7 +47,7 @@ def read_bounded(path):
     if len(raw)>MAX_RECORD: raise ValueError("record capacity")
     return raw
 
-def replay(directory,expected_head,*,binary=None,locked=False):
+def replay(directory,expected_head,*,binary=None,locked=False,collect=None):
     directory=Path(directory)
     names=sorted(p.name for p in directory.iterdir())
     if locked:
@@ -65,10 +65,11 @@ def replay(directory,expected_head,*,binary=None,locked=False):
         if canonical(expected)!=raw: raise ValueError("historical replay mismatch")
         previous=doc
         head=digest(raw)
+        if collect is not None: collect.append(head)
     if head!=expected_head: raise ValueError("retained head mismatch")
     return previous
 
-def append(directory,expected_head,initial,orders,n,coordinate,*,binary=None):
+def append(directory,expected_head,initial,orders,n,coordinate,*,binary=None,index=None,index_sha=None):
     directory=Path(directory)
     lock=directory/"writer.lock"
     fd=os.open(lock,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
@@ -76,7 +77,11 @@ def append(directory,expected_head,initial,orders,n,coordinate,*,binary=None):
     staged=False
     stage=directory/"staged"
     try:
-        previous=replay(directory,expected_head,binary=binary,locked=True)
+        if index is None:
+            if index_sha is not None: raise ValueError('index absent')
+            previous=replay(directory,expected_head,binary=binary,locked=True)
+        else:
+            previous=verify_index(directory,index,index_sha,expected_head,locked=True)
         record=prepare(initial,orders,n,coordinate,previous,binary=binary)
         raw=canonical(record)
         target=directory/f"{record['ordinal']:04d}.json"
@@ -98,3 +103,52 @@ def append(directory,expected_head,initial,orders,n,coordinate,*,binary=None):
         if not staged:
             lock.unlink()
             sync_dir(directory)
+
+INDEX_MAGIC=b"IEINDEX5"
+MAX_INDEX=10+32*CAPACITY
+def index_digest(raw):
+    return hashlib.sha256(b"SOA/IE/005\x00"+raw).hexdigest()
+
+def encode_index(heads):
+    if len(heads)>CAPACITY: raise ValueError("index capacity")
+    return INDEX_MAGIC+len(heads).to_bytes(2,"big")+b"".join(bytes.fromhex(h) for h in heads)
+
+def decode_index(raw,expected_sha,expected_head):
+    if not isinstance(raw,bytes) or not 10<=len(raw)<=MAX_INDEX or raw[:8]!=INDEX_MAGIC:
+        raise ValueError("index format")
+    if index_digest(raw)!=expected_sha: raise ValueError("index commitment")
+    n=int.from_bytes(raw[8:10],"big")
+    if n>CAPACITY or len(raw)!=10+32*n: raise ValueError("index length")
+    heads=[raw[i:i+32].hex() for i in range(10,len(raw),32)]
+    if (heads[-1] if heads else GENESIS)!=expected_head: raise ValueError("index tip")
+    return heads
+
+def qualify_index(directory,expected_head,*,binary=None):
+    heads=[]
+    replay(directory,expected_head,binary=binary,collect=heads)
+    raw=encode_index(heads)
+    return raw,index_digest(raw)
+
+def verify_index(directory,index,index_sha,expected_head,*,locked=False):
+    heads=decode_index(index,index_sha,expected_head)
+    directory=Path(directory)
+    names=sorted(p.name for p in directory.iterdir())
+    if locked:
+        if "writer.lock" not in names: raise ValueError("lock absent")
+        names.remove("writer.lock")
+    if names!=[f"{i:04d}.json" for i in range(1,len(heads)+1)]:
+        raise ValueError("index inventory mismatch")
+    previous=None
+    for i,h in enumerate(heads,1):
+        raw=read_bounded(directory/f"{i:04d}.json")
+        if digest(raw)!=h: raise ValueError("indexed bytes mismatch")
+        if i==len(heads):
+            previous=json.loads(raw)
+            if previous["ordinal"]!=i: raise ValueError("indexed ordinal")
+    return previous
+
+def append_indexed(directory,expected_head,index,index_sha,initial,orders,n,coordinate,*,binary=None):
+    heads=decode_index(index,index_sha,expected_head)
+    head=append(directory,expected_head,initial,orders,n,coordinate,binary=binary,index=index,index_sha=index_sha)
+    raw=encode_index(heads+[head])
+    return head,raw,index_digest(raw)
