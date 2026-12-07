@@ -189,3 +189,7 @@ A 138-byte canonical intent descriptor binds prepared count, both chain heads an
 ## TOROID-022 — Persistent Acknowledgment & Intent Archive
 
 Canonical 106-byte acknowledgment binds intent identity, observed record count, chain head and collective root. Only Successor or Extended observations qualify. A single IndexedDB transaction compares current state and exact active intent, adds an immutable identity-keyed archive entry with full original intent and acknowledgment, then releases the active slot. Readback checks the archive. No acknowledgment of uncommitted or divergent intent; no automatic recovery. Browser tests cover premature/stale rejection, exact archive recovery and next intent retention. Archive retains redundant historical snapshots; physical quota and cumulative archive budget are not yet qualified. Same storage authority, not independent custody. Genesis unchanged.
+
+## TOROID-023 — Bounded Akashic Archive
+
+New archive entries contain a 244-byte canonical descriptor (138-byte intent plus 106-byte acknowledgment), verified against reconstructed prior, prepared and acknowledged ledger prefixes before active-slot release. Existing version-22 full archives are not migrated or deleted. At 1024 entries the descriptor-only theoretical ceiling is 249856 bytes, excluding JSON hex encoding, keys, database overhead, previous full archives and ledger storage. Native and Chromium tests target 1952 bit mutations and 244 truncations each. Physical quota and archive-wide inventory validation remain unqualified. Genesis unchanged.
