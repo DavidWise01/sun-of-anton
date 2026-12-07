@@ -872,3 +872,30 @@ mod unified18_tests{
  assert_eq!(ledger.len(),14);assert!(ledger.prepare_admission(&reg,id+1,&t).is_none());
  }
 }
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum AdmissionObservation{Predecessor,Successor,Extended,Conflict}
+/// Observe authenticated ledger state against an exact prepared successor.
+/// No write, repair or authorization is performed.
+pub fn observe_admission(prior:&SuccessionLedger,prepared:&SuccessionLedger,actual:&SuccessionLedger)->AdmissionObservation{
+ use AdmissionObservation::*;
+ if prior.initial!=prepared.initial||prepared.len()!=prior.len()+1||!prepared.records.starts_with(&prior.records){return Conflict}
+ if actual.initial!=prior.initial{return Conflict}
+ if actual.records==prior.records&&actual.head==prior.head{return Predecessor}
+ if actual.records==prepared.records&&actual.head==prepared.head{return Successor}
+ if actual.len()>prepared.len()&&actual.records.starts_with(&prepared.records){return Extended}
+ Conflict
+}
+#[cfg(test)]
+mod observation20_tests{
+ use super::*;
+ #[test]fn reconcile_without_mutation(){
+ use AdmissionObservation::*;
+ let mut reg=TrajectoryRegistry::default();let prior=SuccessionLedger::new(TernaryTree::from_registry(&reg).root());
+ let t=Trajectory::new(origin_labels(0).unwrap()).unwrap();let (b,h)=prior.prepare_admission(&reg,0,&t).unwrap();let prepared=SuccessionLedger::restore(&b,h).unwrap();
+ let alternate=Trajectory::new(origin_labels(1).unwrap()).unwrap();let (a,k)=prior.prepare_admission(&reg,1,&alternate).unwrap();let conflict=SuccessionLedger::restore(&a,k).unwrap();
+ reg.retain(0,&t.snapshot(),t.commitment()).unwrap();let (b,h)=prepared.prepare_admission(&reg,1,&alternate).unwrap();let extended=SuccessionLedger::restore(&b,h).unwrap();
+ for (actual,expected) in [(&prior,Predecessor),(&prepared,Successor),(&extended,Extended),(&conflict,Conflict)]{let before=actual.snapshot();assert_eq!(observe_admission(&prior,&prepared,actual),expected);assert_eq!(actual.snapshot(),before);}
+ assert_eq!(observe_admission(&prior,&extended,&extended),Conflict);
+ }
+}
