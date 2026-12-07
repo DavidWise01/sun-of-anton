@@ -24,6 +24,7 @@ jobs:
       - run: python3 tests/test_ie_journal.py
       - run: python3 tests/test_ie_atomic.py
       - run: python3 tests/test_ie_compact.py
+      - run: python3 tests/test_ie_rolling.py
       - run: cargo run --example checkpoint
       - run: node tests/parity.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
