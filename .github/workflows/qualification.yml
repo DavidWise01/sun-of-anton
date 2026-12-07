@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -38,9 +39,30 @@ jobs:
           enablement: true
       - run: mkdir -p _site && cp index.html _site/
       - uses: actions/upload-pages-artifact@v3
+        id: pages_upload
         with:
           path: _site
           name: github-pages-${{ github.run_attempt }}
+      - name: Verify exact uploaded artifact visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ID: ${{ steps.pages_upload.outputs.artifact_id }}
+          EXPECTED_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPECTED_ID"
+          for attempt in $(seq 1 24); do
+            if gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[]' > "$RUNNER_TEMP/pages-inventory.jsonl"; then
+              if jq -se --arg id "$EXPECTED_ID" --arg name "$EXPECTED_NAME" '([.[] | select(.name == $name and .expired == false)] | length == 1) and any(.[]; (.id|tostring) == $id and .name == $name and .expired == false)' "$RUNNER_TEMP/pages-inventory.jsonl" >/dev/null; then
+                echo "Verified artifact $EXPECTED_ID ($EXPECTED_NAME) on attempt $attempt"
+                exit 0
+              fi
+            fi
+            echo "Artifact discovery pending: attempt $attempt/24"
+            if [ "$attempt" -lt 24 ]; then sleep 5; fi
+          done
+          echo "::error::Exact uploaded Pages artifact not visible within bounded discovery window"
+          exit 1
       - uses: actions/deploy-pages@v4
         id: deployment
         with:
