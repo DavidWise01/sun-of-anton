@@ -37,3 +37,22 @@ impl TensorRegistry{
 #[cfg(test)]mod body_tests{use super::*;
  #[test]fn distinct_nested_bodies(){let mut r=TensorRegistry::new();assert!(r.retain(TensorBody{id:0,parent:None,kind:BodyKind::Brace}).is_some());assert!(r.retain(TensorBody{id:1,parent:Some(0),kind:BodyKind::Box}).is_some());assert!(r.retain(TensorBody{id:2,parent:Some(1),kind:BodyKind::Toroid}).is_some());assert_eq!(r.path(2),Some(vec![0,1,2]));assert!(r.retain(TensorBody{id:2,parent:Some(0),kind:BodyKind::Brace}).is_none());assert!(r.retain(TensorBody{id:3,parent:Some(9),kind:BodyKind::Box}).is_none());assert_eq!(r.len(),3);}
 }
+
+impl MatrixPrimitive {
+ pub fn restore(raw:&[u8])->Option<Self>{
+  if raw.len()<12||&raw[..8]!=b"MATRIX01"{return None}
+  let n=u16::from_be_bytes(raw[8..10].try_into().ok()?);
+  let count=u16::from_be_bytes(raw[10..12].try_into().ok()?) as usize;
+  if count>CAPACITY||raw.len()!=12+97*count{return None}
+  let mut m=Self::new(n)?;
+  for row in raw[12..].chunks_exact(97){
+   let mut c=[0;RANK];for(i,x)in c.iter_mut().enumerate(){*x=u16::from_be_bytes(row[2*i..2*i+2].try_into().ok()?);}
+   m.retain(c,row[96] as i8)?;
+  }
+  if m.snapshot()!=raw{return None}Some(m)
+ }
+ pub fn dimension(&self)->u16{self.n}
+}
+#[cfg(test)]mod inheritance_tests{use super::*;
+ #[test]fn canonical_restoration(){let mut m=MatrixPrimitive::new(3).unwrap();m.retain([0;RANK],-1).unwrap();m.retain([2;RANK],1).unwrap();let b=m.snapshot();let mut r=MatrixPrimitive::restore(&b).unwrap();assert_eq!(r.snapshot(),b);assert!(r.retain([0;RANK],0).is_none());r.retain([1;RANK],0).unwrap();assert_eq!(r.len(),3);for i in 0..b.len(){assert!(MatrixPrimitive::restore(&b[..i]).is_none())}let mut bad=b.clone();bad[108]=2;assert!(MatrixPrimitive::restore(&bad).is_none());let mut swapped=b[..12].to_vec();swapped.extend(&b[109..]);swapped.extend(&b[12..109]);assert!(MatrixPrimitive::restore(&swapped).is_none());}
+}
