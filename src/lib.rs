@@ -919,3 +919,21 @@ mod intent21_tests{
  assert!(admission_intent(&next,&prior).is_none());
  }
 }
+
+pub const ACK_BYTES:usize=8+32+2+32+32;
+pub fn acknowledgment(prior:&SuccessionLedger,prepared:&SuccessionLedger,actual:&SuccessionLedger)->Option<Vec<u8>>{
+ if !matches!(observe_admission(prior,prepared,actual),AdmissionObservation::Successor|AdmissionObservation::Extended){return None}
+ let mut input=b"ANTON/TOROID/21/INTENT".to_vec();input.extend(admission_intent(prior,prepared)?);
+ let mut b=b"TOROID22".to_vec();b.extend(digest(&input));b.extend((actual.len() as u16).to_be_bytes());b.extend(actual.head());b.extend(actual.root());Some(b)
+}
+#[cfg(test)]
+mod acknowledgment22_tests{
+ use super::*;
+ #[test]fn acknowledgment_requires_surviving_intent(){
+ let mut reg=TrajectoryRegistry::default();let prior=SuccessionLedger::new(TernaryTree::from_registry(&reg).root());
+ let t=Trajectory::new(origin_labels(0).unwrap()).unwrap();let (b,h)=prior.prepare_admission(&reg,0,&t).unwrap();let prepared=SuccessionLedger::restore(&b,h).unwrap();
+ assert!(acknowledgment(&prior,&prepared,&prior).is_none());let ack=acknowledgment(&prior,&prepared,&prepared).unwrap();assert_eq!(ack.len(),ACK_BYTES);
+ let alternate=Trajectory::new(origin_labels(1).unwrap()).unwrap();let (b,h)=prior.prepare_admission(&reg,1,&alternate).unwrap();let conflict=SuccessionLedger::restore(&b,h).unwrap();assert!(acknowledgment(&prior,&prepared,&conflict).is_none());
+ reg.retain(0,&t.snapshot(),t.commitment()).unwrap();let (b,h)=prepared.prepare_admission(&reg,1,&alternate).unwrap();let extended=SuccessionLedger::restore(&b,h).unwrap();assert_ne!(acknowledgment(&prior,&prepared,&extended).unwrap(),ack);
+ }
+}
