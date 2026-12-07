@@ -1018,3 +1018,24 @@ mod witness28_tests{
  let foreign=SuccessionLedger::new([7;32]);assert!(!verify_archive_witness(&b,&[],&foreign,0));
  }
 }
+
+pub const WITNESS_SUCCESSION_BYTES:usize=262;
+pub fn witness_succession(entries:&[Vec<u8>],ledger:&SuccessionLedger)->Option<Vec<u8>>{
+ let n=entries.len();if n==0||!verify_archive_inventory(entries,ledger,n){return None}
+ let prior=entries.iter().filter(|b|(u16::from_be_bytes([b[8],b[9]]) as usize) < n).cloned().collect::<Vec<_>>();
+ let last=entries.iter().find(|b|u16::from_be_bytes([b[8],b[9]]) as usize==n)?;
+ let mut b=b"TOROID29".to_vec();b.extend(archive_witness(&prior,ledger,n-1)?);b.extend(&last[138..]);b.extend(archive_witness(entries,ledger,n)?);Some(b)
+}
+pub fn verify_witness_succession(b:&[u8],entries:&[Vec<u8>],ledger:&SuccessionLedger)->bool{
+ witness_succession(entries,ledger).map_or(false,|v|v==b)
+}
+#[cfg(test)]
+mod witness29_tests{
+ use super::*;
+ #[test]fn exact_succession(){
+ let reg=TrajectoryRegistry::default();let prior=SuccessionLedger::new(TernaryTree::from_registry(&reg).root());
+ let t=Trajectory::new(origin_labels(0).unwrap()).unwrap();let (b,h)=prior.prepare_admission(&reg,0,&t).unwrap();let l=SuccessionLedger::restore(&b,h).unwrap();let mut d=admission_intent(&prior,&l).unwrap();d.extend(acknowledgment(&prior,&l,&l).unwrap());let rows=vec![d];let b=witness_succession(&rows,&l).unwrap();assert_eq!(b.len(),262);assert!(verify_witness_succession(&b,&rows,&l));
+ for i in 0..262{for bit in 0..8{let mut bad=b.clone();bad[i]^=1<<bit;assert!(!verify_witness_succession(&bad,&rows,&l));}assert!(!verify_witness_succession(&b[..i],&rows,&l));}
+ assert!(witness_succession(&[],&l).is_none());
+ }
+}
