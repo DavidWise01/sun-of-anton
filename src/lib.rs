@@ -899,3 +899,23 @@ mod observation20_tests{
  assert_eq!(observe_admission(&prior,&extended,&extended),Conflict);
  }
 }
+
+pub const INTENT_BYTES:usize=8+2+32*4;
+pub fn admission_intent(prior:&SuccessionLedger,prepared:&SuccessionLedger)->Option<Vec<u8>>{
+ if observe_admission(prior,prepared,prepared)!=AdmissionObservation::Successor{return None}
+ let mut b=b"TOROID21".to_vec();b.extend((prepared.len() as u16).to_be_bytes());b.extend(prior.head());b.extend(prepared.head());b.extend(prior.root());b.extend(prepared.root());Some(b)
+}
+pub fn verify_admission_intent(b:&[u8],prior:&SuccessionLedger,prepared:&SuccessionLedger)->bool{
+ admission_intent(prior,prepared).map_or(false,|v|v==b)
+}
+#[cfg(test)]
+mod intent21_tests{
+ use super::*;
+ #[test]fn canonical_intent(){
+ let reg=TrajectoryRegistry::default();let prior=SuccessionLedger::new(TernaryTree::from_registry(&reg).root());
+ let t=Trajectory::new(origin_labels(0).unwrap()).unwrap();let (b,h)=prior.prepare_admission(&reg,0,&t).unwrap();let next=SuccessionLedger::restore(&b,h).unwrap();
+ let intent=admission_intent(&prior,&next).unwrap();assert_eq!(intent.len(),INTENT_BYTES);assert!(verify_admission_intent(&intent,&prior,&next));
+ for i in 0..INTENT_BYTES{for bit in 0..8{let mut bad=intent.clone();bad[i]^=1<<bit;assert!(!verify_admission_intent(&bad,&prior,&next));}assert!(!verify_admission_intent(&intent[..i],&prior,&next));}
+ assert!(admission_intent(&next,&prior).is_none());
+ }
+}
