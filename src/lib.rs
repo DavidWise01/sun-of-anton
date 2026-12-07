@@ -1000,3 +1000,21 @@ mod commitment26_tests{
  let h=archive_commitment(&entries,&l,3).unwrap();assert_ne!(h,empty);entries.reverse();assert_eq!(archive_commitment(&entries,&l,3),Some(h));assert!(archive_commitment(&entries[..2],&l,3).is_none());entries[0][100]^=1;assert!(archive_commitment(&entries,&l,3).is_none());
  }
 }
+
+pub const WITNESS_BYTES:usize=74;
+pub fn archive_witness(entries:&[Vec<u8>],ledger:&SuccessionLedger,count:usize)->Option<Vec<u8>>{
+ let commitment=archive_commitment(entries,ledger,count)?;let prefix=ledger.prefix(count)?;
+ let mut b=b"TOROID28".to_vec();b.extend((count as u16).to_be_bytes());b.extend(commitment);b.extend(prefix.head());Some(b)
+}
+pub fn verify_archive_witness(bytes:&[u8],entries:&[Vec<u8>],ledger:&SuccessionLedger,count:usize)->bool{
+ archive_witness(entries,ledger,count).map_or(false,|b|b==bytes)
+}
+#[cfg(test)]
+mod witness28_tests{
+ use super::*;
+ #[test]fn exact_external_witness(){
+ let l=SuccessionLedger::new(TernaryTree::from_registry(&TrajectoryRegistry::default()).root());let b=archive_witness(&[],&l,0).unwrap();assert_eq!(b.len(),74);assert!(verify_archive_witness(&b,&[],&l,0));
+ for i in 0..74{for bit in 0..8{let mut bad=b.clone();bad[i]^=1<<bit;assert!(!verify_archive_witness(&bad,&[],&l,0));}assert!(!verify_archive_witness(&b[..i],&[],&l,0));}
+ let foreign=SuccessionLedger::new([7;32]);assert!(!verify_archive_witness(&b,&[],&foreign,0));
+ }
+}
