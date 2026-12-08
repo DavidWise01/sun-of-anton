@@ -18,6 +18,9 @@ class Tensor:
         self.root,self.root_id,self.pa,self.ea,self.pb,self.eb=root,root_id,pa,ea,pb,eb
     def execute(self,head,initial,orders,n,coordinate,*,binary=None):
         return execute(self.paths[0],head,initial,orders,n,coordinate,binary=binary)
+    def execute_mirrored(self,initial,orders,coordinate,prior,expected_sha,*,binary=None):
+        from soa_mirrored import execute_mirrored
+        return execute_mirrored(initial,orders,coordinate,prior,expected_sha,binary=binary)
     def admit(self,head,source_head,private,*,binary=None):
         return admit(self.paths[1],self.paths[0],self.root,self.root_id,head,source_head,private,binary=binary)
     def rotate(self,head,new,old_private,new_private):
