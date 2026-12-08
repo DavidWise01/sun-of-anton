@@ -31,14 +31,16 @@ with tempfile.TemporaryDirectory() as d:
     # A second primary epoch and custody admission.
     ph2=rotate(primary,root,er,ph1,nxt,rootp,nextp)
     sh2=execute(source,sh1,-1,orders,3,[2]*48)
-    ph3=admit(primary,source,root,er,ph2,sh2,nextp)
+    sh3=execute(source,sh2,0,orders,3,[1]*48)
+    ph3=admit(primary,source,root,er,ph2,sh3,nextp)
     ah2=attest(wa,primary,root,er,ph3,ah1,puba,ea,ap)
     bh2=attest(wb,primary,root,er,ph3,bh1,pubb,eb,bp)
     cert2,cd2=verify(primary,ph3,root,er,ph3,wa,ah2,puba,ea,wb,bh2,pubb,eb)
     assert cert1!=cert2 and cd1!=cd2
+    assert cert2[8:12]==bytes.fromhex("00030003")
     assert verify(primary,ph3,root,er,ph3,wa,ah2,puba,ea,wb,bh2,pubb,eb,cert2)==(cert2,cd2)
     deny(lambda:verify(primary,ph3,root,er,ph3,wa,ah1,puba,ea,wb,bh2,pubb,eb))
     deny(lambda:verify(primary,ph3,root,er,ph3,wa,ah2,puba,ea,wb,bh2,pubb,eb,cert1))
     deny(lambda:verify(primary,ph1,root,er,ph1,wa,ah2,puba,ea,wb,bh2,pubb,eb))
-    assert verify(primary,ph1,root,er,ph1,wa,ah1,puba,ea,wb,bh1,pubb,eb)==(cert1,cd1)
+    deny(lambda:verify(primary,ph1,root,er,ph1,wa,ah1,puba,ea,wb,bh1,pubb,eb))
 print("PASS: dual-witness same-head quorum, distinct enrollment, stale/forked witness rejection, primary epoch rotation and checkpoint continuity")
