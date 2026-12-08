@@ -339,3 +339,7 @@ MIRCHK08 is a 138-byte checkpoint: magic (8), ordinal (2), four SHA-256 commitme
 `{{9!x9![[9!x9!((9!x9!\\9!x9!// || )) ]] }}`
 
 Brace: double ninefold polar ribbon; Box: nested rotating cubic wire lattices with nine subdivisions per face; Toroid: inherited clockwise triadic currents. All use the existing canvas, common phase, depth sorting and pause control. Ochre, phosphor green and teal remain elemental colors. The four factorial pairs represent a proposed nested geometry, not an allocated or implemented eight-factorial native address space. Existing native execution and persistent archives remain unchanged. Hosted qualification pending.
+
+## INTERLEAVE-002 — Unit Tensor / Vogel / Voxel / Vector
+
+One Tensor contains one row, one matrix, one lattice, one Vogel, one voxel and one vector. `{{ / / | 0 | \\ \\ }}` expresses rotation around the common origin. The Vogel is represented as a center ring, the voxel as a wire cube, and the vector as a single clockwise arrow sharing the existing animation phase and pause control. This is a visual interpretation of the user-defined Vogel carrier, not a claim about a standard mathematical term or a new native persistence structure. Existing Brace, Box, Toroid and Rust execution remain intact. Hosted qualification pending.
