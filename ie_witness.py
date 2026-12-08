@@ -20,7 +20,7 @@ def verify(raw,ordinal,prior,witness_pub,enrolled):
         raise ValueError("witness record identity")
     if raw[140:172].hex()!=prior or raw[172:204]!=identity: raise ValueError("witness ancestry")
     crypto(DOMAIN+raw[:-64],witness_pub,signature=raw[-64:])
-    return raw[10:42].hex(),raw[42:74].hex(),raw[74:106].hex(),raw[106:138].hex(),int.from_bytes(raw[10:12],"big")
+    return raw[12:44].hex(),raw[44:76].hex(),raw[76:108].hex(),raw[108:140].hex(),int.from_bytes(raw[10:12],"big")
 def inspect(directory,expected_head,witness_pub,enrolled,*,locked=False):
     authority(witness_pub,enrolled)
     p=Path(directory);names=sorted(x.name for x in p.iterdir())
@@ -42,7 +42,7 @@ def inspect(directory,expected_head,witness_pub,enrolled,*,locked=False):
         previous=raw;tip=seal(raw)
     if tip!=expected_head: raise ValueError("retained witness head")
     return len(names),previous,last_source,last_checkpoint
-def attest(directory,source,root_pub,root_enrolled,source_head,witness_pub,witness_enrolled,witness_private):
+def attest(directory,source,root_pub,root_enrolled,source_head,expected_witness_head,witness_pub,witness_enrolled,witness_private):
     p=Path(directory);source=Path(source)
     if p.resolve()==source.resolve(): raise ValueError("independent directories required")
     identity=authority(witness_pub,witness_enrolled)
@@ -55,7 +55,7 @@ def attest(directory,source,root_pub,root_enrolled,source_head,witness_pub,witne
     lock=p/"writer.lock";fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600);os.close(fd)
     staged=False;stage=p/"staged"
     try:
-        generation,previous,last_source,last_checkpoint=inspect(p,GENESIS if not any(p.iterdir()) or set(x.name for x in p.iterdir())=={"writer.lock"} else inspect_tip(p,witness_pub,witness_enrolled),witness_pub,witness_enrolled,locked=True)
+        generation,previous,last_source,last_checkpoint=inspect(p,expected_witness_head,witness_pub,witness_enrolled,locked=True)
         if event_count<=last_source or checkpoint_ordinal<=last_checkpoint:
             raise ValueError("source head did not advance")
         prior=seal(previous) if previous is not None else GENESIS
