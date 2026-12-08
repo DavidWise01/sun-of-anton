@@ -343,3 +343,7 @@ Brace: double ninefold polar ribbon; Box: nested rotating cubic wire lattices wi
 ## INTERLEAVE-002 — Unit Tensor / Vogel / Voxel / Vector
 
 One Tensor contains one row, one matrix, one lattice, one Vogel, one voxel and one vector. `{{ / / | 0 | \\ \\ }}` expresses rotation around the common origin. The Vogel is represented as a center ring, the voxel as a wire cube, and the vector as a single clockwise arrow sharing the existing animation phase and pause control. This is a visual interpretation of the user-defined Vogel carrier, not a claim about a standard mathematical term or a new native persistence structure. Existing Brace, Box, Toroid and Rust execution remain intact. Hosted qualification pending.
+
+## INTERLEAVE-003 — Native Unit Tensor
+
+`src/unit_tensor.rs` implements exactly one Row, Matrix, Lattice, Vogel, Voxel and Vector within UnitTensor. Canonical integer phase is 0–359 degrees, with signed modular rotation and invariant origin [0,0,0]. Floating point unit-vector components are display-only, not retained commitments. UNITTN03 encodes eight magic bytes and a big-endian u16 phase (10 bytes). Tests target all 65536 phase-field encodings, 360 valid and 65176 invalid, 360 phase roundtrips and inverse steps, extreme signed rotations, 64 magic-bit mutations and 10 truncations. Existing matrix and custody engines remain unchanged. Browser animation is not yet driven by native UnitTensor snapshots. Hosted qualification pending.
