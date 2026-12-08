@@ -5,22 +5,23 @@ from ie_epoch import inspect as inspect_epoch
 from ie_signed import authority,crypto
 from ie_checkpoint import decode,commitment
 from ie_journal import GENESIS,CAPACITY,sync_dir
-MAGIC=b"IEWIT015"
-DOMAIN=b"SOA/IE/015/ATTEST\x00"
-SIZE=268
+MAGIC=b"IEWIT16R"
+DOMAIN=b"SOA/IE/016R/ATTEST\x00"
+SIZE=270
 def seal(raw):
-    return hashlib.sha256(b"SOA/IE/015/SEAL\x00"+raw).hexdigest()
-def record(ordinal,checkpoint_ordinal,source_head,custody_head,active,matrix,prior,witness_id):
-    if not 1<=ordinal<=2048 or not 1<=checkpoint_ordinal<=CAPACITY: raise ValueError("witness ordinal")
-    return (MAGIC+ordinal.to_bytes(2,"big")+checkpoint_ordinal.to_bytes(2,"big")
+    return hashlib.sha256(b"SOA/IE/016R/SEAL\x00"+raw).hexdigest()
+def record(generation,ordinal,checkpoint_ordinal,source_head,custody_head,active,matrix,prior,witness_id):
+    if not 1<=generation<=ordinal<=2048 or not 1<=checkpoint_ordinal<=CAPACITY: raise ValueError("witness ordinal")
+    return (MAGIC+generation.to_bytes(2,"big")+ordinal.to_bytes(2,"big")+checkpoint_ordinal.to_bytes(2,"big")
             +b"".join(bytes.fromhex(x) for x in (source_head,custody_head,active,matrix,prior,witness_id)))
 def verify(raw,ordinal,prior,witness_pub,enrolled):
     identity=authority(witness_pub,enrolled)
     if len(raw)!=SIZE or raw[:8]!=MAGIC or int.from_bytes(raw[8:10],"big")!=ordinal:
         raise ValueError("witness record identity")
-    if raw[140:172].hex()!=prior or raw[172:204]!=identity: raise ValueError("witness ancestry")
+    if not 1<=ordinal<=int.from_bytes(raw[10:12],"big")<=2048 or not 1<=int.from_bytes(raw[12:14],"big")<=CAPACITY: raise ValueError("witness ordinal bounds")
+    if raw[142:174].hex()!=prior or raw[174:206]!=identity: raise ValueError("witness ancestry")
     crypto(DOMAIN+raw[:-64],witness_pub,signature=raw[-64:])
-    return raw[12:44].hex(),raw[44:76].hex(),raw[76:108].hex(),raw[108:140].hex(),int.from_bytes(raw[10:12],"big")
+    return raw[14:46].hex(),raw[46:78].hex(),raw[78:110].hex(),raw[110:142].hex(),int.from_bytes(raw[12:14],"big")
 def inspect(directory,expected_head,witness_pub,enrolled,*,locked=False):
     authority(witness_pub,enrolled)
     p=Path(directory);names=sorted(x.name for x in p.iterdir())
@@ -34,8 +35,8 @@ def inspect(directory,expected_head,witness_pub,enrolled,*,locked=False):
         with (p/name).open("rb") as f: raw=f.read(SIZE+1)
         if len(raw)!=SIZE: raise ValueError("witness truncation")
         verify(raw,i,tip,witness_pub,enrolled)
-        source_ordinal=int.from_bytes(raw[8:10],"big")
-        checkpoint_ordinal=int.from_bytes(raw[10:12],"big")
+        source_ordinal=int.from_bytes(raw[10:12],"big")
+        checkpoint_ordinal=int.from_bytes(raw[12:14],"big")
         if source_ordinal<=last_source or checkpoint_ordinal<=last_checkpoint:
             raise ValueError("nonadvancing witness")
         last_source=source_ordinal;last_checkpoint=checkpoint_ordinal
@@ -48,18 +49,22 @@ def attest(directory,source,root_pub,root_enrolled,source_head,expected_witness_
     identity=authority(witness_pub,witness_enrolled)
     if witness_pub==root_pub: raise ValueError("witness authority must differ from root")
     state=inspect_epoch(source,root_pub,root_enrolled,source_head)
-    event_count,active,_,_,custody_count,checkpoint,custody_head=state
+    event_count,active,seen,_,custody_count,checkpoint,custody_head=state
     if checkpoint is None: raise ValueError("no qualified custody checkpoint")
     checkpoint_ordinal,_,_,_,matrix=decode(checkpoint,commitment(checkpoint))
-    if witness_pub==active: raise ValueError("witness must be distinct from active authority")
+    if witness_pub in seen: raise ValueError("witness must be distinct from active authority")
     lock=p/"writer.lock";fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600);os.close(fd)
     staged=False;stage=p/"staged"
     try:
         generation,previous,last_source,last_checkpoint=inspect(p,expected_witness_head,witness_pub,witness_enrolled,locked=True)
         if event_count<=last_source or checkpoint_ordinal<=last_checkpoint:
             raise ValueError("source head did not advance")
+        if previous is not None:
+            with (source/f"{last_source:04d}.epoch").open("rb") as f: anchor=f.read(324)
+            from ie_epoch import seal as epoch_seal
+            if epoch_seal(anchor)!=previous[14:46].hex(): raise ValueError("source prefix conflict")
         prior=seal(previous) if previous is not None else GENESIS
-        unsigned=record(event_count,checkpoint_ordinal,source_head,custody_head,hashlib.sha256(active).hexdigest(),matrix,prior,identity.hex())
+        unsigned=record(generation+1,event_count,checkpoint_ordinal,source_head,custody_head,hashlib.sha256(active).hexdigest(),matrix,prior,identity.hex())
         signature=crypto(DOMAIN+unsigned,witness_pub,private=witness_private)
         raw=unsigned+signature
         verify(raw,generation+1,prior,witness_pub,witness_enrolled)
