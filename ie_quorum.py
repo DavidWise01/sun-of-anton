@@ -29,7 +29,7 @@ def verify(directory,source_head,primary_root,primary_enrolled,primary_head,
     id_a=authority(pub_a,enrolled_a);id_b=authority(pub_b,enrolled_b)
     if id_a==id_b or pub_a==pub_b: raise ValueError("independent witness keys required")
     state=inspect_epoch(directory,primary_root,primary_enrolled,primary_head)
-    _,active,_,_,count,checkpoint,custody=state
+    event_count,active,_,_,count,checkpoint,custody=state
     if checkpoint is None: raise ValueError("primary checkpoint absent")
     if bytes.fromhex(source_head)!=bytes.fromhex(primary_head): raise ValueError("source head mismatch")
     if id_a==hashlib.sha256(active).digest() or id_b==hashlib.sha256(active).digest():
@@ -40,7 +40,7 @@ def verify(directory,source_head,primary_root,primary_enrolled,primary_head,
     a,b=sa[1],sb[1]
     proof=pack(a,b)
     x=fields(a)
-    if x["source_head"]!=primary_head or x["custody_head"]!=custody:
+    if x["source_head"]!=primary_head or x["source_ordinal"]!=event_count or x["custody_head"]!=custody:
         raise ValueError("witness not bound to current primary history")
     if x["active"]!=hashlib.sha256(active).hexdigest():
         raise ValueError("active authority disagreement")
