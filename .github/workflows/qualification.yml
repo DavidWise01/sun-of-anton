@@ -40,6 +40,7 @@ jobs:
       - run: python3 tests/test_soa_mirror_journal.py
       - run: python3 tests/test_soa_mirror_index.py
       - run: python3 tests/test_soa_mirror_rolling.py
+      - run: python3 tests/test_soa_mirror_checkpoint.py
       - run: cargo run --example checkpoint
       - run: node tests/parity.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
