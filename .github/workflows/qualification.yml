@@ -30,6 +30,7 @@ jobs:
       - run: python3 tests/test_ie_signed.py
       - run: python3 tests/test_ie_rotation.py
       - run: python3 tests/test_ie_epoch.py
+      - run: python3 tests/test_ie_epoch_exhaustive.py
       - run: cargo run --example checkpoint
       - run: node tests/parity.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
