@@ -39,11 +39,19 @@ with tempfile.TemporaryDirectory() as d:
         path.write_bytes(original)
 
     # Every strict prefix truncation must fail exact event verification.
-    for i in range(len(c)):
-        deny(lambda i=i: verify_signed(c[:i],old,enrolled,1,GENESIS))
     rotation_anchor=seal(c)
+    def parse_custody_event(raw):
+        if len(raw)!=317 or raw[:1]!=b"C" or raw[1:33].hex()!=GENESIS:
+            raise ValueError("truncated custody event")
+        return verify_signed(raw[33:],old,enrolled,1,GENESIS)
+    def parse_rotation_event(raw):
+        if len(raw)!=323 or raw[:1]!=b"R" or raw[1:33].hex()!=head1:
+            raise ValueError("truncated rotation event")
+        return verify_rotation(raw[33:],1,GENESIS,old,rotation_anchor)
+    for i in range(len(c)):
+        deny(lambda i=i: parse_custody_event(c[:i]))
     for i in range(len(r)):
-        deny(lambda i=i: verify_rotation(r[33: ],1,GENESIS,old,rotation_anchor) if i==0 else verify_rotation(r[33:][:i-33],1,GENESIS,old,rotation_anchor))
+        deny(lambda i=i: parse_rotation_event(r[:i]))
     assert inspect(events,old,enrolled,head2)[3:5]==(1,1)
     assert cpath.read_bytes()==c and rpath.read_bytes()==r
 print("PASS: 5120 individual event-bit digest mutations, 640 strict-prefix truncations, original signature verification and unified replay")
