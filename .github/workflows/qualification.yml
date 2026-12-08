@@ -37,6 +37,7 @@ jobs:
       - run: python3 tests/test_soa_tensor.py
       - run: cargo build --bin ie_mirrored
       - run: python3 tests/test_soa_mirrored.py
+      - run: python3 tests/test_soa_mirror_journal.py
       - run: cargo run --example checkpoint
       - run: node tests/parity.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
