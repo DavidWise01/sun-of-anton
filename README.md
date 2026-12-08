@@ -333,3 +333,9 @@ MIRCHK08 is a 138-byte checkpoint: magic (8), ordinal (2), four SHA-256 commitme
 ## MATRIX-009 — Persistent Matricial Custody
 
 `Tensor.admit_mirrored` uses a separately provisioned `mirrored-custody/` archive. MIRCUS09 records contain 8-byte magic, u16 generation, 32-byte predecessor custody digest and 138-byte MIRCHK08 checkpoint (180 bytes). First admission requires complete native qualification; later admissions verify the prior checkpoint anchor and replay the suffix, requiring a strictly advancing source ordinal. Local cooperating-writer staged hardlink publication with fsync and readback preserves previous records. Maximum 1024 records / 184320 bytes excluding staging and filesystem overhead. Tests target 1440 bit mutations and 180 truncations against the retained custody head, batched source succession, nonadvancing checkpoints and interrupted-stage rejection. Source must remain quiescent; older pre-anchor source contents are not reread. No signatures, independent administration, atomic external head retention or automatic recovery. Hosted qualification pending.
+
+## INTERLEAVE-001 — One factorial Tensor visualization
+
+`{{9!x9![[9!x9!((9!x9!\\9!x9!// || )) ]] }}`
+
+Brace: double ninefold polar ribbon; Box: nested rotating cubic wire lattices with nine subdivisions per face; Toroid: inherited clockwise triadic currents. All use the existing canvas, common phase, depth sorting and pause control. Ochre, phosphor green and teal remain elemental colors. The four factorial pairs represent a proposed nested geometry, not an allocated or implemented eight-factorial native address space. Existing native execution and persistent archives remain unchanged. Hosted qualification pending.
