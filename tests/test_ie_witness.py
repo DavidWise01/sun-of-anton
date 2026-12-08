@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as d:
     ph1=admit(primary,source,root_pub,root_id,GENESIS,sh1,a)
     wh1=attest(witness,primary,root_pub,root_id,ph1,GENESIS,wit_pub,wit_id,w)
     first=(witness/"0001.witness").read_bytes()
-    assert len(first)==SIZE==268
+    assert len(first)==SIZE==270
     state=inspect(witness,wh1,wit_pub,wit_id)
     assert state[0]==1 and state[2:]==(1,1)
     assert verify(first,1,GENESIS,wit_pub,wit_id)[0]==ph1
@@ -34,6 +34,8 @@ with tempfile.TemporaryDirectory() as d:
     wh2=attest(witness,primary,root_pub,root_id,ph3,wh1,wit_pub,wit_id,w)
     second=(witness/"0002.witness").read_bytes()
     assert len(second)==SIZE and inspect(witness,wh2,wit_pub,wit_id)[0]==2
+    assert inspect(witness,wh2,wit_pub,wit_id)[2:]==(3,2)
+    assert second[8:14]==bytes.fromhex("000200030002")
     deny(lambda:attest(witness,primary,root_pub,root_id,ph3,wh1,wit_pub,wit_id,w))
     deny(lambda:attest(witness,primary,root_pub,root_id,ph3,GENESIS,wit_pub,wit_id,w))
     deny(lambda:attest(witness,primary,root_pub,root_id,ph3,wh2,other_pub,hashlib.sha256(other_pub).hexdigest(),x))
@@ -47,4 +49,4 @@ with tempfile.TemporaryDirectory() as d:
     assert (witness/"0001.witness").read_bytes()==first
     assert (witness/"0002.witness").read_bytes()==second
     assert inspect(witness,wh2,wit_pub,wit_id)[0]==2
-print("PASS: independent witness succession, 2144 bit-digest mutations, 268 truncations, wrong-key and stale-head rejection")
+print("PASS: independent witness succession, 2160 bit-digest mutations, 270 truncations, wrong-key and stale-head rejection")
