@@ -41,11 +41,11 @@ with tempfile.TemporaryDirectory() as d:
     deny(lambda:verify(primary,ph1,root,er,ph1,wa,ah1,puba,ea,wb,bh1,other,hashlib.sha256(other).hexdigest()))
     # A second primary epoch and custody admission.
     ph2=t.rotate(ph1,nxt,rootp,nextp)
-    sh2=execute(source,sh1,-1,orders,3,[2]*48)
-    sh3=execute(source,sh2,0,orders,3,[1]*48)
-    ph3=admit(primary,source,root,er,ph2,sh3,nextp)
-    ah2=attest(wa,primary,root,er,ph3,ah1,puba,ea,ap)
-    bh2=attest(wb,primary,root,er,ph3,bh1,pubb,eb,bp)
+    sh2=t.execute(sh1,-1,orders,3,[2]*48)
+    sh3=t.execute(sh2,0,orders,3,[1]*48)
+    ph3=t.admit(ph2,sh3,nextp)
+    ah2=t.witness(0,ph3,ah1,ap)
+    bh2=t.witness(1,ph3,bh1,bp)
     cert2,cd2=verify(primary,ph3,root,er,ph3,wa,ah2,puba,ea,wb,bh2,pubb,eb)
     assert cert1!=cert2 and cd1!=cd2
     hw2,d2=advance(primary,root,er,ph3,wa,ah2,puba,ea,wb,bh2,pubb,eb,saved.read_bytes(),d1)
