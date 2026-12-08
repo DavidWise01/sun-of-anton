@@ -26,6 +26,11 @@ class Tensor:
         p=self.base/"mirrored"
         if p.resolve() in {x.resolve() for x in self.paths}: raise ValueError("mirrored archive separation")
         return append(p,head,initial,orders,coordinate,binary=binary)
+    def retain_mirrored_indexed(self,head,index,expected,initial,orders,coordinate,*,binary=None):
+        from soa_mirror_index import append
+        p=self.base/"mirrored"
+        if p.resolve() in {x.resolve() for x in self.paths}: raise ValueError("mirrored archive separation")
+        return append(p,head,index,expected,initial,orders,coordinate,binary=binary)
     def admit(self,head,source_head,private,*,binary=None):
         return admit(self.paths[1],self.paths[0],self.root,self.root_id,head,source_head,private,binary=binary)
     def rotate(self,head,new,old_private,new_private):
