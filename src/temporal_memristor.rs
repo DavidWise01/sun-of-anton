@@ -282,3 +282,65 @@ mod homeostasis_tests{
   assert_eq!(SphericalSoa::restore(a,&s.archive.snapshot(),s.archive.head()).unwrap().catalog_receipt(),s.catalog_receipt());
  }
 }
+
+// MEMRISTOR-006: compact append-only repair commitments and verified snapshot export.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct RepairLink{pub section:u16,pub previous:[u8;32],pub catalog:[u8;32],pub head:[u8;32]}
+pub struct RepairArchive{sphere:SphericalSoa,initial:Chronometric,links:Vec<RepairLink>}
+impl RepairArchive{
+ pub fn new(initial:Chronometric)->Self{Self{sphere:SphericalSoa::new(initial),initial,links:Vec::new()}}
+ pub fn genesis(initial:Chronometric)->[u8;32]{hash(&[b"SOA/REPAIR/006/GENESIS\0",&initial.bytes()])}
+ pub fn head(&self)->[u8;32]{self.links.last().map_or_else(||Self::genesis(self.initial),|r|r.head)}
+ pub fn sphere(&self)->&SphericalSoa{&self.sphere}
+ pub fn links(&self)->&[RepairLink]{&self.links}
+ pub fn append(&mut self,source:[u8;32],repair:[u8;32],coordinate:Chronometric,payload:[u8;32])->Option<()>{
+  if repair!=self.head(){return None}
+  self.sphere.append(source,coordinate,payload)?;
+  if coordinate.phase()==2{
+   let section=self.sphere.catalog_section();let catalog=hash(&[b"SOA/REPAIR/006/CATALOG\0",&self.sphere.catalog_receipt()]);
+   let head=hash(&[b"SOA/REPAIR/006/STEP\0",&repair,&section.to_be_bytes(),&catalog]);
+   self.links.push(RepairLink{section,previous:repair,catalog,head});
+  }
+  Some(())
+ }
+ pub fn snapshot(&self)->Vec<u8>{
+  let source=self.sphere.archive.snapshot();let mut b=b"SOAREP06".to_vec();
+  b.extend_from_slice(&self.initial.bytes());b.extend_from_slice(&(source.len() as u32).to_be_bytes());b.extend_from_slice(&source);
+  b.extend_from_slice(&(self.links.len() as u16).to_be_bytes());
+  for r in &self.links{b.extend_from_slice(&r.section.to_be_bytes());for v in [r.previous,r.catalog,r.head]{b.extend_from_slice(&v)}}
+  b
+ }
+ pub fn commitment(&self)->[u8;32]{hash(&[b"SOA/REPAIR/006/ENVELOPE\0",&self.snapshot()])}
+ pub fn restore(raw:&[u8],source:[u8;32],repair:[u8;32],expected:[u8;32])->Option<Self>{
+  if raw.len()<42||raw.len()>284714||&raw[..8]!=b"SOAREP06"{return None}
+  if hash(&[b"SOA/REPAIR/006/ENVELOPE\0",raw])!=expected{return None}
+  let initial=Chronometric::restore(&raw[8..26])?;
+  let len=u32::from_be_bytes(raw[26..30].try_into().ok()?) as usize;
+  if len<10||len>184330||raw.len()<32+len{return None}
+  let archive=ChronoArchive::restore(&raw[30..30+len],source)?;
+  let mut result=Self::new(initial);
+  for r in archive.records(){result.append(result.sphere.archive.head(),result.head(),r.coordinate,r.payload)?;}
+  if result.head()!=repair||result.snapshot()!=raw{return None}Some(result)
+ }
+}
+#[cfg(test)]
+mod repair_archive_tests{
+ use super::*;
+ #[test]fn repair_chain_and_restore(){
+  let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+  let c=Chronometric::new([2026,12,9,16,0,0,1,0,0]).unwrap();
+  let next=Chronometric::new([2026,12,10,0,0,0,2,0,0]).unwrap();
+  let mut r=RepairArchive::new(a);let g=r.head();
+  for t in [a,c,c,next]{r.append(r.sphere.archive.head(),r.head(),t,[7;32]).unwrap();}
+  assert_eq!(r.links.len(),2);assert_eq!(r.links[0].section,2);assert_eq!(r.links[1].section,3);
+  assert_eq!(r.links[0].head,r.links[1].previous);
+  let raw=r.snapshot();let source=r.sphere.archive.head();let repair=r.head();let pin=r.commitment();
+  assert_eq!(raw.len(),958);
+  assert!(r.append(source,g,next,[8;32]).is_none());assert_eq!(r.snapshot(),raw);
+  assert_eq!(RepairArchive::restore(&raw,source,repair,pin).unwrap().snapshot(),raw);
+  for i in 0..raw.len(){for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;assert!(RepairArchive::restore(&b,source,repair,pin).is_none());}assert!(RepairArchive::restore(&raw[..i],source,repair,pin).is_none());}
+  // Recomputed envelope pin must not authorize a forged repair link.
+  let mut bad=raw.clone();let last=bad.len()-1;bad[last]^=1;let forged=hash(&[b"SOA/REPAIR/006/ENVELOPE\0",&bad]);
+  assert!(RepairArchive::restore(&bad,source,repair,forged).is_none());
+ }
+}
