@@ -1045,3 +1045,5 @@ pub mod matrix;
 pub mod mirrored;
 
 pub mod unit_tensor;
+
+pub mod temporal_memristor;
