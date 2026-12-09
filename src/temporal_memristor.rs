@@ -120,3 +120,72 @@ mod chronometric_tests{
   let v=Tesseract::new(a).shadow.vogel.voxel.vector;assert_eq!(v.origin(),[0;4]);assert_eq!(v.components(),[0.,1.,0.]);
  }
 }
+
+// MEMRISTOR-003: retain original coordinates and payload digest; independent cyclic angle.
+pub const CHRONO_RECORD_BYTES:usize=180;
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct ChronoRecord{pub coordinate:Chronometric,pub payload:[u8;32],pub cycle:Cycle}
+impl ChronoRecord{
+ fn encode(&self,out:&mut Vec<u8>){
+  out.extend_from_slice(&self.cycle.section.to_be_bytes());out.extend_from_slice(&self.coordinate.bytes());
+  for v in [self.payload,self.cycle.prior,self.cycle.past,self.cycle.present,self.cycle.future]{out.extend_from_slice(&v)}
+ }
+}
+impl Chronometric{
+ pub fn rotate_arcseconds(self,delta:i64)->Self{
+  let a=(i64::from(self.arcseconds())+delta.rem_euclid(1296000)).rem_euclid(1296000) as u32;
+  let mut v=self.fields();v[6]=(a/3600) as u16;v[7]=(a/60%60) as u16;v[8]=(a%60) as u16;Self(v)
+ }
+}
+#[derive(Clone,Debug,Default,PartialEq,Eq)]
+pub struct ChronoArchive{records:Vec<ChronoRecord>}
+impl ChronoArchive{
+ pub fn genesis()->[u8;32]{hash(&[b"SOA/CHRONOARCHIVE/003/GENESIS"])}
+ pub fn head(&self)->[u8;32]{self.records.last().map_or_else(Self::genesis,|r|r.cycle.future)}
+ pub fn records(&self)->&[ChronoRecord]{&self.records}
+ pub fn append(&mut self,expected:[u8;32],coordinate:Chronometric,payload:[u8;32])->Option<&ChronoRecord>{
+  if expected!=self.head()||self.records.len()>=CAPACITY{return None}
+  if let Some(last)=self.records.last(){if coordinate.0[..6]<last.coordinate.0[..6]{return None}}
+  let cycle=Cycle::build((self.records.len()+1) as u16,expected,coordinate.observation(payload));
+  self.records.push(ChronoRecord{coordinate,payload,cycle});self.records.last()
+ }
+ pub fn snapshot(&self)->Vec<u8>{let mut b=b"SOACHR03".to_vec();b.extend_from_slice(&(self.records.len() as u16).to_be_bytes());for r in &self.records{r.encode(&mut b)}b}
+ pub fn restore(raw:&[u8],expected:[u8;32])->Option<Self>{
+  if raw.len()<10||&raw[..8]!=b"SOACHR03"{return None}
+  let n=u16::from_be_bytes([raw[8],raw[9]]) as usize;
+  if n>CAPACITY||raw.len()!=10+n*CHRONO_RECORD_BYTES{return None}
+  let mut result=Self::default();
+  for b in raw[10..].chunks_exact(CHRONO_RECORD_BYTES){
+   let t=Chronometric::restore(&b[2..20])?;let payload=b[20..52].try_into().ok()?;
+   let mut canonical=Vec::new();result.append(result.head(),t,payload)?.encode(&mut canonical);
+   if canonical!=b{return None}
+  }
+  if result.head()!=expected{return None}Some(result)
+ }
+}
+#[cfg(test)]
+mod chrono_archive_tests{
+ use super::*;
+ #[test]fn full_arcsecond_domain(){
+  let t=Chronometric::new([2026,12,9,23,59,59,0,0,0]).unwrap();
+  for a in 0..1296000i64{
+   let v=t.rotate_arcseconds(a);assert_eq!(v.arcseconds(),a as u32);
+   assert_eq!(v.rotate_arcseconds(1).arcseconds(),((a+1)%1296000) as u32);
+   assert_eq!(v.rotate_arcseconds(-a),t);
+  }
+  assert_eq!(t.rotate_arcseconds(i64::MIN).arcseconds(),i64::MIN.rem_euclid(1296000) as u32);
+ }
+ #[test]fn original_history_and_mutations(){
+  let mut r=ChronoArchive::default();let t=Chronometric::new([2026,12,9,23,59,59,359,59,59]).unwrap();
+  let next=Chronometric::new([2026,12,10,0,0,0,0,0,0]).unwrap();
+  r.append(r.head(),t,[7;32]).unwrap();r.append(r.head(),t.rotate_arcseconds(1),[8;32]).unwrap();r.append(r.head(),next,[9;32]).unwrap();
+  let raw=r.snapshot();let head=r.head();
+  assert!(r.append(head,t,[1;32]).is_none());assert_eq!(r.snapshot(),raw);
+  assert!(r.append(ChronoArchive::genesis(),next,[1;32]).is_none());
+  for i in 0..raw.len(){for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;assert!(ChronoArchive::restore(&b,head).is_none())}assert!(ChronoArchive::restore(&raw[..i],head).is_none())}
+  assert_eq!(ChronoArchive::restore(&raw,head),Some(r.clone()));
+  for i in 3..CAPACITY{r.append(r.head(),next.rotate_arcseconds(i as i64),[1;32]).unwrap();}
+  let full=r.snapshot();assert_eq!(full.len(),184330);assert_eq!(&full[10..raw.len()],&raw[10..]);
+  assert_eq!(ChronoArchive::restore(&full,r.head()),Some(r.clone()));assert!(r.append(r.head(),next,[0;32]).is_none());
+ }
+}
