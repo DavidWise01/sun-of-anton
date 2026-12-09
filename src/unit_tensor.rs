@@ -334,24 +334,27 @@ pub mod rotation_archive{
  }
  pub fn inspect(p:&Path,expected:[u8;32])->io::Result<RotationCommitment>{inspect_inner(p,expected,false)}
  pub fn append(p:&Path,expected:[u8;32],axis:u8,degrees:i32)->io::Result<[u8;32]>{
+  append_with_boundary(p,expected,axis,degrees,|_|{})
+ }
+ fn append_with_boundary(p:&Path,expected:[u8;32],axis:u8,degrees:i32,mut boundary:impl FnMut(u8))->io::Result<[u8;32]>{
   let lock=p.join("writer.lock");let stage=p.join("staged");
   let _lock=OpenOptions::new().write(true).create_new(true).open(&lock)?;
   // Once staging begins, failures retain both stage and lock for manual assessment.
   let mut staged=false;
   let result=(||{
-   sync(p)?;
+   sync(p)?;boundary(1);
    let mut r=inspect_inner(p,expected,true)?;
    let instruction=RotationInstruction::new(axis,degrees).ok_or_else(invalid)?;
    let head=r.append(expected,axis,degrees).ok_or_else(invalid)?;
    let n=r.register().len();let target=p.join(format!("{:04}.rot",n));
    let mut b=Vec::with_capacity(RECORD_SIZE);b.extend_from_slice(b"UNITAR08");b.extend_from_slice(&(n as u16).to_be_bytes());b.extend_from_slice(&expected);b.extend_from_slice(&instruction.bytes());b.extend_from_slice(&head);
    let mut file=OpenOptions::new().write(true).create_new(true).open(&stage)?;staged=true;
-   file.write_all(&b)?;file.sync_all()?;sync(p)?;fs::hard_link(&stage,&target)?;sync(p)?;
+   file.write_all(&b)?;file.sync_all()?;sync(p)?;boundary(2);fs::hard_link(&stage,&target)?;sync(p)?;boundary(3);
    let mut actual=Vec::new();File::open(&target)?.take((RECORD_SIZE+1) as u64).read_to_end(&mut actual)?;
    if actual!=b{return Err(invalid())}
-   fs::remove_file(&stage)?;sync(p)?;staged=false;Ok(head)
+   boundary(4);fs::remove_file(&stage)?;sync(p)?;boundary(5);staged=false;Ok(head)
   })();
-  if !staged{fs::remove_file(lock)?;sync(p)?}result
+  if !staged{fs::remove_file(lock)?;sync(p)?}if result.is_ok(){boundary(6)}result
  }
  // INTERLEAVE-010: kernel-backed exclusive guard on a separate archive domain.
  // Linux flock is released by the kernel when the last owning descriptor closes.
@@ -386,6 +389,48 @@ pub mod rotation_archive{
     if read_record(&target)?!=raw||self.observe(prior,successor)?!=Recovery::Published{return Err(invalid())}
     fs::remove_file(&stage)?;sync(p)?;fs::remove_file(p.join("writer.lock"))?;sync(p)?;
     self.inspect(successor)?;Ok(successor)
+   }
+  }
+  // INTERLEAVE-011: terminate a real subprocess inside the same append path.
+  #[cfg(test)]
+  #[test]
+  fn interruption_child(){
+   let Ok(root)=std::env::var("SOA_ROTATION_011_ROOT") else{return};
+   let point:u8=std::env::var("SOA_ROTATION_011_POINT").unwrap().parse().unwrap();
+   let guard=Guard::acquire(Path::new(&root)).unwrap();
+   let g=RotationCommitment::genesis();
+   let _=super::append_with_boundary(&guard.path,g,2,15,|n|{
+    if n==point{std::process::exit(71)}
+   });
+   panic!("expected interruption boundary not reached");
+  }
+  #[cfg(test)]
+  #[test]
+  fn actual_process_interruption(){
+   use std::process::Command;
+   let g=RotationCommitment::genesis();let mut expected=RotationCommitment::default();let head=expected.append(g,2,15).unwrap();
+   for point in 1..=6{
+    let root=std::env::temp_dir().join(format!("soa-rotation-011-{}-{:?}-{}",std::process::id(),std::thread::current().id(),point));
+    fs::create_dir(&root).unwrap();let p=root.join("journal");fs::create_dir(&p).unwrap();
+    let status=Command::new(std::env::current_exe().unwrap())
+     .args(["--exact","unit_tensor::rotation_archive::guarded::interruption_child","--nocapture"])
+     .env("SOA_ROTATION_011_ROOT",&root).env("SOA_ROTATION_011_POINT",point.to_string()).status().unwrap();
+    assert_eq!(status.code(),Some(71),"boundary {}",point);
+    let guard=Guard::acquire(&root).unwrap();
+    match point{
+     1=>{assert_eq!(guard.observe(g,head).unwrap(),Recovery::LockOnly);assert!(guard.recover(g,head).is_err());}
+     2|3|4=>{
+      assert_eq!(guard.observe(g,head).unwrap(),if point==2{Recovery::Prepared}else{Recovery::Published});
+      let raw=fs::read(p.join("staged")).unwrap();
+      assert_eq!(guard.recover(g,head).unwrap(),head);
+      assert_eq!(fs::read(p.join("0001.rot")).unwrap(),raw);
+      assert_eq!(guard.inspect(head).unwrap(),expected);
+     }
+     5=>{assert_eq!(guard.observe(head,head).unwrap(),Recovery::LockOnly);assert!(guard.recover(g,head).is_err());}
+     6=>{assert_eq!(guard.observe(head,head).unwrap(),Recovery::Clean);assert_eq!(guard.inspect(head).unwrap(),expected);}
+     _=>unreachable!()
+    }
+    drop(guard);fs::remove_dir_all(root).unwrap();
    }
   }
   #[cfg(test)]
