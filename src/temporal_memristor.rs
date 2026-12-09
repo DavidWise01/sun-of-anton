@@ -63,3 +63,60 @@ mod tests{
   assert!(TemporalMemristor::restore(&raw,h).is_none());assert_eq!(TemporalMemristor::restore(&raw,head),Some(r));
  }
 }
+
+// MEMRISTOR-002: explicit civil UTC coordinates and unsigned cyclic angle.
+#[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
+pub struct Chronometric([u16;9]);
+impl Chronometric{
+ pub fn new(v:[u16;9])->Option<Self>{
+  let [y,m,d,h,min,s,deg,arcmin,arcsec]=v;
+  if y==0||y>9999||m==0||m>12{return None}
+  let leap=y%4==0&&(y%100!=0||y%400==0);
+  let days=match m{2=>if leap{29}else{28},4|6|9|11=>30,_=>31};
+  if d==0||d>days||h>=24||min>=60||s>=60||deg>=360||arcmin>=60||arcsec>=60{return None}
+  Some(Self(v))
+ }
+ pub fn fields(&self)->[u16;9]{self.0}
+ pub fn bytes(&self)->[u8;18]{let mut b=[0;18];for(i,v)in self.0.iter().enumerate(){b[i*2..i*2+2].copy_from_slice(&v.to_be_bytes())}b}
+ pub fn restore(b:&[u8])->Option<Self>{if b.len()!=18{return None}let mut v=[0;9];for(i,c)in b.chunks_exact(2).enumerate(){v[i]=u16::from_be_bytes([c[0],c[1]])}Self::new(v)}
+ pub fn arcseconds(&self)->u32{u32::from(self.0[6])*3600+u32::from(self.0[7])*60+u32::from(self.0[8])}
+ pub fn phase(&self)->u16{self.0[3]/8}
+ pub fn tick(&self)->u16{self.0[3]*15+self.0[4]/4}
+ pub fn observation(&self,payload:[u8;32])->[u8;32]{hash(&[b"SOA/CHRONOMETRIC/002\0",&self.bytes(),&payload])}
+}
+// Exact 4D unit hypercube; its 3D shadow is a numerical projection.
+pub const NESTED_SEED:[u8;8]=[2,1,4,3,2,1,2,1];
+pub fn tesseract_vertex(index:u8)->Option<[i8;4]>{if index>=16{return None}Some(std::array::from_fn(|k|if index&(1<<k)==0{-1}else{1}))}
+pub fn tesseract_edges()->Vec<(u8,u8)>{let mut edges=Vec::new();for i in 0u8..16{for k in 0..4{let j=i^(1<<k);if i<j{edges.push((i,j))}}}edges}
+pub fn shadow(index:u8)->Option<[f64;3]>{let [x,y,z,w]=tesseract_vertex(index)?;let scale=2.0/(3.0-f64::from(w));Some([f64::from(x)*scale,f64::from(y)*scale,f64::from(z)*scale])}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct Vector{angle:u32}
+impl Vector{pub fn from_clock(t:Chronometric)->Self{Self{angle:t.arcseconds()}}pub fn arcseconds(&self)->u32{self.angle}pub fn components(&self)->[f64;3]{let a=f64::from(self.angle)*std::f64::consts::TAU/1296000.0;[a.sin(),a.cos(),0.0]}pub fn origin(&self)->[i8;4]{[0;4]}}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]pub struct Voxel{pub vector:Vector}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]pub struct Vogel{pub voxel:Voxel}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]pub struct HypercubeShadow{pub vogel:Vogel}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]pub struct Tesseract{pub shadow:HypercubeShadow}
+impl Tesseract{pub fn new(t:Chronometric)->Self{Self{shadow:HypercubeShadow{vogel:Vogel{voxel:Voxel{vector:Vector::from_clock(t)}}}}}}
+#[cfg(test)]
+mod chronometric_tests{
+ use super::*;
+ #[test]fn calendar_clock_and_angle(){
+  let base=[2000,2,29,23,59,59,359,59,59];let t=Chronometric::new(base).unwrap();
+  assert_eq!(t.arcseconds(),1295999);assert_eq!(t.tick(),359);assert_eq!(t.phase(),2);assert_eq!(Chronometric::restore(&t.bytes()),Some(t));
+  for (k,value) in [(0,0),(0,10000),(1,13),(2,30),(3,24),(4,60),(5,60),(6,360),(7,60),(8,60)]{let mut v=base;v[k]=value;assert!(Chronometric::new(v).is_none())}
+  let mut v=base;v[0]=1900;assert!(Chronometric::new(v).is_none());
+  for n in 0..18{assert!(Chronometric::restore(&t.bytes()[..n]).is_none())}
+  for h in 0..24{for m in 0..60{let mut v=base;v[3]=h;v[4]=m;let c=Chronometric::new(v).unwrap();assert_eq!(c.tick(),h*15+m/4);assert_eq!(c.phase(),h/8)}}
+ }
+ #[test]fn tesseract_and_temporal_binding(){
+  let edges=tesseract_edges();assert_eq!(edges.len(),32);
+  for i in 0..16{assert_eq!(edges.iter().filter(|&&(a,b)|a==i||b==i).count(),4);assert!(shadow(i).unwrap().iter().all(|v|v.is_finite()))}
+  for (a,b)in edges{assert_eq!((a^b).count_ones(),1)}
+  assert!(tesseract_vertex(16).is_none());
+  let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+  let b=Chronometric::new([2026,12,9,0,0,1,0,0,0]).unwrap();
+  assert_ne!(a.observation([0;32]),b.observation([0;32]));
+  let mut r=TemporalMemristor::default();r.append(r.head(),a.observation([0;32])).unwrap();r.append(r.head(),b.observation([0;32])).unwrap();assert_eq!(r.history().len(),2);
+  let v=Tesseract::new(a).shadow.vogel.voxel.vector;assert_eq!(v.origin(),[0;4]);assert_eq!(v.components(),[0.,1.,0.]);
+ }
+}
