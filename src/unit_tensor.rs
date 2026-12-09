@@ -353,6 +353,61 @@ pub mod rotation_archive{
   })();
   if !staged{fs::remove_file(lock)?;sync(p)?}result
  }
+ // INTERLEAVE-010: kernel-backed exclusive guard on a separate archive domain.
+ // Linux flock is released by the kernel when the last owning descriptor closes.
+ // All writers and recovery callers must use this guard; legacy callers are not compatible.
+ #[cfg(target_os="linux")]
+ pub mod guarded {
+  use super::*;
+  use std::os::fd::AsRawFd;
+  extern "C" { fn flock(fd:std::os::raw::c_int,operation:std::os::raw::c_int)->std::os::raw::c_int; }
+  pub struct Guard{_file:File,path:std::path::PathBuf}
+  impl Guard{
+   pub fn acquire(root:&Path)->io::Result<Self>{
+    let root=root.canonicalize()?;
+    let file=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(root.join("rotation.guard"))?;
+    if unsafe{flock(file.as_raw_fd(),2|4)}!=0{return Err(io::Error::last_os_error())}
+    let path=root.join("journal");
+    if !fs::symlink_metadata(&path)?.file_type().is_dir(){return Err(invalid())}
+    Ok(Self{_file:file,path})
+   }
+   pub fn append(&self,expected:[u8;32],axis:u8,degrees:i32)->io::Result<[u8;32]>{super::append(&self.path,expected,axis,degrees)}
+   pub fn inspect(&self,expected:[u8;32])->io::Result<RotationCommitment>{super::inspect(&self.path,expected)}
+   pub fn observe(&self,prior:[u8;32],successor:[u8;32])->io::Result<Recovery>{observe_recovery(&self.path,prior,successor)}
+   // Exclusive guard establishes absence of another cooperating guard holder,
+   // not proof of historical PID identity or permission against hostile writers.
+   pub fn recover(&self,prior:[u8;32],successor:[u8;32])->io::Result<[u8;32]>{
+    let p=&self.path;let state=self.observe(prior,successor)?;
+    if !matches!(state,Recovery::Prepared|Recovery::Published){return Err(invalid())}
+    let stage=p.join("staged");let raw=read_record(&stage)?;
+    let n=u16::from_be_bytes([raw[8],raw[9]]);
+    let target=p.join(format!("{:04}.rot",n));
+    if state==Recovery::Prepared{File::open(&stage)?.sync_all()?;fs::hard_link(&stage,&target)?;sync(p)?;}
+    if read_record(&target)?!=raw||self.observe(prior,successor)?!=Recovery::Published{return Err(invalid())}
+    fs::remove_file(&stage)?;sync(p)?;fs::remove_file(p.join("writer.lock"))?;sync(p)?;
+    self.inspect(successor)?;Ok(successor)
+   }
+  }
+  #[cfg(test)]
+  #[test]
+  fn guarded_recovery(){
+   let root=std::env::temp_dir().join(format!("soa-rotation-010-{}-{:?}",std::process::id(),std::thread::current().id()));
+   fs::create_dir(&root).unwrap();let p=root.join("journal");fs::create_dir(&p).unwrap();
+   let g=RotationCommitment::genesis();let guard=Guard::acquire(&root).unwrap();
+   assert!(Guard::acquire(&root).is_err());
+   let h1=guard.append(g,0,90).unwrap();let h2=guard.append(h1,2,15).unwrap();
+   let target=p.join("0002.rot");let stage=p.join("staged");
+   let raw=fs::read(&target).unwrap();fs::rename(&target,&stage).unwrap();fs::write(p.join("writer.lock"),b"").unwrap();
+   drop(guard);let guard=Guard::acquire(&root).unwrap();
+   assert!(guard.recover(h1,g).is_err());assert_eq!(fs::read(&stage).unwrap(),raw);
+   assert_eq!(guard.recover(h1,h2).unwrap(),h2);assert_eq!(fs::read(&target).unwrap(),raw);
+   assert!(guard.recover(h1,h2).is_err());
+   fs::hard_link(&target,&stage).unwrap();fs::write(p.join("writer.lock"),b"").unwrap();
+   assert_eq!(guard.recover(h1,h2).unwrap(),h2);
+   assert_eq!(guard.inspect(h2).unwrap().register().len(),2);
+   drop(guard);fs::remove_dir_all(root).unwrap();
+  }
+ }
  // INTERLEAVE-009: read-only recovery classification, never reclaim a live lock.
  #[derive(Clone,Copy,Debug,PartialEq,Eq)]
  pub enum Recovery{Clean,Prepared,Published,LockOnly}
