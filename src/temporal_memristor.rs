@@ -234,3 +234,51 @@ mod spherical_tests{
   let raw=s.archive().snapshot();assert!(s.append(s.archive().head(),a,[9;32]).is_none());assert_eq!(s.archive().snapshot(),raw);
  }
 }
+
+// MEMRISTOR-005: reconstruct the last repair catalog, not a premature waking catalog.
+impl SphericalSoa{
+ pub fn restore(initial:Chronometric,raw:&[u8],expected:[u8;32])->Option<Self>{
+  let archive=ChronoArchive::restore(raw,expected)?;
+  let mut result=Self::new(initial);
+  for r in archive.records(){result.append(result.archive.head(),r.coordinate,r.payload)?;}
+  if result.archive!=archive{return None}Some(result)
+ }
+ pub fn catalog_section(&self)->u16{
+  self.archive.records().iter().rev().find(|r|r.coordinate.phase()==2).map_or(0,|r|r.cycle.section)
+ }
+ pub fn catalog_receipt(&self)->Vec<u8>{
+  let mut raw=b"SOACAT05".to_vec();
+  let section=self.catalog_section();
+  raw.extend_from_slice(&section.to_be_bytes());
+  let repair_head=if section==0{ChronoArchive::genesis()}else{self.archive.records()[usize::from(section)-1].cycle.future};
+  raw.extend_from_slice(&repair_head);
+  raw.extend_from_slice(&(self.catalog.len() as u16).to_be_bytes());
+  for entry in &self.catalog{raw.extend_from_slice(&entry.payload);raw.extend_from_slice(&entry.first.to_be_bytes());raw.extend_from_slice(&entry.occurrences.to_be_bytes());}
+  raw
+ }
+ pub fn verify_catalog_receipt(&self,raw:&[u8])->bool{self.catalog_receipt()==raw}
+}
+#[cfg(test)]
+mod homeostasis_tests{
+ use super::*;
+ #[test]fn waking_suffix_and_repair_inheritance(){
+  let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+  let b=Chronometric::new([2026,12,9,8,0,0,1,0,0]).unwrap();
+  let c=Chronometric::new([2026,12,9,16,0,0,2,0,0]).unwrap();
+  let next=Chronometric::new([2026,12,10,0,0,0,3,0,0]).unwrap();
+  let mut s=SphericalSoa::new(a);
+  assert_eq!(s.catalog_section(),0);assert_eq!(s.catalog_receipt().len(),44);
+  for(t,p)in [(a,[1;32]),(b,[2;32]),(c,[1;32])]{s.append(s.archive.head(),t,p).unwrap();}
+  let receipt=s.catalog_receipt();assert_eq!(receipt.len(),116);assert_eq!(s.catalog_section(),3);
+  s.append(s.archive.head(),next,[3;32]).unwrap();assert_eq!(s.catalog_receipt(),receipt);
+  let raw=s.archive.snapshot();let restored=SphericalSoa::restore(a,&raw,s.archive.head()).unwrap();
+  assert_eq!(restored.catalog(),s.catalog());assert_eq!(restored.geometry(),s.geometry());assert_eq!(restored.catalog_receipt(),receipt);
+  for i in 0..receipt.len(){for bit in 0..8{let mut bad=receipt.clone();bad[i]^=1<<bit;assert!(!restored.verify_catalog_receipt(&bad));}assert!(!restored.verify_catalog_receipt(&receipt[..i]));}
+  assert!(SphericalSoa::restore(a,&raw,ChronoArchive::genesis()).is_none());
+  let repair=Chronometric::new([2026,12,10,16,0,0,4,0,0]).unwrap();
+  s.append(s.archive.head(),repair,[3;32]).unwrap();assert_eq!(s.catalog_section(),5);
+  assert_eq!(s.catalog().len(),3);assert!(!s.verify_catalog_receipt(&receipt));
+  assert_eq!(s.catalog().iter().map(|e|usize::from(e.occurrences)).sum::<usize>(),5);
+  assert_eq!(SphericalSoa::restore(a,&s.archive.snapshot(),s.archive.head()).unwrap().catalog_receipt(),s.catalog_receipt());
+ }
+}
