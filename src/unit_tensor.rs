@@ -379,6 +379,18 @@ pub mod rotation_archive{
    pub fn observe(&self,prior:[u8;32],successor:[u8;32])->io::Result<Recovery>{observe_recovery(&self.path,prior,successor)}
    // Exclusive guard establishes absence of another cooperating guard holder,
    // not proof of historical PID identity or permission against hostile writers.
+   // INTERLEAVE-012: explicit administrative cleanup, never a rotation.
+   pub fn reconcile_lock_only(&mut self,expected:[u8;32])->io::Result<[u8;32]>{
+    let p=&self.path;
+    if self.observe(expected,expected)?!=Recovery::LockOnly{return Err(invalid())}
+    let before=inspect_inner(p,expected,true)?;
+    let lock=p.join("writer.lock");
+    let metadata=fs::symlink_metadata(&lock)?;
+    if !metadata.file_type().is_file()||metadata.len()!=0{return Err(invalid())}
+    fs::remove_file(&lock)?;sync(p)?;
+    if self.inspect(expected)?!=before{return Err(invalid())}
+    Ok(expected)
+   }
    pub fn recover(&self,prior:[u8;32],successor:[u8;32])->io::Result<[u8;32]>{
     let p=&self.path;let state=self.observe(prior,successor)?;
     if !matches!(state,Recovery::Prepared|Recovery::Published){return Err(invalid())}
@@ -416,9 +428,9 @@ pub mod rotation_archive{
      .args(["--exact","unit_tensor::rotation_archive::guarded::interruption_child","--nocapture"])
      .env("SOA_ROTATION_011_ROOT",&root).env("SOA_ROTATION_011_POINT",point.to_string()).status().unwrap();
     assert_eq!(status.code(),Some(71),"boundary {}",point);
-    let guard=Guard::acquire(&root).unwrap();
+    let mut guard=Guard::acquire(&root).unwrap();
     match point{
-     1=>{assert_eq!(guard.observe(g,head).unwrap(),Recovery::LockOnly);assert!(guard.recover(g,head).is_err());}
+     1=>{assert_eq!(guard.observe(g,head).unwrap(),Recovery::LockOnly);assert!(guard.recover(g,head).is_err());assert!(guard.reconcile_lock_only(head).is_err());assert_eq!(guard.reconcile_lock_only(g).unwrap(),g);assert!(guard.inspect(g).unwrap().register().is_empty());assert!(guard.reconcile_lock_only(g).is_err());}
      2|3|4=>{
       assert_eq!(guard.observe(g,head).unwrap(),if point==2{Recovery::Prepared}else{Recovery::Published});
       let raw=fs::read(p.join("staged")).unwrap();
@@ -426,7 +438,7 @@ pub mod rotation_archive{
       assert_eq!(fs::read(p.join("0001.rot")).unwrap(),raw);
       assert_eq!(guard.inspect(head).unwrap(),expected);
      }
-     5=>{assert_eq!(guard.observe(head,head).unwrap(),Recovery::LockOnly);assert!(guard.recover(g,head).is_err());}
+     5=>{assert_eq!(guard.observe(head,head).unwrap(),Recovery::LockOnly);assert!(guard.recover(g,head).is_err());let raw=fs::read(p.join("0001.rot")).unwrap();assert!(guard.reconcile_lock_only(g).is_err());assert_eq!(guard.reconcile_lock_only(head).unwrap(),head);assert_eq!(fs::read(p.join("0001.rot")).unwrap(),raw);assert_eq!(guard.inspect(head).unwrap(),expected);assert!(guard.reconcile_lock_only(head).is_err());}
      6=>{assert_eq!(guard.observe(head,head).unwrap(),Recovery::Clean);assert_eq!(guard.inspect(head).unwrap(),expected);}
      _=>unreachable!()
     }
