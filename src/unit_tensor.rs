@@ -353,6 +353,63 @@ pub mod rotation_archive{
   })();
   if !staged{fs::remove_file(lock)?;sync(p)?}result
  }
+ // INTERLEAVE-009: read-only recovery classification, never reclaim a live lock.
+ #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+ pub enum Recovery{Clean,Prepared,Published,LockOnly}
+ pub fn observe_recovery(p:&Path,prior:[u8;32],successor:[u8;32])->io::Result<Recovery>{
+  // Requires a quiescent directory; no mutation or ownership claim.
+  let mut names=Vec::new();let mut lock=false;let mut stage=false;
+  for e in fs::read_dir(p)?{let e=e?;if !e.file_type()?.is_file(){return Err(invalid())}
+   let name=e.file_name().into_string().map_err(|_|invalid())?;
+   match name.as_str(){"writer.lock"=>lock=true,"staged"=>stage=true,_=>names.push(name)}
+   if names.len()>ROTATION_CAPACITY{return Err(invalid())}
+  }
+  names.sort();let mut r=RotationCommitment::default();let mut last=Vec::new();let mut last_prior=r.head();
+  for(i,name)in names.iter().enumerate(){
+   if *name!=format!("{:04}.rot",i+1){return Err(invalid())}
+   let b=read_record(&p.join(name))?;last_prior=r.head();r=validate_record(r,&b)?;last=b;
+  }
+  if !stage{
+   if r.head()!=prior{return Err(invalid())}
+   return Ok(if lock{Recovery::LockOnly}else{Recovery::Clean})
+  }
+  if !lock||prior==successor{return Err(invalid())}
+  let b=read_record(&p.join("staged"))?;
+  if r.head()==prior{
+   let next=validate_record(r,&b)?;
+   if next.head()!=successor{return Err(invalid())}return Ok(Recovery::Prepared)
+  }
+  if r.head()==successor&&last_prior==prior&&b==last{return Ok(Recovery::Published)}
+  Err(invalid())
+ }
+ fn read_record(p:&Path)->io::Result<Vec<u8>>{
+  let mut b=Vec::new();File::open(p)?.take((RECORD_SIZE+1) as u64).read_to_end(&mut b)?;
+  if b.len()!=RECORD_SIZE{return Err(invalid())}Ok(b)
+ }
+ fn validate_record(mut r:RotationCommitment,b:&[u8])->io::Result<RotationCommitment>{
+  if b.len()!=RECORD_SIZE||&b[..8]!=b"UNITAR08"||b[8..10]!=((r.register().len()+1) as u16).to_be_bytes()||b[10..42]!=r.head(){return Err(invalid())}
+  let i=RotationInstruction::decode(&b[42..45]).ok_or_else(invalid)?;
+  let head=r.append(r.head(),i.axis,i32::from(i.degrees)).ok_or_else(invalid)?;
+  if b[45..77]!=head{return Err(invalid())}Ok(r)
+ }
+ #[cfg(test)]
+ #[test]
+ fn recovery_observation(){
+  let p=std::env::temp_dir().join(format!("soa-rotation-009-{}-{:?}",std::process::id(),std::thread::current().id()));
+  fs::create_dir(&p).unwrap();let g=RotationCommitment::genesis();
+  let h1=append(&p,g,0,90).unwrap();let h2=append(&p,h1,2,15).unwrap();
+  let target=p.join("0002.rot");let stage=p.join("staged");let lock=p.join("writer.lock");
+  let raw=fs::read(&target).unwrap();fs::rename(&target,&stage).unwrap();fs::write(&lock,b"").unwrap();
+  assert_eq!(observe_recovery(&p,h1,h2).unwrap(),Recovery::Prepared);
+  for i in 0..77{for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&stage,&b).unwrap();assert!(observe_recovery(&p,h1,h2).is_err());assert_eq!(fs::read(&stage).unwrap(),b)}
+   fs::write(&stage,&raw[..i]).unwrap();assert!(observe_recovery(&p,h1,h2).is_err());}
+  fs::write(&stage,&raw).unwrap();assert!(observe_recovery(&p,h1,g).is_err());
+  fs::hard_link(&stage,&target).unwrap();assert_eq!(observe_recovery(&p,h1,h2).unwrap(),Recovery::Published);
+  assert_eq!(fs::read(&stage).unwrap(),raw);assert_eq!(fs::read(&target).unwrap(),raw);
+  fs::remove_file(&stage).unwrap();assert_eq!(observe_recovery(&p,h2,h2).unwrap(),Recovery::LockOnly);
+  fs::remove_file(&lock).unwrap();assert_eq!(observe_recovery(&p,h2,h2).unwrap(),Recovery::Clean);
+  assert_eq!(inspect(&p,h2).unwrap().register().len(),2);fs::remove_dir_all(p).unwrap();
+ }
  #[cfg(test)]
  mod tests{
   use super::*;
