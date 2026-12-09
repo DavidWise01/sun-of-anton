@@ -447,6 +447,26 @@ pub mod rotation_archive{
   }
   #[cfg(test)]
   #[test]
+  fn lock_only_reconciliation_denials(){
+   let root=std::env::temp_dir().join(format!("soa-rotation-012-{}-{:?}",std::process::id(),std::thread::current().id()));
+   fs::create_dir(&root).unwrap();let p=root.join("journal");fs::create_dir(&p).unwrap();
+   let mut guard=Guard::acquire(&root).unwrap();let g=RotationCommitment::genesis();
+   let head=guard.append(g,0,90).unwrap();let target=p.join("0001.rot");let raw=fs::read(&target).unwrap();
+   let lock=p.join("writer.lock");let stage=p.join("staged");
+   assert!(guard.reconcile_lock_only(head).is_err());
+   fs::write(&lock,b"unknown owner metadata").unwrap();assert!(guard.reconcile_lock_only(head).is_err());assert_eq!(fs::read(&lock).unwrap(),b"unknown owner metadata");
+   fs::write(&lock,b"").unwrap();fs::write(&stage,b"partial").unwrap();assert!(guard.reconcile_lock_only(head).is_err());assert_eq!(fs::read(&stage).unwrap(),b"partial");fs::remove_file(&stage).unwrap();
+   for i in 0..RECORD_SIZE{
+    for bit in 0..8{let mut bad=raw.clone();bad[i]^=1<<bit;fs::write(&target,&bad).unwrap();assert!(guard.reconcile_lock_only(head).is_err());assert!(lock.exists());assert_eq!(fs::read(&target).unwrap(),bad);}
+    fs::write(&target,&raw[..i]).unwrap();assert!(guard.reconcile_lock_only(head).is_err());assert!(lock.exists());
+   }
+   fs::write(&target,&raw).unwrap();assert!(guard.reconcile_lock_only(g).is_err());assert!(lock.exists());
+   assert_eq!(guard.reconcile_lock_only(head).unwrap(),head);assert_eq!(fs::read(&target).unwrap(),raw);
+   assert!(guard.reconcile_lock_only(head).is_err());assert_eq!(guard.inspect(head).unwrap().register().len(),1);
+   drop(guard);fs::remove_dir_all(root).unwrap();
+  }
+  #[cfg(test)]
+  #[test]
   fn guarded_recovery(){
    let root=std::env::temp_dir().join(format!("soa-rotation-010-{}-{:?}",std::process::id(),std::thread::current().id()));
    fs::create_dir(&root).unwrap();let p=root.join("journal");fs::create_dir(&p).unwrap();
