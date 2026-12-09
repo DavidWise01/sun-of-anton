@@ -309,3 +309,64 @@ mod rotation_commitment_tests{
   assert_eq!(RotationCommitment::restore(&RotationCommitment::default().snapshot(),g),Some(RotationCommitment::default()));
  }
 }
+
+// INTERLEAVE-008: local cooperating-writer atomic publication on Unix.
+#[cfg(unix)]
+pub mod rotation_archive{
+ use super::*;
+ use std::{fs::{self,File,OpenOptions},io::{self,Read,Write},path::Path};
+ pub const RECORD_SIZE:usize=77;
+ fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"rotation archive identity")}
+ fn sync(p:&Path)->io::Result<()>{File::open(p)?.sync_all()}
+ fn inspect_inner(p:&Path,expected:[u8;32],locked:bool)->io::Result<RotationCommitment>{
+  let mut names=Vec::new();
+  for e in fs::read_dir(p)?{let e=e?;let name=e.file_name().into_string().map_err(|_|invalid())?;if locked&&name=="writer.lock"{continue}if !e.file_type()?.is_file(){return Err(invalid())}names.push(name);if names.len()>ROTATION_CAPACITY{return Err(invalid())}}
+  names.sort();let mut r=RotationCommitment::default();
+  for (i,name) in names.iter().enumerate(){
+   if *name!=format!("{:04}.rot",i+1){return Err(invalid())}
+   let mut b=Vec::new();File::open(p.join(name))?.take((RECORD_SIZE+1) as u64).read_to_end(&mut b)?;
+   if b.len()!=RECORD_SIZE||&b[..8]!=b"UNITAR08"||b[8..10]!=((i+1) as u16).to_be_bytes()||b[10..42]!=r.head(){return Err(invalid())}
+   let instruction=RotationInstruction::decode(&b[42..45]).ok_or_else(invalid)?;
+   let head=r.append(r.head(),instruction.axis,i32::from(instruction.degrees)).ok_or_else(invalid)?;
+   if b[45..77]!=head{return Err(invalid())}
+  }
+  if r.head()!=expected{return Err(invalid())}Ok(r)
+ }
+ pub fn inspect(p:&Path,expected:[u8;32])->io::Result<RotationCommitment>{inspect_inner(p,expected,false)}
+ pub fn append(p:&Path,expected:[u8;32],axis:u8,degrees:i32)->io::Result<[u8;32]>{
+  let lock=p.join("writer.lock");let stage=p.join("staged");
+  let _lock=OpenOptions::new().write(true).create_new(true).open(&lock)?;
+  // Once staging begins, failures retain both stage and lock for manual assessment.
+  let mut staged=false;
+  let result=(||{
+   sync(p)?;
+   let mut r=inspect_inner(p,expected,true)?;
+   let instruction=RotationInstruction::new(axis,degrees).ok_or_else(invalid)?;
+   let head=r.append(expected,axis,degrees).ok_or_else(invalid)?;
+   let n=r.register().len();let target=p.join(format!("{:04}.rot",n));
+   let mut b=Vec::with_capacity(RECORD_SIZE);b.extend_from_slice(b"UNITAR08");b.extend_from_slice(&(n as u16).to_be_bytes());b.extend_from_slice(&expected);b.extend_from_slice(&instruction.bytes());b.extend_from_slice(&head);
+   let mut file=OpenOptions::new().write(true).create_new(true).open(&stage)?;staged=true;
+   file.write_all(&b)?;file.sync_all()?;sync(p)?;fs::hard_link(&stage,&target)?;sync(p)?;
+   let mut actual=Vec::new();File::open(&target)?.take((RECORD_SIZE+1) as u64).read_to_end(&mut actual)?;
+   if actual!=b{return Err(invalid())}
+   fs::remove_file(&stage)?;sync(p)?;staged=false;Ok(head)
+  })();
+  if !staged{fs::remove_file(lock)?;sync(p)?}result
+ }
+ #[cfg(test)]
+ mod tests{
+  use super::*;
+  #[test]fn reopen_and_adversarial_records(){
+   let p=std::env::temp_dir().join(format!("soa-rotation-008-{}-{:?}",std::process::id(),std::thread::current().id()));
+   fs::create_dir(&p).unwrap();
+   let g=RotationCommitment::genesis();let h1=append(&p,g,0,90).unwrap();let h2=append(&p,h1,2,-15).unwrap();
+   let mut expected=RotationCommitment::default();expected.append(g,0,90).unwrap();expected.append(h1,2,-15).unwrap();
+   assert_eq!(inspect(&p,h2).unwrap(),expected);assert!(append(&p,h1,1,1).is_err());
+   let target=p.join("0002.rot");let raw=fs::read(&target).unwrap();assert_eq!(raw.len(),77);
+   for i in 0..77{for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&target,b).unwrap();assert!(inspect(&p,h2).is_err())}fs::write(&target,&raw[..i]).unwrap();assert!(inspect(&p,h2).is_err())}
+   fs::write(&target,&raw).unwrap();fs::write(p.join("staged"),b"interrupted").unwrap();assert!(append(&p,h2,1,1).is_err());assert_eq!(fs::read(p.join("staged")).unwrap(),b"interrupted");
+   fs::remove_file(p.join("staged")).unwrap();fs::write(p.join("writer.lock"),b"").unwrap();assert!(append(&p,h2,1,1).is_err());fs::remove_file(p.join("writer.lock")).unwrap();
+   assert_eq!(inspect(&p,h2).unwrap(),expected);fs::remove_dir_all(p).unwrap();
+  }
+ }
+}
