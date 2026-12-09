@@ -246,3 +246,66 @@ mod rotation_register_tests{
   assert_eq!(RotationRegister::restore(&RotationRegister::default().snapshot()),Some(RotationRegister::default()));
  }
 }
+
+// INTERLEAVE-007: domain-separated commitments over exact instruction ancestry.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct RotationCommitment{register:RotationRegister,head:[u8;32]}
+impl Default for RotationCommitment{fn default()->Self{Self{register:RotationRegister::default(),head:Self::genesis()}}}
+impl RotationCommitment{
+ pub fn genesis()->[u8;32]{crate::digest(b"SOA/ROTATION/007/GENESIS")}
+ fn step(prior:[u8;32],ordinal:u16,instruction:RotationInstruction)->[u8;32]{
+  use sha2::{Digest,Sha256};
+  let mut h=Sha256::new();h.update(b"SOA/ROTATION/007/STEP\0");h.update(prior);h.update(ordinal.to_be_bytes());h.update(instruction.bytes());h.finalize().into()
+ }
+ pub fn head(&self)->[u8;32]{self.head}
+ pub fn register(&self)->&RotationRegister{&self.register}
+ pub fn qualify(register:RotationRegister)->Self{
+  let mut head=Self::genesis();
+  for (i,instruction) in register.instructions.iter().enumerate(){head=Self::step(head,(i+1) as u16,*instruction)}
+  Self{register,head}
+ }
+ pub fn append(&mut self,expected:[u8;32],axis:u8,degrees:i32)->Option<[u8;32]>{
+  if expected!=self.head{return None}
+  let instruction=RotationInstruction::new(axis,degrees)?;
+  if self.register.len()>=ROTATION_CAPACITY{return None}
+  let head=Self::step(self.head,(self.register.len()+1) as u16,instruction);
+  self.register.instructions.push(instruction);self.head=head;Some(head)
+ }
+ pub fn snapshot(&self)->Vec<u8>{let mut b=self.register.snapshot();b.extend_from_slice(&self.head);b}
+ pub fn restore(raw:&[u8],expected:[u8;32])->Option<Self>{
+  if raw.len()<42||raw.len()>3114{return None}
+  let (body,head)=raw.split_at(raw.len()-32);
+  if head!=expected.as_slice(){return None}
+  let result=Self::qualify(RotationRegister::restore(body)?);
+  if result.head!=expected{return None}Some(result)
+ }
+}
+#[cfg(test)]
+mod rotation_commitment_tests{
+ use super::*;
+ #[test]fn capacity_and_historical_parity(){
+  let mut r=RotationCommitment::default();let genesis=r.head();
+  for n in 0..ROTATION_CAPACITY{
+   let old=r.head();let head=r.append(old,(n%3) as u8,(n as i32)*17-8000).unwrap();
+   assert_ne!(old,head);assert_eq!(RotationCommitment::qualify(r.register().clone()).head(),head);
+   assert_eq!(RotationCommitment::restore(&r.snapshot(),head),Some(r.clone()));
+  }
+  let frozen=r.clone();assert!(r.append(r.head(),0,1).is_none());assert_eq!(r,frozen);
+  assert!(RotationCommitment::restore(&r.snapshot(),genesis).is_none());assert_eq!(r.snapshot().len(),3114);
+ }
+ #[test]fn exhaustive_frozen_mutations(){
+  let mut r=RotationCommitment::default();
+  for n in 0..ROTATION_CAPACITY{r.append(r.head(),(n%3) as u8,n as i32).unwrap();}
+  let raw=r.snapshot();let head=r.head();
+  for i in 0..raw.len(){for bit in 0..8{let mut bad=raw.clone();bad[i]^=1<<bit;assert!(RotationCommitment::restore(&bad,head).is_none())}assert!(RotationCommitment::restore(&raw[..i],head).is_none())}
+  assert_eq!(RotationCommitment::restore(&raw,head),Some(r));
+ }
+ #[test]fn distinct_history_and_stale_denial(){
+  let mut a=RotationCommitment::default();let mut b=a.clone();let g=a.head();
+  a.append(g,0,90).unwrap();let old=a.clone();assert!(a.append(g,2,90).is_none());assert_eq!(a,old);
+  a.append(a.head(),2,90).unwrap();b.append(g,2,90).unwrap();b.append(b.head(),0,90).unwrap();assert_ne!(a.head(),b.head());
+  let mut cycle=RotationCommitment::default();for _ in 0..360{cycle.append(cycle.head(),2,1).unwrap();}
+  assert_ne!(cycle.head(),g);let v=cycle.register().replay().vector().vector();assert!((v[1]-1.).abs()<1e-12);
+  assert_eq!(RotationCommitment::restore(&RotationCommitment::default().snapshot(),g),Some(RotationCommitment::default()));
+ }
+}
