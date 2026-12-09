@@ -116,3 +116,72 @@ mod axial_tests{
   let mut a=AxialTensor::new([0;3]).unwrap();a.rotate([i32::MIN,i32::MAX,-1]);assert_eq!(a.vector().phases(),[i32::MIN.rem_euclid(360) as u16,i32::MAX.rem_euclid(360) as u16,359]);
  }
 }
+
+// INTERLEAVE-005: composed unit quaternions; numerical state, not exact arithmetic.
+#[derive(Clone,Copy,Debug,PartialEq)]
+pub struct Quaternion([f64;4]);
+impl Quaternion{
+ pub fn identity()->Self{Self([1.,0.,0.,0.])}
+ pub fn new(mut q:[f64;4])->Option<Self>{
+  if q.iter().any(|x|!x.is_finite()){return None}
+  let scale=q.iter().fold(0.0_f64,|m,x|m.max(x.abs()));
+  if scale==0.0{return None}
+  for x in &mut q{*x/=scale}
+  let norm=q.iter().map(|x|x*x).sum::<f64>().sqrt();
+  for x in &mut q{*x/=norm}
+  if q.iter().find(|&&x|x!=0.0).copied()?<0.0{for x in &mut q{*x= -*x}}
+  for x in &mut q{if *x==0.0{*x=0.0}}
+  Some(Self(q))
+ }
+ pub fn components(&self)->[f64;4]{self.0}
+ pub fn axis(axis:usize,degrees:i32)->Option<Self>{
+  if axis>=3{return None}
+  let a=f64::from(degrees.rem_euclid(360)).to_radians()*0.5;
+  let mut q=[0.;4];q[0]=a.cos();q[axis+1]=a.sin()*if axis==2{-1.}else{1.};Self::new(q)
+ }
+ pub fn compose(&self,rhs:&Self)->Self{
+  let [w,x,y,z]=self.0;let [a,b,c,d]=rhs.0;
+  Self::new([w*a-x*b-y*c-z*d,w*b+x*a+y*d-z*c,w*c-x*d+y*a+z*b,w*d+x*c-y*b+z*a]).unwrap()
+ }
+ pub fn inverse(&self)->Self{let [w,x,y,z]=self.0;Self::new([w,-x,-y,-z]).unwrap()}
+ pub fn vector(&self)->[f64;3]{let [w,x,y,z]=self.0;[2.*(x*y-w*z),1.-2.*(x*x+z*z),2.*(y*z+w*x)]}
+ pub fn origin(&self)->[i32;3]{[0;3]}
+ pub fn inherit(p:&AxialPhase)->Self{let [a,b,c]=p.phases();Self::axis(2,i32::from(c)).unwrap().compose(&Self::axis(1,i32::from(b)).unwrap()).compose(&Self::axis(0,i32::from(a)).unwrap())}
+}
+// Exactly one leaf; generic wrappers preserve the seven nested unities.
+#[derive(Clone,Copy,Debug,PartialEq)]pub struct QuaternionVoxel{pub vector:Quaternion}
+#[derive(Clone,Copy,Debug,PartialEq)]pub struct QuaternionVogel{pub voxel:QuaternionVoxel}
+#[derive(Clone,Copy,Debug,PartialEq)]pub struct QuaternionLattice{pub vogel:QuaternionVogel}
+#[derive(Clone,Copy,Debug,PartialEq)]pub struct QuaternionMatrix{pub lattice:QuaternionLattice}
+#[derive(Clone,Copy,Debug,PartialEq)]pub struct QuaternionRow{pub matrix:QuaternionMatrix}
+#[derive(Clone,Copy,Debug,PartialEq)]pub struct QuaternionTensor{row:QuaternionRow}
+impl QuaternionTensor{
+ pub fn new(q:Quaternion)->Self{Self{row:QuaternionRow{matrix:QuaternionMatrix{lattice:QuaternionLattice{vogel:QuaternionVogel{voxel:QuaternionVoxel{vector:q}}}}}}}
+ pub fn vector(&self)->&Quaternion{&self.row.matrix.lattice.vogel.voxel.vector}
+ pub fn rotate(&mut self,axis:usize,degrees:i32)->Option<()>{let step=Quaternion::axis(axis,degrees)?;*self=Self::new(step.compose(self.vector()));Some(())}
+}
+#[cfg(test)]
+mod quaternion_tests{
+ use super::*;
+ fn near(a:[f64;3],b:[f64;3]){for i in 0..3{assert!((a[i]-b[i]).abs()<1e-12)}}
+ #[test]fn inheritance_and_norm(){
+  for a in 0..360{for b in 0..360{for p in [[a,b,0],[a,0,b],[0,a,b],[a,b,(a+b)%360]]{
+   let phase=AxialPhase::new(p).unwrap();let q=Quaternion::inherit(&phase);
+   near(q.vector(),phase.components());let v=q.vector();assert!((v.iter().map(|x|x*x).sum::<f64>()-1.).abs()<1e-12);
+  }}}
+ }
+ #[test]fn inverse_and_noncommutativity(){
+  for k in 0..3{for a in 0..360{let q=Quaternion::axis(k,a).unwrap();near(q.compose(&q.inverse()).vector(),[0.,1.,0.]);}}
+  let x=Quaternion::axis(0,90).unwrap();let z=Quaternion::axis(2,90).unwrap();
+  near(z.compose(&x).vector(),[0.,0.,1.]);near(x.compose(&z).vector(),[1.,0.,0.]);
+  let mut t=QuaternionTensor::new(Quaternion::identity());
+  for _ in 0..360{t.rotate(2,1).unwrap()}near(t.vector().vector(),[0.,1.,0.]);
+  assert_eq!(t.vector().origin(),[0;3]);assert!(t.rotate(3,90).is_none());
+ }
+ #[test]fn sign_and_invalid_inputs(){
+  assert_eq!(Quaternion::new([1.,2.,3.,4.]),Quaternion::new([-1.,-2.,-3.,-4.]));
+  assert!(Quaternion::new([0.;4]).is_none());assert!(Quaternion::new([f64::NAN,0.,0.,0.]).is_none());
+  assert!(Quaternion::new([f64::INFINITY,0.,0.,0.]).is_none());
+  assert!(Quaternion::new([f64::MAX;4]).is_some());assert!(Quaternion::new([f64::MIN_POSITIVE;4]).is_some());
+ }
+}
