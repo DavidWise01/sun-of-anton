@@ -189,3 +189,48 @@ mod chrono_archive_tests{
   assert_eq!(ChronoArchive::restore(&full,r.head()),Some(r.clone()));assert!(r.append(r.head(),next,[0;32]).is_none());
  }
 }
+
+// MEMRISTOR-004: one spherical instance; deterministic catalog of exact digest identities.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct CatalogEntry{pub payload:[u8;32],pub first:u16,pub occurrences:u16}
+pub fn consolidate(archive:&ChronoArchive)->Vec<CatalogEntry>{
+ let mut map=std::collections::BTreeMap::<[u8;32],CatalogEntry>::new();
+ for r in archive.records(){
+  let entry=map.entry(r.payload).or_insert(CatalogEntry{payload:r.payload,first:r.cycle.section,occurrences:0});
+  entry.occurrences+=1;
+ }
+ map.into_values().collect()
+}
+pub struct SphericalSoa{archive:ChronoArchive,geometry:Tesseract,catalog:Vec<CatalogEntry>}
+impl SphericalSoa{
+ pub fn new(coordinate:Chronometric)->Self{Self{archive:ChronoArchive::default(),geometry:Tesseract::new(coordinate),catalog:Vec::new()}}
+ pub fn archive(&self)->&ChronoArchive{&self.archive}
+ pub fn geometry(&self)->&Tesseract{&self.geometry}
+ pub fn catalog(&self)->&[CatalogEntry]{&self.catalog}
+ pub fn append(&mut self,expected:[u8;32],coordinate:Chronometric,payload:[u8;32])->Option<[u8;32]>{
+  self.archive.append(expected,coordinate,payload)?;
+  self.geometry=Tesseract::new(coordinate);
+  // Only repair-phase observations refresh the derived catalog.
+  if coordinate.phase()==2{self.catalog=consolidate(&self.archive)}
+  Some(self.archive.head())
+ }
+ pub fn shell(latitude:f64,longitude:f64)->Option<[f64;3]>{
+  if !latitude.is_finite()||!longitude.is_finite()||latitude.abs()>std::f64::consts::FRAC_PI_2{return None}
+  Some([latitude.cos()*longitude.cos(),latitude.cos()*longitude.sin(),latitude.sin()])
+ }
+}
+#[cfg(test)]
+mod spherical_tests{
+ use super::*;
+ #[test]fn shell_and_catalog(){
+  for i in -90..=90{for j in 0..360{let p=SphericalSoa::shell((i as f64).to_radians(),(j as f64).to_radians()).unwrap();assert!((p.iter().map(|x|x*x).sum::<f64>()-1.).abs()<1e-12);}}
+  assert!(SphericalSoa::shell(f64::NAN,0.).is_none());
+  let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+  let b=Chronometric::new([2026,12,9,8,0,0,0,0,0]).unwrap();
+  let c=Chronometric::new([2026,12,9,16,0,0,1,0,0]).unwrap();
+  let mut s=SphericalSoa::new(a);for t in [a,b,c]{s.append(s.archive().head(),t,[7;32]).unwrap();}
+  assert_eq!(s.archive().records().len(),3);assert_eq!(s.catalog(),&[CatalogEntry{payload:[7;32],first:1,occurrences:3}]);
+  assert_eq!(s.geometry().shadow.vogel.voxel.vector.arcseconds(),3600);
+  let raw=s.archive().snapshot();assert!(s.append(s.archive().head(),a,[9;32]).is_none());assert_eq!(s.archive().snapshot(),raw);
+ }
+}
