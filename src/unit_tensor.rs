@@ -185,3 +185,64 @@ mod quaternion_tests{
   assert!(Quaternion::new([f64::MAX;4]).is_some());assert!(Quaternion::new([f64::MIN_POSITIVE;4]).is_some());
  }
 }
+
+// INTERLEAVE-006: exact ordered integer instructions; numerical replay only.
+pub const ROTATION_CAPACITY:usize=1024;
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct RotationInstruction{axis:u8,degrees:u16}
+impl RotationInstruction{
+ pub fn new(axis:u8,degrees:i32)->Option<Self>{if axis>=3{return None}Some(Self{axis,degrees:degrees.rem_euclid(360) as u16})}
+ pub fn bytes(&self)->[u8;3]{let [a,b]=self.degrees.to_be_bytes();[self.axis,a,b]}
+ pub fn decode(b:&[u8])->Option<Self>{if b.len()!=3||b[0]>=3{return None}let degrees=u16::from_be_bytes([b[1],b[2]]);if degrees>=360{return None}Some(Self{axis:b[0],degrees})}
+}
+#[derive(Clone,Debug,Default,PartialEq,Eq)]
+pub struct RotationRegister{instructions:Vec<RotationInstruction>}
+impl RotationRegister{
+ pub fn len(&self)->usize{self.instructions.len()}
+ pub fn is_empty(&self)->bool{self.instructions.is_empty()}
+ pub fn append(&mut self,axis:u8,degrees:i32)->Option<()>{if self.len()>=ROTATION_CAPACITY{return None}self.instructions.push(RotationInstruction::new(axis,degrees)?);Some(())}
+ pub fn snapshot(&self)->Vec<u8>{let mut b=Vec::with_capacity(10+3*self.len());b.extend_from_slice(b"UNITRT06");b.extend_from_slice(&(self.len() as u16).to_be_bytes());for i in &self.instructions{b.extend_from_slice(&i.bytes())}b}
+ pub fn restore(b:&[u8])->Option<Self>{
+  if b.len()<10||&b[..8]!=b"UNITRT06"{return None}
+  let n=u16::from_be_bytes([b[8],b[9]]) as usize;
+  if n>ROTATION_CAPACITY||b.len()!=10+3*n{return None}
+  let instructions=b[10..].chunks_exact(3).map(RotationInstruction::decode).collect::<Option<Vec<_>>>()?;
+  Some(Self{instructions})
+ }
+ pub fn replay(&self)->QuaternionTensor{let mut t=QuaternionTensor::new(Quaternion::identity());for i in &self.instructions{t.rotate(i.axis as usize,i.degrees as i32).unwrap()}t}
+}
+#[cfg(test)]
+mod rotation_register_tests{
+ use super::*;
+ #[test]fn exhaustive_instruction_domain(){
+  let mut accepted=0;
+  for axis in 0..=u8::MAX{for degrees in 0..=u16::MAX{
+   let [a,b]=degrees.to_be_bytes();let raw=[axis,a,b];let result=RotationInstruction::decode(&raw);
+   assert_eq!(result.is_some(),axis<3&&degrees<360);
+   if let Some(i)=result{assert_eq!(i.bytes(),raw);accepted+=1}
+  }}
+  assert_eq!(accepted,1080);
+ }
+ #[test]fn capacity_and_replay(){
+  let mut r=RotationRegister::default();let mut expected=QuaternionTensor::new(Quaternion::identity());
+  for i in 0..ROTATION_CAPACITY{
+   let axis=(i%3) as u8;let degrees=(i as i32)*17-8000;
+   r.append(axis,degrees).unwrap();expected.rotate(axis as usize,degrees).unwrap();
+   let raw=r.snapshot();assert_eq!(RotationRegister::restore(&raw).unwrap(),r);
+  }
+  assert_eq!(r.snapshot().len(),3082);assert_eq!(r.replay(),expected);
+  let raw=r.snapshot();assert!(r.append(0,1).is_none());assert_eq!(r.snapshot(),raw);
+  for n in 0..raw.len(){assert!(RotationRegister::restore(&raw[..n]).is_none())}
+  let mut extra=raw.clone();extra.push(0);assert!(RotationRegister::restore(&extra).is_none());
+  for i in 0..8{for bit in 0..8{let mut bad=raw.clone();bad[i]^=1<<bit;assert!(RotationRegister::restore(&bad).is_none())}}
+ }
+ #[test]fn order_and_atomic_denial(){
+  let mut a=RotationRegister::default();let mut b=a.clone();
+  a.append(0,90).unwrap();a.append(2,90).unwrap();b.append(2,90).unwrap();b.append(0,90).unwrap();
+  assert_ne!(a.snapshot(),b.snapshot());let x=a.replay().vector().vector();let y=b.replay().vector().vector();
+  assert!((x[2]-1.).abs()<1e-12&&(y[0]-1.).abs()<1e-12);
+  let old=a.clone();assert!(a.append(3,90).is_none());assert_eq!(a,old);
+  assert_eq!(RotationInstruction::new(2,-15).unwrap().bytes(),[2,1,89]);
+  assert_eq!(RotationRegister::restore(&RotationRegister::default().snapshot()),Some(RotationRegister::default()));
+ }
+}
