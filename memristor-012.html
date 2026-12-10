@@ -8,7 +8,9 @@ FUTURE  : chained receipt commitment
 6 persistence qualification conditions
 Immutable numbered receipt files
 
-Native qualification: unverified for this revision
+MEMRISTOR-012: 113 passed / 1 failed
+MEMRISTOR-012R: receipt reader corrected (124 -> 171 bytes)
+Repair qualification: pending verification
 Durable receipt storage: implemented / qualification pending
 Atomic recovery and receipt publication: HOLD
 Independent custody: HOLD</pre><p>Receipt publication verifies the current archive and uses exclusive numbered files with file and directory synchronization. A partial receipt fails closed; atomic repair and receipt publication remain separate. The caller must retain the trusted count and tip and verify actual archive readback. HMAC is symmetric authentication, not independent signature custody.</p><p><a href="./">Return to spherical SOA</a> · <a href="https://github.com/DavidWise01/sun-of-anton/actions">Qualification</a></p></html>
