@@ -562,7 +562,7 @@ pub mod incremental {
      }
      if seen!=count{return Err(invalid())}
      for i in 1..=count{
-      let b=read(&p.join(format!("{:04}.receipt",i)))?;
+      let mut b=Vec::new();File::open(p.join(format!("{:04}.receipt",i)))?.take((BYTES+1) as u64).read_to_end(&mut b)?;
       if b.len()!=BYTES{return Err(invalid())}raw.extend_from_slice(&b);
      }
      if !verify(key,domain,&raw,count,tip){return Err(invalid())}Ok(raw)
