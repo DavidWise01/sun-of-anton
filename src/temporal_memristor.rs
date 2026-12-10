@@ -616,6 +616,45 @@ pub mod incremental {
      fs::remove_file(&stage)?;sync(root)?;boundary(5);Ok(next)
     }
    }
+   // MEMRISTOR-015: authenticated intent envelope, separate from transaction execution.
+   pub mod intent {
+    use super::*;
+    pub const SIZE:usize=234;
+    pub fn seal(key:&[u8;32],domain:[u8;32],count:u16,nonce:[u8;32],archive_before:[u8;32],archive_after:[u8;32],receipt_before:[u8;32],receipt_after:[u8;32])->Option<Vec<u8>>{
+     if count as usize>=LIMIT||nonce==[0;32]||receipt_before==receipt_after{return None}
+     let mut b=b"SOAINT15".to_vec();b.extend_from_slice(&count.to_be_bytes());
+     for v in [domain,nonce,archive_before,archive_after,receipt_before,receipt_after]{b.extend_from_slice(&v)}
+     let mut m=Hmac::<Sha256>::new_from_slice(key).expect("fixed key");
+     m.update(b"SOA/MEM015/INTENT");m.update(&b);b.extend_from_slice(&m.finalize().into_bytes());Some(b)
+    }
+    // The fixed envelope is 8 + 2 + 6*32 + 32 = 234 bytes.
+    pub fn verify_intent(key:&[u8;32],raw:&[u8],expected:&[u8])->bool{
+     if raw.len()!=234||raw!=expected||&raw[..8]!=b"SOAINT15"{return false}
+     let count=u16::from_be_bytes([raw[8],raw[9]]) as usize;
+     if count>=LIMIT||raw[42..74]==[0;32]||raw[138..170]==raw[170..202]{return false}
+     let mut m=Hmac::<Sha256>::new_from_slice(key).expect("fixed key");
+     m.update(b"SOA/MEM015/INTENT");m.update(&raw[..202]);m.verify_slice(&raw[202..]).is_ok()
+    }
+    // Classification requires actual observed heads; it does not mutate either store.
+    #[derive(Debug,PartialEq,Eq)]pub enum State{Prepared,ArchiveOnly,ReceiptOnly,Complete}
+    pub fn classify(key:&[u8;32],raw:&[u8],expected:&[u8],archive:[u8;32],receipt:[u8;32])->Option<State>{
+     if !verify_intent(key,raw,expected){return None}
+     let ab=raw[74..106]==archive;let aa=raw[106..138]==archive;
+     let rb=raw[138..170]==receipt;let ra=raw[170..202]==receipt;
+     if aa&&ra{Some(State::Complete)}else if ab&&rb{Some(State::Prepared)}else if aa&&rb{Some(State::ArchiveOnly)}else if ab&&ra{Some(State::ReceiptOnly)}else{None}
+    }
+    #[test]fn intent_envelope_qualification(){
+     let k=[7;32];let raw=seal(&k,[8;32],0,[9;32],[1;32],[2;32],[3;32],[4;32]).unwrap();
+     assert_eq!(raw.len(),SIZE);
+     assert_eq!(classify(&k,&raw,&raw,[1;32],[3;32]),Some(State::Prepared));
+     assert_eq!(classify(&k,&raw,&raw,[2;32],[3;32]),Some(State::ArchiveOnly));
+     assert_eq!(classify(&k,&raw,&raw,[1;32],[4;32]),Some(State::ReceiptOnly));
+     assert_eq!(classify(&k,&raw,&raw,[2;32],[4;32]),Some(State::Complete));
+     assert_eq!(classify(&k,&raw,&raw,[5;32],[4;32]),None);
+     assert!(!verify_intent(&[6;32],&raw,&raw));
+     for i in 0..raw.len(){for bit in 0..8{let mut bad=raw.clone();bad[i]^=1<<bit;assert!(!verify_intent(&k,&bad,&bad));}assert!(!verify_intent(&k,&raw[..i],&raw[..i]));}
+    }
+   }
    // MEMRISTOR-014: actual process exits on the production staging and finish paths.
    #[test]fn receipt_exit_child(){
     let Ok(root)=std::env::var("SOA_MEM014_ROOT") else{return};
