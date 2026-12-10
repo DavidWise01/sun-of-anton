@@ -1155,3 +1155,52 @@ pub mod semantic_gravity {
         assert_eq!(frequency(0,10),Some(Ratio{numerator:0,denominator:10}));
     }
 }
+
+
+// NEMESIS-005: directed associative walks, not causal inference.
+pub mod semantic_orbit {
+    pub const N:usize=9;
+    pub const MAX_STEPS:usize=360;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Edge { Unknown, Absent, Associated }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Walk { Open, Closed, Hold, Rejected }
+    pub struct Graph { pub edges:[[Edge;N];N] }
+    impl Graph {
+        pub fn walk(&self,path:&[usize])->Walk {
+            if path.len()<2 || path.len()>MAX_STEPS+1 || path.iter().any(|&v|v>=N) {return Walk::Rejected}
+            let mut unknown=false;
+            for p in path.windows(2) {match self.edges[p[0]][p[1]] {
+                Edge::Absent=>return Walk::Rejected,Edge::Unknown=>unknown=true,Edge::Associated=>{}
+            }}
+            if unknown {Walk::Hold} else if path.first()==path.last(){Walk::Closed}else{Walk::Open}
+        }
+    }
+    #[test]fn exhaustive_triangular_orbits(){
+        use Edge::*;use Walk::*;
+        for a in 0..N {for b in 0..N {for c in 0..N {
+            if a==b||b==c||c==a{continue}
+            for n in 0..27 {
+                let mut g=Graph{edges:[[Unknown;N];N]};
+                let e=[Unknown,Absent,Associated];
+                let v=[e[n%3],e[(n/3)%3],e[n/9]];
+                g.edges[a][b]=v[0];g.edges[b][c]=v[1];g.edges[c][a]=v[2];
+                let expected=if v.contains(&Absent){Rejected}else if v.contains(&Unknown){Hold}else{Closed};
+                assert_eq!(g.walk(&[a,b,c,a]),expected);
+                assert_eq!(g.walk(&[a,c,b,a]),Hold);
+                let expected_open=if v[..2].contains(&Absent){Rejected}else if v[..2].contains(&Unknown){Hold}else{Open};
+                assert_eq!(g.walk(&[a,b,c]),expected_open);
+            }
+        }}}
+    }
+    #[test]fn orbital_bounds(){
+        use Edge::*;use Walk::*;
+        let g=Graph{edges:[[Associated;N];N]};
+        assert_eq!(g.walk(&[]),Rejected);
+        assert_eq!(g.walk(&[0]),Rejected);
+        assert_eq!(g.walk(&[0,N]),Rejected);
+        assert_eq!(g.walk(&[0;MAX_STEPS+2]),Rejected);
+        assert_eq!(g.walk(&[0;MAX_STEPS+1]),Closed);
+        assert_eq!(g.walk(&[0,1]),Open);
+    }
+}
