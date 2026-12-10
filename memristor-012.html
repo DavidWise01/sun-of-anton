@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SOA MEMRISTOR-012</title><style>body{background:#030b06;color:#9aff73;font:16px monospace;max-width:850px;margin:3rem auto;padding:1rem}a{color:#d0ffbe}svg{width:min(100%,420px);display:block;margin:auto}pre{white-space:pre-wrap} .orbit{transform-origin:150px 150px;animation:spin 24s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.orbit{animation:none}}</style><h1>MEMRISTOR-012</h1><p>Durable authenticated spherical receipt persistence</p><svg viewBox="0 0 300 300" aria-label="Clockwise spherical receipt chamber"><g fill="none" stroke="#70ff48"><circle cx="150" cy="150" r="20"/><circle cx="150" cy="150" r="40"/><circle cx="150" cy="150" r="60"/><circle cx="150" cy="150" r="80"/><circle cx="150" cy="150" r="100"/><circle cx="150" cy="150" r="120"/><ellipse cx="150" cy="150" rx="55" ry="120"/><ellipse cx="150" cy="150" rx="120" ry="55"/><g class="orbit"><ellipse cx="150" cy="150" rx="120" ry="35"/><circle cx="270" cy="150" r="5" fill="#aaff77"/></g></g><text x="150" y="156" text-anchor="middle" fill="#caffb9">0</text></svg><pre>PAST    : original archive head
+PRESENT : authenticated recovery operation
+FUTURE  : chained receipt commitment
+
+171 bytes per receipt
+1024 receipt capacity
+175104 byte history ceiling
+6 persistence qualification conditions
+Immutable numbered receipt files
+
+Native qualification: unverified for this revision
+Durable receipt storage: implemented / qualification pending
+Atomic recovery and receipt publication: HOLD
+Independent custody: HOLD</pre><p>Receipt publication verifies the current archive and uses exclusive numbered files with file and directory synchronization. A partial receipt fails closed; atomic repair and receipt publication remain separate. The caller must retain the trusted count and tip and verify actual archive readback. HMAC is symmetric authentication, not independent signature custody.</p><p><a href="./">Return to spherical SOA</a> · <a href="https://github.com/DavidWise01/sun-of-anton/actions">Qualification</a></p></html>
