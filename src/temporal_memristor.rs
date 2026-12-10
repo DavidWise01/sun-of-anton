@@ -507,6 +507,58 @@ pub mod incremental {
     if self.inspect(expected)?.snapshot()!=before.snapshot(){return Err(invalid())}Ok(expected)
    }
   }
+  // MEMRISTOR-011: authenticated receipt chain; caller retains trusted count and tip.
+  pub mod receipts {
+   use super::*;
+   use hmac::{Hmac, Mac};
+   pub const BYTES:usize=171;
+   pub const LIMIT:usize=1024;
+   fn tag(key:&[u8;32],body:&[u8])->[u8;32]{
+    let mut m=Hmac::<Sha256>::new_from_slice(key).expect("fixed key");
+    m.update(b"SOA/MEM011/RECEIPT");m.update(body);m.finalize().into_bytes().into()
+   }
+   pub fn genesis(domain:[u8;32])->[u8;32]{hash(&[b"SOA/MEM011/GENESIS",&domain])}
+   fn valid(key:&[u8;32],r:&[u8])->bool{
+    if r.len()!=BYTES||r[0]!=1||r[3]>2{return false}
+    let mut m=Hmac::<Sha256>::new_from_slice(key).expect("fixed key");
+    m.update(b"SOA/MEM011/RECEIPT");m.update(&r[..139]);m.verify_slice(&r[139..]).is_ok()
+   }
+   // 1 version + 2 ordinal + 1 action + 32 domain + 32 previous receipt
+   // + 32 prior archive head + 32 resulting archive head + 7 reserved + 32 MAC.
+   pub fn verify(key:&[u8;32],domain:[u8;32],raw:&[u8],count:usize,tip:[u8;32])->bool{
+    if count>LIMIT||raw.len()!=count*BYTES{return false}
+    let mut prev=genesis(domain);
+    let mut last:Option<[u8;32]>=None;
+    for (i,r) in raw.chunks_exact(BYTES).enumerate(){
+     if !valid(key,r)||r[1..3] != ((i+1) as u16).to_be_bytes()||r[4..36]!=domain||r[36..68]!=prev||r[132..139]!=[0;7]{return false}
+     if let Some(h)=last{if r[68..100]!=h{return false}}
+     if (r[3]==0)!=(r[68..100]==r[100..132]){return false}
+     last=Some(r[100..132].try_into().unwrap());prev=hash(&[r]);
+    }
+    prev==tip
+   }
+   // Receipt construction is deliberately separate from recovery mutation.
+   // Call only after guarded readback; this is not atomic with journal cleanup.
+   pub fn append(key:&[u8;32],domain:[u8;32],raw:&mut Vec<u8>,count:usize,tip:[u8;32],action:u8,prior:[u8;32],after:[u8;32])->Option<[u8;32]>{
+    if count>=LIMIT||!verify(key,domain,raw,count,tip)||action>2||(action==0)!=(prior==after){return None}
+    if count>0&&raw[raw.len()-BYTES+100..raw.len()-BYTES+132]!=prior{return None}
+    let mut r=vec![1];r.extend_from_slice(&((count+1) as u16).to_be_bytes());r.push(action);
+    for v in [domain,tip,prior,after]{r.extend_from_slice(&v)}
+    r.extend_from_slice(&[0;7]);let mac=tag(key,&r);r.extend_from_slice(&mac);
+    let next=hash(&[&r]);raw.extend_from_slice(&r);Some(next)
+   }
+   #[test]fn receipt_chain_mutations(){
+    let key=[7;32];let domain=[8;32];let mut raw=Vec::new();let g=genesis(domain);
+    let h=append(&key,domain,&mut raw,0,g,0,[1;32],[1;32]).unwrap();
+    let first=raw.clone();
+    let t=append(&key,domain,&mut raw,1,h,1,[1;32],[2;32]).unwrap();
+    assert_eq!(&raw[..BYTES],first.as_slice());assert!(verify(&key,domain,&raw,2,t));
+    assert!(!verify(&key,domain,&first,1,t));assert!(!verify(&[9;32],domain,&raw,2,t));
+    assert!(!verify(&key,[9;32],&raw,2,t));
+    for i in 0..raw.len(){for bit in 0..8{let mut bad=raw.clone();bad[i]^=1<<bit;assert!(!verify(&key,domain,&bad,2,t));}assert!(!verify(&key,domain,&raw[..i],2,t));}
+    let frozen=raw.clone();assert!(append(&key,domain,&mut raw,2,t,2,[9;32],[3;32]).is_none());assert_eq!(raw,frozen);
+   }
+  }
   // MEMRISTOR-010: actual controlled process exits on the native append path.
   #[cfg(test)]
   #[test]fn interruption_child(){
