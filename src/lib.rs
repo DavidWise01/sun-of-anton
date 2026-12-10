@@ -1086,3 +1086,35 @@ pub mod nemesis {
         }
     }
 }
+
+
+// NEMESIS-003: descriptive convergence controls, never a causal inference engine.
+pub mod convergence {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Evidence { Unknown, Absent, Present }
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct Comparison {
+        pub semantic: Evidence, pub structural: Evidence, pub methodological: Evidence,
+        pub shared_constraints: Evidence, pub earlier_record: Evidence, pub direct_lineage: Evidence,
+    }
+    impl Comparison {
+        pub fn overlap(&self)->u8 {
+            [self.semantic,self.structural,self.methodological].iter().filter(|&&x|x==Evidence::Present).count() as u8
+        }
+        // A shared label is not proof of structure, and chronology is not proof of lineage.
+        pub fn lineage_evidence(&self)->Evidence { self.direct_lineage }
+        pub fn constraint_convergence_candidate(&self)->bool {
+            self.structural==Evidence::Present && self.shared_constraints==Evidence::Present
+        }
+    }
+    #[test] fn exhaustive_convergence_controls(){
+        for n in 0..729usize {
+            let mut x=n; let mut a=[Evidence::Unknown;6];
+            for e in &mut a { *e=match x%3 {0=>Evidence::Unknown,1=>Evidence::Absent,_=>Evidence::Present};x/=3; }
+            let c=Comparison{semantic:a[0],structural:a[1],methodological:a[2],shared_constraints:a[3],earlier_record:a[4],direct_lineage:a[5]};
+            assert_eq!(c.overlap(),a[..3].iter().filter(|&&e|e==Evidence::Present).count() as u8);
+            assert_eq!(c.lineage_evidence(),a[5]);
+            assert_eq!(c.constraint_convergence_candidate(),a[1]==Evidence::Present&&a[3]==Evidence::Present);
+        }
+    }
+}
