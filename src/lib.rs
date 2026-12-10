@@ -2030,3 +2030,70 @@ mod semantic_reconciliation_tests {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-020: separately signed acknowledgment of exact historical registry.
+// A separate key is necessary but not proof of operational independence.
+#[cfg(unix)]
+pub mod semantic_retention {
+    use super::{semantic_transition_registry,semantic_highwater::{Pin,LIMIT},semantic_succession::Head};
+    use ed25519_dalek::{SigningKey,VerifyingKey,Signature,Signer};
+    use sha2::{Digest,Sha256};
+    use std::{io,path::Path};
+    pub type Acknowledgment=[u8;272];
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"retention acknowledgment mismatch")}
+    fn body(dir:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&VerifyingKey,challenge:Head)->io::Result<Acknowledgment>{
+        if authority==witness||terminal.count==0||terminal.count>LIMIT{return Err(invalid())}
+        let entries=semantic_transition_registry::read(dir,genesis,terminal,authority)?;
+        // Reject a witness key identical to any embedded recovery signer.
+        if entries.iter().any(|e|&e[361..393]==witness.as_bytes()){return Err(invalid())}
+        let mut hash=Sha256::new();hash.update(b"SOANEM20");for e in entries{hash.update(e);}
+        let mut b=[0u8;272];b[..8].copy_from_slice(b"SOANEM20");
+        b[8..16].copy_from_slice(&(terminal.count as u64).to_be_bytes());
+        b[16..48].copy_from_slice(&genesis.digest);
+        b[48..80].copy_from_slice(&terminal.digest);
+        b[80..112].copy_from_slice(&hash.finalize());
+        b[112..144].copy_from_slice(&challenge);
+        b[144..176].copy_from_slice(witness.as_bytes());
+        // Bind the authority identity through a 32-byte domain-separated key commitment.
+        let mut h=Sha256::new();h.update(b"SOANEM20-AUTHORITY");h.update(authority.as_bytes());
+        b[176..208].copy_from_slice(&h.finalize());
+        Ok(b)
+    }
+    pub fn acknowledge(dir:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&SigningKey,challenge:Head)->io::Result<Acknowledgment>{
+        let mut b=body(dir,genesis,terminal,authority,&witness.verifying_key(),challenge)?;
+        let sig=witness.sign(&b[..208]);b[208..].copy_from_slice(&sig.to_bytes());Ok(b)
+    }
+    pub fn verify(dir:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&VerifyingKey,challenge:Head,b:&Acknowledgment)->bool{
+        let Ok(expected)=body(dir,genesis,terminal,authority,witness,challenge)else{return false};
+        if expected[..208]!=b[..208]{return false}
+        let sig=Signature::from_bytes(b[208..].try_into().expect("fixed signature"));
+        witness.verify_strict(&b[..208],&sig).is_ok()
+    }
+    #[test]fn independent_key_acknowledgment(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_succession::Ledger};
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis020-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");
+        for p in [&archive,&registry,&log]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();
+        let genesis=semantic_highwater::observe(&registry).unwrap();
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (terminal,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,genesis,&authority).unwrap();
+        semantic_transition_registry::append(&log,genesis,genesis,terminal,&ak,&t,&r).unwrap();
+        let challenge=[12;32];let b=acknowledge(&log,genesis,terminal,&ak,&witness,challenge).unwrap();
+        assert!(verify(&log,genesis,terminal,&ak,&wk,challenge,&b));
+        for i in 0..272{for bit in 0..8{let mut m=b;m[i]^=1<<bit;assert!(!verify(&log,genesis,terminal,&ak,&wk,challenge,&m));}}
+        assert!(acknowledge(&log,genesis,terminal,&ak,&authority,challenge).is_err());
+        assert!(acknowledge(&log,genesis,terminal,&ak,&recovery,challenge).is_err());
+        assert!(!verify(&log,genesis,terminal,&ak,&wk,[13;32],&b));
+        assert!(!verify(&log,genesis,terminal,&ak,&SigningKey::from_bytes(&[14;32]).verifying_key(),challenge,&b));
+        fs::remove_file(log.join("0001.dlw")).unwrap();
+        assert!(!verify(&log,genesis,terminal,&ak,&wk,challenge,&b));
+        fs::remove_dir_all(base).unwrap();
+    }
+}
