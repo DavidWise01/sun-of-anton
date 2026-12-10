@@ -1292,3 +1292,60 @@ pub mod semantic_interference {
         assert_eq!(histogram,[1,3,6,7,6,3,1]);
     }
 }
+
+
+// NEMESIS-008: preserve gross activity alongside signed polarity.
+pub mod semantic_conservation {
+    use super::semantic_interference::Signal;
+    pub struct Ledger;
+    impl Ledger {
+        // Bit index: 4*(net+3)+activity. Use u32 for all 28 slots.
+        pub fn contains(mask:u32,net:i8,activity:u8)->bool {
+            (-3..=3).contains(&net)&&activity<=3&&(mask&(1u32<<(4*(net+3) as u32+activity as u32)))!=0
+        }
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Report { pub reachable:u32, pub known:u8 }
+    pub fn evaluate(s:[Signal;3])->Report {
+        let mut mask=1u32<<12;
+        let mut known=0;
+        for signal in s {
+            let choices:&[i8]=match signal {Signal::Unknown=>&[-1,0,1],Signal::Negative=>&[-1],Signal::Neutral=>&[0],Signal::Positive=>&[1]};
+            if signal!=Signal::Unknown {known+=1;}
+            let mut next=0u32;
+            for net in -3i8..=3 {for activity in 0u8..=3 {
+                if Ledger::contains(mask,net,activity) {
+                    for &v in choices {
+                        let n=net+v;let a=activity+v.unsigned_abs();
+                        if (-3..=3).contains(&n)&&a<=3 {next|=1u32<<(4*(n+3) as u32+a as u32);}
+                    }
+                }
+            }}
+            mask=next;
+        }
+        Report{reachable:mask,known}
+    }
+    #[test]fn exhaustive_joint_conservation(){
+        use Signal::*;
+        let states=[Unknown,Negative,Neutral,Positive];
+        for a in states {for b in states {for c in states {
+            let s=[a,b,c];let r=evaluate(s);
+            let mut expected=0u32;
+            for x in -1i8..=1 {for y in -1i8..=1 {for z in -1i8..=1 {
+                if s.iter().zip([x,y,z]).all(|(v,n)|match v{Unknown=>true,Negative=>n == -1,Neutral=>n==0,Positive=>n==1}){
+                    let net=x+y+z;let activity=x.unsigned_abs()+y.unsigned_abs()+z.unsigned_abs();
+                    expected|=1u32<<(4*(net+3) as u32+activity as u32);
+                }
+            }}}
+            assert_eq!(r.reachable,expected);
+            assert_eq!(r.known,s.iter().filter(|&&v|v!=Unknown).count() as u8);
+            assert_eq!(r,evaluate([c,a,b]));
+            for n in -3i8..=3 {for t in 0u8..=3 {
+                if Ledger::contains(r.reachable,n,t){assert!(n.unsigned_abs()<=t&&(t-n.unsigned_abs())%2==0);}
+            }}
+        }}}
+        assert_ne!(evaluate([Neutral;3]),evaluate([Negative,Neutral,Positive]));
+        assert!(Ledger::contains(evaluate([Negative,Neutral,Positive]).reachable,0,2));
+        assert!(Ledger::contains(evaluate([Neutral;3]).reachable,0,0));
+    }
+}
