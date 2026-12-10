@@ -1694,3 +1694,57 @@ pub mod semantic_receipt {
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
+
+
+// NEMESIS-015: persistent one-use challenge markers in a trusted Unix directory.
+// A failed write can burn a challenge; it never authorizes retry automatically.
+#[cfg(unix)]
+pub mod semantic_consumption {
+    use super::{semantic_receipt::{self,Receipt},semantic_succession::Head};
+    use ed25519_dalek::VerifyingKey;
+    use std::{fs,io::{self,Write},path::Path};
+    pub fn consume(registry:&Path,archive:&Path,count:usize,pin:Head,challenge:Head,key:&VerifyingKey,receipt:&Receipt)->io::Result<()> {
+        if !semantic_receipt::verify(archive,count,pin,challenge,key,receipt){
+            return Err(io::Error::new(io::ErrorKind::InvalidData,"receipt verification failed"))
+        }
+        let name:String=challenge.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join("");
+        let path=registry.join(name);
+        let mut file=fs::OpenOptions::new().write(true).create_new(true).open(&path)?;
+        file.write_all(receipt)?;
+        file.sync_all()?;
+        drop(file);
+        fs::File::open(registry)?.sync_all()?;
+        if fs::read(&path)?.as_slice()!=receipt.as_slice(){
+            return Err(io::Error::new(io::ErrorKind::InvalidData,"receipt readback mismatch"))
+        }
+        Ok(())
+    }
+    #[test]fn persistent_one_use(){
+        use super::{semantic_succession::Ledger,semantic_atomic,semantic_receipt};
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis015-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");
+        fs::create_dir(&archive).unwrap();fs::create_dir(&registry).unwrap();
+        let mut l=Ledger::default();for a in [6,36,63]{l.append(a).unwrap();}
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let key=SigningKey::from_bytes(&[7;32]);let vk=key.verifying_key();let c=[9;32];
+        let r=semantic_receipt::issue(&archive,3,l.head(),c,&key).unwrap();
+        let mut bad=r;bad[208]^=1;
+        assert!(consume(&registry,&archive,3,l.head(),c,&vk,&bad).is_err());
+        assert_eq!(fs::read_dir(&registry).unwrap().count(),0);
+        consume(&registry,&archive,3,l.head(),c,&vk,&r).unwrap();
+        assert!(consume(&registry,&archive,3,l.head(),c,&vk,&r).is_err());
+        assert_eq!(fs::read_dir(&registry).unwrap().count(),1);
+        let path=registry.join("09".repeat(32));
+        assert_eq!(fs::read(&path).unwrap(),r.to_vec());
+        let c2=[10;32];let r2=semantic_receipt::issue(&archive,3,l.head(),c2,&key).unwrap();
+        fs::write(registry.join("0a".repeat(32)),[]).unwrap();
+        assert!(consume(&registry,&archive,3,l.head(),c2,&vk,&r2).is_err());
+        assert_eq!(fs::metadata(registry.join("0a".repeat(32))).unwrap().len(),0);
+        let c3=[11;32];let r3=semantic_receipt::issue(&archive,3,l.head(),c3,&key).unwrap();
+        consume(&registry,&archive,3,l.head(),c3,&vk,&r3).unwrap();
+        assert_eq!(fs::read_dir(&registry).unwrap().count(),3);
+        fs::remove_dir_all(base).unwrap();
+    }
+}
