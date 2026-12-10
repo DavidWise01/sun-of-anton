@@ -1839,6 +1839,38 @@ pub mod semantic_signed_highwater {
         b[152..184].copy_from_slice(key.as_bytes());
         Some(b)
     }
+    // NEMESIS-019: sign an already-consumed successor only after exact
+    // predecessor reconstruction by omission of the original marker.
+    // Trusted single writer, no concurrent directory mutation.
+    pub fn reconcile_consumed(dir:&Path,archive:&Path,count:usize,head:Head,challenge:Head,recovery_key:&VerifyingKey,receipt:&Receipt,old:Pin,authority:&SigningKey)->io::Result<(Pin,Transition)>{
+        use std::{fs,io::Read};
+        let invalid=||io::Error::new(io::ErrorKind::InvalidData,"reconciliation mismatch");
+        if !super::semantic_receipt::verify(archive,count,head,challenge,recovery_key,receipt){return Err(invalid())}
+        let name=challenge.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join("");
+        let new=semantic_highwater::observe(dir)?;
+        if old.count>=LIMIT||new.count!=old.count+1{return Err(invalid())}
+        let mut entries=Vec::new();let mut found=false;
+        for e in fs::read_dir(dir)?{
+            let e=e?;
+            if !e.file_type()?.is_file(){return Err(invalid())}
+            let n=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut raw=Vec::new();fs::File::open(e.path())?.take(210).read_to_end(&mut raw)?;
+            if raw.len()!=209{return Err(invalid())}
+            if n==name{
+                if found||raw.as_slice()!=receipt.as_slice(){return Err(invalid())}
+                found=true;
+            }else{entries.push((n,raw));}
+        }
+        if !found||entries.len()!=old.count{return Err(invalid())}
+        entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut hash=Sha256::new();hash.update(b"SOANEM16");hash.update((old.count as u64).to_be_bytes());
+        for (n,raw) in entries{hash.update(n.as_bytes());hash.update(raw);}
+        let digest:Head=hash.finalize().into();
+        if digest!=old.digest||semantic_highwater::observe(dir)?!=new{return Err(invalid())}
+        let mut b=body(old,new,receipt,&authority.verifying_key()).ok_or_else(invalid)?;
+        let sig=authority.sign(&b[..184]);b[184..].copy_from_slice(&sig.to_bytes());
+        Ok((new,b))
+    }
     pub fn advance(dir:&Path,archive:&Path,count:usize,head:Head,challenge:Head,recovery_key:&VerifyingKey,receipt:&Receipt,old:Pin,authority:&SigningKey)->io::Result<(Pin,Transition)>{
         let new=semantic_highwater::admit(dir,archive,count,head,challenge,recovery_key,receipt,old)?;
         let mut b=body(old,new,receipt,&authority.verifying_key()).ok_or_else(||io::Error::new(io::ErrorKind::InvalidData,"invalid transition"))?;
@@ -1953,6 +1985,48 @@ pub mod semantic_transition_registry {
         }}
         fs::write(&path,&original).unwrap();assert_eq!(read(&log,genesis,old,&key).unwrap().len(),2);
         fs::remove_file(&path).unwrap();assert!(read(&log,genesis,old,&key).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
+
+
+// NEMESIS-019: interrupted registry admission is reconciled without consuming twice.
+#[cfg(all(unix,test))]
+mod semantic_reconciliation_tests {
+    use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_succession::Ledger};
+    use ed25519_dalek::SigningKey;
+    use std::fs;
+    #[test]fn original_consumption_reconciliation(){
+        let base=std::env::temp_dir().join(format!("soa-nemesis019-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");
+        for p in [&archive,&registry,&log]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);
+        let rk=recovery.verifying_key();let ak=authority.verifying_key();
+        let genesis=semantic_highwater::observe(&registry).unwrap();
+        let c1=[9;32];let r1=semantic_receipt::issue(&archive,1,l.head(),c1,&recovery).unwrap();
+        let (old,t1)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c1,&rk,&r1,genesis,&authority).unwrap();
+        semantic_transition_registry::append(&log,genesis,genesis,old,&ak,&t1,&r1).unwrap();
+        let c=[10;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let new=semantic_highwater::admit(&registry,&archive,1,l.head(),c,&rk,&r,old).unwrap();
+        let original=fs::read(registry.join("0a".repeat(32))).unwrap();
+        let attempt=|pin,receipt:&semantic_receipt::Receipt|semantic_signed_highwater::reconcile_consumed(&registry,&archive,1,l.head(),c,&rk,receipt,pin,&authority);
+        assert!(attempt(genesis,&r).is_err());
+        assert!(attempt(new,&r).is_err());
+        let mut bad=r;bad[208]^=1;assert!(attempt(old,&bad).is_err());
+        let p=registry.join("09".repeat(32));let prior=fs::read(&p).unwrap();
+        let mut changed=prior.clone();changed[208]^=1;fs::write(&p,&changed).unwrap();
+        assert!(attempt(old,&r).is_err());fs::write(&p,&prior).unwrap();
+        let (observed,t)=attempt(old,&r).unwrap();assert_eq!(observed,new);
+        assert!(semantic_signed_highwater::verify(old,new,&r,&ak,&t));
+        assert_eq!(attempt(old,&r).unwrap(),(new,t));
+        assert_eq!(fs::read(registry.join("0a".repeat(32))).unwrap(),original);
+        assert_eq!(semantic_highwater::observe(&registry).unwrap(),new);
+        semantic_transition_registry::append(&log,genesis,old,new,&ak,&t,&r).unwrap();
+        assert!(semantic_transition_registry::append(&log,genesis,old,new,&ak,&t,&r).is_err());
+        assert_eq!(semantic_transition_registry::read(&log,genesis,new,&ak).unwrap().len(),2);
         fs::remove_dir_all(base).unwrap();
     }
 }
