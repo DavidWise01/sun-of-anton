@@ -2229,3 +2229,74 @@ pub mod semantic_witness_highwater {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-023: signed witness highwater succession after verified consumption.
+// Separate signature authentication does not establish independent operation.
+#[cfg(unix)]
+pub mod semantic_witness_succession {
+    use super::{semantic_witness_highwater,semantic_highwater::Pin,semantic_retention::Acknowledgment,semantic_succession::Head};
+    use ed25519_dalek::{SigningKey,VerifyingKey,Signature,Signer};
+    use sha2::{Digest,Sha256};
+    use std::{io,path::Path};
+    pub type Transition=[u8;248];
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"witness succession mismatch")}
+    fn body(old:Pin,new:Pin,ack:&Acknowledgment,key:&VerifyingKey)->Option<Transition>{
+        if old.count>=1024||new.count!=old.count+1||new.digest==old.digest{return None}
+        let mut b=[0u8;248];
+        b[..8].copy_from_slice(b"SOANEM23");
+        b[8..16].copy_from_slice(&(old.count as u64).to_be_bytes());
+        b[16..48].copy_from_slice(&old.digest);
+        b[48..56].copy_from_slice(&(new.count as u64).to_be_bytes());
+        b[56..88].copy_from_slice(&new.digest);
+        b[88..120].copy_from_slice(&ack[112..144]);
+        b[120..152].copy_from_slice(&Sha256::digest(ack));
+        b[152..184].copy_from_slice(key.as_bytes());
+        Some(b)
+    }
+    pub fn advance(dir:&Path,log:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&VerifyingKey,challenge:Head,ack:&Acknowledgment,old:Pin,retainer:&SigningKey)->io::Result<(Pin,Transition)>{
+        let key=retainer.verifying_key();
+        if &key==authority||&key==witness{return Err(invalid())}
+        let new=semantic_witness_highwater::admit(dir,log,genesis,terminal,authority,witness,challenge,ack,old)?;
+        let mut b=body(old,new,ack,&key).ok_or_else(invalid)?;
+        let sig=retainer.sign(&b[..184]);b[184..].copy_from_slice(&sig.to_bytes());
+        Ok((new,b))
+    }
+    pub fn verify(old:Pin,new:Pin,ack:&Acknowledgment,key:&VerifyingKey,b:&Transition)->bool{
+        let Some(expected)=body(old,new,ack,key)else{return false};
+        if expected[..184]!=b[..184]{return false}
+        let sig=Signature::from_bytes(b[184..].try_into().expect("fixed signature"));
+        key.verify_strict(&b[..184],&sig).is_ok()
+    }
+    #[test]fn signed_witness_transition(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_retention,semantic_succession::Ledger};
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis023-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let dir=base.join("witnesses");
+        for p in [&archive,&registry,&log,&dir]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);let retainer=SigningKey::from_bytes(&[15;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();let tk=retainer.verifying_key();
+        let genesis=semantic_highwater::observe(&registry).unwrap();
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (terminal,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,genesis,&authority).unwrap();
+        semantic_transition_registry::append(&log,genesis,genesis,terminal,&ak,&t,&r).unwrap();
+        let c=[12;32];let a=semantic_retention::acknowledge(&log,genesis,terminal,&ak,&witness,c).unwrap();
+        let old=semantic_witness_highwater::observe(&dir).unwrap();
+        assert!(advance(&dir,&log,genesis,terminal,&ak,&wk,c,&a,old,&authority).is_err());
+        assert!(advance(&dir,&log,genesis,terminal,&ak,&wk,c,&a,old,&witness).is_err());
+        assert_eq!(semantic_witness_highwater::observe(&dir).unwrap(),old);
+        let (new,b)=advance(&dir,&log,genesis,terminal,&ak,&wk,c,&a,old,&retainer).unwrap();
+        assert!(verify(old,new,&a,&tk,&b));
+        for i in 0..248{for bit in 0..8{let mut m=b;m[i]^=1<<bit;assert!(!verify(old,new,&a,&tk,&m));}}
+        assert!(!verify(new,old,&a,&tk,&b));
+        assert!(!verify(old,new,&a,&wk,&b));
+        let mut m=a;m[271]^=1;assert!(!verify(old,new,&m,&tk,&b));
+        assert!(advance(&dir,&log,genesis,terminal,&ak,&wk,c,&a,old,&retainer).is_err());
+        assert!(advance(&dir,&log,genesis,terminal,&ak,&wk,c,&a,new,&retainer).is_err());
+        assert_eq!(semantic_witness_highwater::observe(&dir).unwrap(),new);
+        fs::remove_dir_all(base).unwrap();
+    }
+}
