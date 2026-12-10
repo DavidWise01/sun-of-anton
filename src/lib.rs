@@ -1515,3 +1515,61 @@ pub mod semantic_persistence {
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
+
+
+// NEMESIS-012: single-writer atomic snapshot publication on Unix.
+// The stage and destination reside in a trusted directory on one filesystem.
+#[cfg(unix)]
+pub mod semantic_atomic {
+    use super::semantic_succession::{Record,Head};
+    use super::semantic_persistence::{read,publish};
+    use std::{fs,io,path::Path};
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"semantic atomic mismatch")}
+    fn sync_dir(path:&Path)->io::Result<()> {fs::File::open(path)?.sync_all()}
+    pub fn commit(dir:&Path,records:&[Record],pin:Head)->io::Result<()> {
+        commit_at(dir,records,pin,|_|{})
+    }
+    fn commit_at<F:FnMut(u8)>(dir:&Path,records:&[Record],pin:Head,mut boundary:F)->io::Result<()> {
+        let stage=dir.join("semantic.stage");
+        let final_path=dir.join("semantic.dlw");
+        boundary(0);
+        publish(&stage,records,pin)?;
+        boundary(1);
+        if read(&stage,records.len(),pin)?!=records{return Err(invalid())}
+        boundary(2);
+        fs::hard_link(&stage,&final_path)?;
+        boundary(3);
+        sync_dir(dir)?;
+        boundary(4);
+        if read(&final_path,records.len(),pin)?!=records{return Err(invalid())}
+        boundary(5);
+        fs::remove_file(&stage)?;
+        sync_dir(dir)?;
+        boundary(6);
+        Ok(())
+    }
+    #[test]fn atomic_publication_boundaries(){
+        use super::semantic_succession::Ledger;
+        let mut l=Ledger::default();
+        for a in [6,36,63]{l.append(a).unwrap();}
+        let base=std::env::temp_dir().join(format!("soa-nemesis012-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        for stop in 0..7 {
+            let dir=base.join(stop.to_string());fs::create_dir(&dir).unwrap();
+            let result=std::panic::catch_unwind(||commit_at(&dir,l.records(),l.head(),|b|{if b==stop{panic!("simulated interruption")}}));
+            assert!(result.is_err());
+            let stage=dir.join("semantic.stage");let dest=dir.join("semantic.dlw");
+            assert_eq!(stage.exists(),(1..6).contains(&stop));
+            assert_eq!(dest.exists(),stop>=3);
+            if stage.exists(){assert_eq!(read(&stage,3,l.head()).unwrap(),l.records());}
+            if dest.exists(){assert_eq!(read(&dest,3,l.head()).unwrap(),l.records());}
+        }
+        let dir=base.join("complete");fs::create_dir(&dir).unwrap();
+        commit(&dir,l.records(),l.head()).unwrap();
+        assert!(!dir.join("semantic.stage").exists());
+        assert_eq!(read(&dir.join("semantic.dlw"),3,l.head()).unwrap(),l.records());
+        assert!(commit(&dir,l.records(),l.head()).is_err());
+        assert_eq!(read(&dir.join("semantic.dlw"),3,l.head()).unwrap(),l.records());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
