@@ -462,6 +462,67 @@ pub mod incremental {
   else if r.commitment()==successor&&last_prior==prior&&last==b{return Ok(Recovery::Published)}
   Err(invalid())
  }
+ // MEMRISTOR-009: Linux cooperating-writer recovery, explicit cleanup.
+ #[cfg(target_os="linux")]
+ pub mod guarded{
+  use super::*;
+  use std::os::fd::AsRawFd;
+  extern "C"{fn flock(fd:std::os::raw::c_int,operation:std::os::raw::c_int)->std::os::raw::c_int;}
+  pub struct Guard{_file:File,path:std::path::PathBuf,initial:Chronometric}
+  impl Guard{
+   pub fn acquire(root:&Path,initial:Chronometric)->io::Result<Self>{
+    let root=root.canonicalize()?;
+    let f=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(root.join("sphere.guard"))?;
+    if unsafe{flock(f.as_raw_fd(),2|4)}!=0{return Err(io::Error::last_os_error())}
+    let path=root.join("journal");if !fs::symlink_metadata(&path)?.file_type().is_dir(){return Err(invalid())}
+    Ok(Self{_file:f,path,initial})
+   }
+   pub fn append(&mut self,expected:[u8;32],t:Chronometric,payload:[u8;32])->io::Result<[u8;32]>{super::append(&self.path,self.initial,expected,t,payload)}
+   pub fn inspect(&self,expected:[u8;32])->io::Result<RepairArchive>{super::inspect(&self.path,self.initial,expected)}
+   pub fn observe(&self,prior:[u8;32],successor:[u8;32])->io::Result<Recovery>{super::observe(&self.path,self.initial,prior,successor)}
+   fn empty_lock(&self)->io::Result<()>{
+    let m=fs::symlink_metadata(self.path.join("writer.lock"))?;
+    if !m.file_type().is_file()||m.len()!=0{return Err(invalid())}Ok(())
+   }
+   pub fn recover(&mut self,prior:[u8;32],successor:[u8;32])->io::Result<[u8;32]>{
+    let state=self.observe(prior,successor)?;
+    if !matches!(state,Recovery::Prepared|Recovery::Published){return Err(invalid())}
+    self.empty_lock()?;
+    let p=&self.path;let stage=p.join("staged");let raw=read(&stage)?;
+    let n=u16::from_be_bytes([raw[8],raw[9]]);let target=p.join(format!("{:04}.delta",n));
+    if state==Recovery::Prepared{File::open(&stage)?.sync_all()?;fs::hard_link(&stage,&target)?;sync(p)?;}
+    if read(&target)?!=raw||self.observe(prior,successor)?!=Recovery::Published{return Err(invalid())}
+    File::open(&target)?.sync_all()?;sync(p)?;
+    fs::remove_file(&stage)?;sync(p)?;fs::remove_file(p.join("writer.lock"))?;sync(p)?;
+    self.inspect(successor)?;Ok(successor)
+   }
+   pub fn reconcile(&mut self,expected:[u8;32])->io::Result<[u8;32]>{
+    if self.observe(expected,expected)?!=Recovery::LockOnly{return Err(invalid())}self.empty_lock()?;
+    let(before,_,_,_,_)=scan(&self.path,self.initial,true)?;
+    if before.commitment()!=expected{return Err(invalid())}
+    fs::remove_file(self.path.join("writer.lock"))?;sync(&self.path)?;
+    if self.inspect(expected)?.snapshot()!=before.snapshot(){return Err(invalid())}Ok(expected)
+   }
+  }
+  #[cfg(test)]
+  #[test]fn guarded_incremental_recovery(){
+   let root=std::env::temp_dir().join(format!("soa-mem009-{}-{:?}",std::process::id(),std::thread::current().id()));fs::create_dir(&root).unwrap();let p=root.join("journal");fs::create_dir(&p).unwrap();
+   let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();let c=Chronometric::new([2026,12,9,16,0,0,1,0,0]).unwrap();
+   let mut guard=Guard::acquire(&root,a).unwrap();assert!(Guard::acquire(&root,a).is_err());
+   let g=RepairArchive::new(a).commitment();let h1=guard.append(g,a,[1;32]).unwrap();let h2=guard.append(h1,c,[2;32]).unwrap();
+   let target=p.join("0002.delta");let stage=p.join("staged");let lock=p.join("writer.lock");let raw=fs::read(&target).unwrap();
+   fs::rename(&target,&stage).unwrap();fs::write(&lock,b"").unwrap();drop(guard);
+   let mut guard=Guard::acquire(&root,a).unwrap();
+   assert!(guard.recover(h1,g).is_err());assert!(guard.reconcile(h1).is_err());
+   for i in 0..raw.len(){for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&stage,&b).unwrap();assert!(guard.recover(h1,h2).is_err());assert_eq!(fs::read(&stage).unwrap(),b);assert!(!target.exists());}fs::write(&stage,&raw[..i]).unwrap();assert!(guard.recover(h1,h2).is_err());}
+   fs::write(&stage,&raw).unwrap();assert_eq!(guard.recover(h1,h2).unwrap(),h2);assert_eq!(fs::read(&target).unwrap(),raw);assert!(guard.recover(h1,h2).is_err());
+   fs::hard_link(&target,&stage).unwrap();fs::write(&lock,b"").unwrap();assert_eq!(guard.recover(h1,h2).unwrap(),h2);
+   fs::write(&lock,b"unknown").unwrap();assert!(guard.reconcile(h2).is_err());assert_eq!(fs::read(&lock).unwrap(),b"unknown");
+   fs::write(&lock,b"").unwrap();assert!(guard.reconcile(h1).is_err());assert_eq!(guard.reconcile(h2).unwrap(),h2);
+   assert!(guard.reconcile(h2).is_err());assert_eq!(guard.inspect(h2).unwrap().links().len(),1);assert_eq!(fs::read(&target).unwrap(),raw);
+   drop(guard);fs::remove_dir_all(root).unwrap();
+  }
+ }
  #[cfg(test)]
  #[test]fn incremental_parity_and_observation(){
   let p=std::env::temp_dir().join(format!("soa-mem008-{}-{:?}",std::process::id(),std::thread::current().id()));fs::create_dir(&p).unwrap();
