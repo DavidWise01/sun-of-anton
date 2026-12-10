@@ -2161,3 +2161,71 @@ pub mod semantic_witness_consumption {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-022: canonical witness highwater, trusted single-writer directory.
+// The caller must independently retain the latest pin; pin advancement is not atomic.
+#[cfg(unix)]
+pub mod semantic_witness_highwater {
+    use super::{semantic_witness_consumption::{self,LIMIT},semantic_retention::Acknowledgment,semantic_highwater::Pin,semantic_succession::Head};
+    use ed25519_dalek::VerifyingKey;
+    use sha2::{Digest,Sha256};
+    use std::{fs,io::{self,Read},path::Path};
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"witness highwater mismatch")}
+    pub fn observe(dir:&Path)->io::Result<Pin>{
+        let mut entries=Vec::new();
+        for e in fs::read_dir(dir)?{
+            let e=e?;
+            if entries.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let name=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut b=Vec::new();fs::File::open(e.path())?.take(273).read_to_end(&mut b)?;
+            if b.len()!=272{return Err(invalid())}
+            let expected=b[112..144].iter().map(|v|format!("{v:02x}")).collect::<Vec<_>>().join("");
+            if name!=expected{return Err(invalid())}
+            entries.push((name,b));
+        }
+        entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut h=Sha256::new();h.update(b"SOANEM22");h.update((entries.len() as u64).to_be_bytes());
+        for (n,b) in &entries{h.update(n.as_bytes());h.update(b);}
+        Ok(Pin{count:entries.len(),digest:h.finalize().into()})
+    }
+    pub fn admit(dir:&Path,log:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&VerifyingKey,challenge:Head,ack:&Acknowledgment,retained:Pin)->io::Result<Pin>{
+        if observe(dir)?!=retained||retained.count>=LIMIT{return Err(invalid())}
+        semantic_witness_consumption::consume(dir,log,genesis,terminal,authority,witness,challenge,ack)?;
+        let next=observe(dir)?;
+        if next.count!=retained.count+1{return Err(invalid())}
+        Ok(next)
+    }
+    #[test]fn witness_rollback_mutations(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_retention,semantic_succession::Ledger};
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis022-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let dir=base.join("witnesses");
+        for p in [&archive,&registry,&log,&dir]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();
+        let genesis=semantic_highwater::observe(&registry).unwrap();
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (terminal,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,genesis,&authority).unwrap();
+        semantic_transition_registry::append(&log,genesis,genesis,terminal,&ak,&t,&r).unwrap();
+        let c=[12;32];let a=semantic_retention::acknowledge(&log,genesis,terminal,&ak,&witness,c).unwrap();
+        let p0=observe(&dir).unwrap();
+        let p1=admit(&dir,&log,genesis,terminal,&ak,&wk,c,&a,p0).unwrap();
+        assert_eq!(p1.count,1);assert_ne!(p0,p1);
+        assert!(admit(&dir,&log,genesis,terminal,&ak,&wk,c,&a,p1).is_err());
+        let path=dir.join("0c".repeat(32));
+        for i in 0..272{for bit in 0..8{
+            let mut m=a;m[i]^=1<<bit;fs::write(&path,m).unwrap();
+            assert_ne!(observe(&dir).ok(),Some(p1));
+        }}
+        fs::write(&path,a).unwrap();assert_eq!(observe(&dir).unwrap(),p1);
+        fs::remove_file(&path).unwrap();assert_eq!(observe(&dir).unwrap(),p0);
+        assert!(admit(&dir,&log,genesis,terminal,&ak,&wk,c,&a,p1).is_err());
+        assert!(!path.exists());
+        fs::write(&path,[]).unwrap();assert!(observe(&dir).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
