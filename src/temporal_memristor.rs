@@ -582,14 +582,20 @@ pub mod incremental {
    // MEMRISTOR-013: stage in the guarded root, publish by exclusive hard link.
    impl Guard {
     pub fn receipt_stage(&mut self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32],action:u8,prior:[u8;32],after:[u8;32])->io::Result<[u8;32]>{
+     self.receipt_stage_at(key,domain,count,tip,action,prior,after,|_|{})
+    }
+    fn receipt_stage_at(&mut self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32],action:u8,prior:[u8;32],after:[u8;32],mut boundary:impl FnMut(u8))->io::Result<[u8;32]>{
      self.inspect(after)?;
      let mut raw=self.receipt_read(key,domain,count,tip)?;
      let next=append(key,domain,&mut raw,count,tip,action,prior,after).ok_or_else(invalid)?;
      let root=self.path.parent().ok_or_else(invalid)?;
      let mut f=OpenOptions::new().write(true).create_new(true).open(root.join("receipt.stage"))?;
-     f.write_all(&raw[count*BYTES..])?;f.sync_all()?;sync(root)?;Ok(next)
+     boundary(1);f.write_all(&raw[count*BYTES..])?;f.sync_all()?;sync(root)?;boundary(2);Ok(next)
     }
     pub fn receipt_finish(&mut self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32],next:[u8;32],after:[u8;32])->io::Result<[u8;32]>{
+     self.receipt_finish_at(key,domain,count,tip,next,after,|_|{})
+    }
+    fn receipt_finish_at(&mut self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32],next:[u8;32],after:[u8;32],mut boundary:impl FnMut(u8))->io::Result<[u8;32]>{
      if count>=LIMIT{return Err(invalid())}
      self.inspect(after)?;
      let root=self.path.parent().ok_or_else(invalid)?;
@@ -602,12 +608,59 @@ pub mod incremental {
      if let Ok(mut raw)=self.receipt_read(key,domain,count,tip){
       raw.extend_from_slice(&b);
       if !verify(key,domain,&raw,count+1,next){return Err(invalid())}
-      File::open(&stage)?.sync_all()?;fs::hard_link(&stage,&target)?;sync(&p)?;
+      File::open(&stage)?.sync_all()?;fs::hard_link(&stage,&target)?;sync(&p)?;boundary(3);
      }
      let raw=self.receipt_read(key,domain,count+1,next)?;
      if raw[count*BYTES..]!=b||!verify(key,domain,&raw[..count*BYTES],count,tip){return Err(invalid())}
-     File::open(&target)?.sync_all()?;sync(&p)?;
-     fs::remove_file(&stage)?;sync(root)?;Ok(next)
+     File::open(&target)?.sync_all()?;sync(&p)?;boundary(4);
+     fs::remove_file(&stage)?;sync(root)?;boundary(5);Ok(next)
+    }
+   }
+   // MEMRISTOR-014: actual process exits on the production staging and finish paths.
+   #[test]fn receipt_exit_child(){
+    let Ok(root)=std::env::var("SOA_MEM014_ROOT") else{return};
+    let point:u8=std::env::var("SOA_MEM014_POINT").unwrap().parse().unwrap();
+    let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+    let key=[7;32];let domain=[8;32];let h=RepairArchive::new(a).commitment();
+    let mut guard=Guard::acquire(Path::new(&root),a).unwrap();
+    let t=guard.receipt_publish(&key,domain,0,genesis(domain),0,h,h).unwrap();
+    let next=guard.receipt_stage_at(&key,domain,1,t,0,h,h,|n|if n==point{std::process::exit(72)}).unwrap();
+    guard.receipt_finish_at(&key,domain,1,t,next,h,|n|if n==point{std::process::exit(72)}).unwrap();
+    panic!("receipt boundary not reached");
+   }
+   #[test]fn actual_receipt_interruption(){
+    let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+    let key=[7;32];let domain=[8;32];let h=RepairArchive::new(a).commitment();
+    let mut raw=Vec::new();let g=genesis(domain);
+    let t=append(&key,domain,&mut raw,0,g,0,h,h).unwrap();
+    let next=append(&key,domain,&mut raw,1,t,0,h,h).unwrap();
+    for point in 1..=5{
+     let root=std::env::temp_dir().join(format!("soa-mem014-{}-{:?}-{}",std::process::id(),std::thread::current().id(),point));
+     fs::create_dir(&root).unwrap();fs::create_dir(root.join("journal")).unwrap();fs::create_dir(root.join("receipts")).unwrap();
+     let status=std::process::Command::new(std::env::current_exe().unwrap())
+      .args(["--exact","temporal_memristor::incremental::guarded::receipts::receipt_exit_child","--nocapture"])
+      .env("SOA_MEM014_ROOT",&root).env("SOA_MEM014_POINT",point.to_string()).status().unwrap();
+     assert_eq!(status.code(),Some(72));
+     let mut guard=Guard::acquire(&root,a).unwrap();
+     assert_eq!(fs::read(root.join("receipts/0001.receipt")).unwrap(),raw[..BYTES]);
+     assert_eq!(guard.inspect(h).unwrap().commitment(),h);
+     if point==1{
+      assert_eq!(fs::read(root.join("receipt.stage")).unwrap().len(),0);
+      assert!(guard.receipt_finish(&key,domain,1,t,next,h).is_err());
+      assert!(guard.receipt_publish(&key,domain,1,t,0,h,h).is_err());
+      assert_eq!(guard.receipt_read(&key,domain,1,t).unwrap(),raw[..BYTES]);
+      assert!(!root.join("receipts/0002.receipt").exists());
+     }else{
+      if point<5{
+       assert!(guard.receipt_finish(&key,domain,1,t,[0;32],h).is_err());
+       assert_eq!(guard.receipt_finish(&key,domain,1,t,next,h).unwrap(),next);
+      }
+      assert_eq!(guard.receipt_read(&key,domain,2,next).unwrap(),raw);
+      assert!(!root.join("receipt.stage").exists());
+      assert!(guard.receipt_finish(&key,domain,1,t,next,h).is_err());
+     }
+     assert_eq!(fs::read(root.join("receipts/0001.receipt")).unwrap(),raw[..BYTES]);
+     drop(guard);fs::remove_dir_all(root).unwrap();
     }
    }
    #[test]fn staged_receipt_reconciliation(){
