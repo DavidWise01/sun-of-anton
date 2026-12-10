@@ -2097,3 +2097,67 @@ pub mod semantic_retention {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-021: bounded one-use witness acknowledgment registry.
+// Trusted single writer; retained external pin and rollback resistance are separate.
+#[cfg(unix)]
+pub mod semantic_witness_consumption {
+    use super::{semantic_retention::{self,Acknowledgment},semantic_highwater::Pin,semantic_succession::Head};
+    use ed25519_dalek::VerifyingKey;
+    use std::{fs,io::{self,Read,Write},path::Path};
+    pub const LIMIT:usize=1024;
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"witness consumption mismatch")}
+    fn name(c:&[u8])->String{c.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join("")}
+    pub fn count(dir:&Path)->io::Result<usize>{
+        let mut n=0;
+        for e in fs::read_dir(dir)?{
+            let e=e?;n+=1;
+            if n>LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let s=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut b=Vec::new();fs::File::open(e.path())?.take(273).read_to_end(&mut b)?;
+            if b.len()!=272||s!=name(&b[112..144]){return Err(invalid())}
+        }
+        Ok(n)
+    }
+    pub fn consume(dir:&Path,log:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&VerifyingKey,challenge:Head,ack:&Acknowledgment)->io::Result<()>{
+        if count(dir)? >= LIMIT||!semantic_retention::verify(log,genesis,terminal,authority,witness,challenge,ack){return Err(invalid())}
+        let p=dir.join(name(&challenge));
+        let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&p)?;
+        f.write_all(ack)?;f.sync_all()?;drop(f);
+        fs::File::open(dir)?.sync_all()?;
+        if fs::read(&p)?.as_slice()!=ack.as_slice(){return Err(invalid())}
+        Ok(())
+    }
+    #[test]fn witness_one_use(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_succession::Ledger};
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis021-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let witnesses=base.join("witnesses");
+        for p in [&archive,&registry,&log,&witnesses]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();
+        let genesis=semantic_highwater::observe(&registry).unwrap();
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (terminal,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,genesis,&authority).unwrap();
+        semantic_transition_registry::append(&log,genesis,genesis,terminal,&ak,&t,&r).unwrap();
+        let c=[12;32];let a=semantic_retention::acknowledge(&log,genesis,terminal,&ak,&witness,c).unwrap();
+        let mut bad=a;bad[271]^=1;
+        assert!(consume(&witnesses,&log,genesis,terminal,&ak,&wk,c,&bad).is_err());
+        assert_eq!(count(&witnesses).unwrap(),0);
+        consume(&witnesses,&log,genesis,terminal,&ak,&wk,c,&a).unwrap();
+        assert!(consume(&witnesses,&log,genesis,terminal,&ak,&wk,c,&a).is_err());
+        assert_eq!(count(&witnesses).unwrap(),1);
+        assert_eq!(fs::read(witnesses.join(name(&c))).unwrap(),a.to_vec());
+        let c2=[13;32];let a2=semantic_retention::acknowledge(&log,genesis,terminal,&ak,&witness,c2).unwrap();
+        consume(&witnesses,&log,genesis,terminal,&ak,&wk,c2,&a2).unwrap();
+        assert_eq!(count(&witnesses).unwrap(),2);
+        fs::write(witnesses.join(name(&[14;32])),[]).unwrap();
+        assert!(count(&witnesses).is_err());
+        assert!(consume(&witnesses,&log,genesis,terminal,&ak,&wk,c,&a).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
