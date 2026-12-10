@@ -1461,3 +1461,57 @@ pub mod semantic_succession {
         assert!(!verify(&original[..2],2,l.head()));
     }
 }
+
+
+// NEMESIS-011: immutable snapshot export and externally pinned readback.
+// Single writer; interrupted writes fail closed. No automatic recovery.
+pub mod semantic_persistence {
+    use super::semantic_succession::{self,Record,Head,SIZE,LIMIT};
+    use std::{fs::OpenOptions,io::{self,Read,Write},path::Path};
+    fn invalid()->io::Error {io::Error::new(io::ErrorKind::InvalidData,"semantic archive mismatch")}
+    pub fn read(path:&Path,count:usize,pin:Head)->io::Result<Vec<Record>> {
+        if count>LIMIT{return Err(invalid())}
+        let mut raw=Vec::new();
+        std::fs::File::open(path)?.take((LIMIT*SIZE+1) as u64).read_to_end(&mut raw)?;
+        if raw.len()!=count*SIZE{return Err(invalid())}
+        let records:Vec<Record>=raw.chunks_exact(SIZE).map(|c|c.try_into().expect("fixed record")).collect();
+        if !semantic_succession::verify(&records,count,pin){return Err(invalid())}
+        Ok(records)
+    }
+    pub fn publish(path:&Path,records:&[Record],pin:Head)->io::Result<()> {
+        if !semantic_succession::verify(records,records.len(),pin){return Err(invalid())}
+        let mut f=OpenOptions::new().write(true).create_new(true).open(path)?;
+        for r in records{f.write_all(r)?;}
+        f.sync_all()?;
+        drop(f);
+        if read(path,records.len(),pin)?!=records{return Err(invalid())}
+        #[cfg(unix)]
+        std::fs::File::open(path.parent().filter(|p|!p.as_os_str().is_empty()).unwrap_or(Path::new(".")))?.sync_all()?;
+        Ok(())
+    }
+    #[test]fn persistent_readback(){
+        use super::semantic_succession::Ledger;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis011-{}",std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let p=dir.join("archive");
+        let mut l=Ledger::default();
+        for a in [6,36,63]{l.append(a).unwrap();}
+        publish(&p,l.records(),l.head()).unwrap();
+        assert_eq!(read(&p,3,l.head()).unwrap(),l.records());
+        assert!(publish(&p,l.records(),l.head()).is_err());
+        assert!(read(&p,2,l.head()).is_err());
+        assert!(read(&p,3,[0;32]).is_err());
+        let original=std::fs::read(&p).unwrap();
+        for i in 0..original.len(){for bit in 0..8{
+            let mut b=original.clone();b[i]^=1<<bit;
+            std::fs::write(&p,&b).unwrap();
+            assert!(read(&p,3,l.head()).is_err());
+        }}
+        for n in 0..original.len(){std::fs::write(&p,&original[..n]).unwrap();assert!(read(&p,3,l.head()).is_err());}
+        let mut extra=original.clone();extra.push(0);std::fs::write(&p,&extra).unwrap();
+        assert!(read(&p,3,l.head()).is_err());
+        std::fs::write(&p,&original).unwrap();
+        assert_eq!(read(&p,3,l.head()).unwrap(),l.records());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
