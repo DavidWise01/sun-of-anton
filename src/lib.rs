@@ -1204,3 +1204,45 @@ pub mod semantic_orbit {
         assert_eq!(g.walk(&[0,1]),Open);
     }
 }
+
+
+// NEMESIS-006: three two-edge paths with explicit vertex-disjointness.
+pub mod semantic_resonance {
+    use super::semantic_orbit::{Graph,Walk,N};
+    #[derive(Debug,PartialEq,Eq)]
+    pub enum Verdict { Rejected, Hold, Shared, Distinct }
+    pub fn evaluate(g:&Graph,paths:[[usize;3];3])->Verdict {
+        let target=paths[0][2];
+        if target>=N || paths.iter().any(|p|p[2]!=target || p[0]>=N || p[1]>=N || p[0]==p[1] || p[0]==target || p[1]==target){return Verdict::Rejected}
+        let mut hold=false; let mut shared=false;let mut seen=0u16;
+        for p in paths {
+            match g.walk(&p){Walk::Rejected=>return Verdict::Rejected,Walk::Hold=>hold=true,_=>{}}
+            for v in [p[0],p[1]] {let bit=1u16<<v;shared|=seen&bit!=0;seen|=bit;}
+        }
+        if hold{Verdict::Hold}else if shared{Verdict::Shared}else{Verdict::Distinct}
+    }
+    #[test]fn exhaustive_resonance_edges(){
+        use super::semantic_orbit::Edge::*;
+        for n in 0..729usize{
+            let mut g=Graph{edges:[[Unknown;N];N]};
+            let paths=[[0,1,8],[2,3,8],[4,5,8]];
+            let mut x=n;let mut absent=false;let mut unknown=false;
+            for p in paths{for e in p.windows(2){let v=[Unknown,Absent,Associated][x%3];x/=3;absent|=v==Absent;unknown|=v==Unknown;g.edges[e[0]][e[1]]=v;}}
+            assert_eq!(evaluate(&g,paths),if absent{Verdict::Rejected}else if unknown{Verdict::Hold}else{Verdict::Distinct});
+        }
+    }
+    #[test]fn exhaustive_resonance_vertices(){
+        use super::semantic_orbit::Edge::Associated;
+        let g=Graph{edges:[[Associated;N];N]};
+        for n in 0..262144usize{
+            let mut x=n;let mut v=[0usize;6];for a in &mut v{*a=x%8;x/=8;}
+            let paths=[[v[0],v[1],8],[v[2],v[3],8],[v[4],v[5],8]];
+            let invalid=v[0]==v[1]||v[2]==v[3]||v[4]==v[5];
+            let duplicate=(0..6).any(|i|(i+1..6).any(|j|v[i]==v[j]));
+            assert_eq!(evaluate(&g,paths),if invalid{Verdict::Rejected}else if duplicate{Verdict::Shared}else{Verdict::Distinct});
+        }
+        assert_eq!(evaluate(&g,[[0,1,8],[2,3,7],[4,5,8]]),Verdict::Rejected);
+        assert_eq!(evaluate(&g,[[0,9,8],[2,3,8],[4,5,8]]),Verdict::Rejected);
+        assert_eq!(evaluate(&g,[[0,8,8],[2,3,8],[4,5,8]]),Verdict::Rejected);
+    }
+}
