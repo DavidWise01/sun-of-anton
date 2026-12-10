@@ -443,14 +443,17 @@ pub mod incremental {
   let(r,_,_,_,_)=scan(p,initial,false)?;if r.commitment()!=expected{return Err(invalid())}Ok(r)
  }
  pub fn append(p:&Path,initial:Chronometric,expected:[u8;32],t:Chronometric,payload:[u8;32])->io::Result<[u8;32]>{
+  append_with_boundary(p,initial,expected,t,payload,|_|{})
+ }
+ fn append_with_boundary(p:&Path,initial:Chronometric,expected:[u8;32],t:Chronometric,payload:[u8;32],mut boundary:impl FnMut(u8))->io::Result<[u8;32]>{
   let lock=p.join("writer.lock");let stage=p.join("staged");let _guard=OpenOptions::new().write(true).create_new(true).open(&lock)?;
   let mut staged=false;let result=(||{
-   sync(p)?;let(mut r,_,s,_,_)=scan(p,initial,true)?;if s||r.commitment()!=expected{return Err(invalid())}
+   sync(p)?;boundary(1);let(mut r,_,s,_,_)=scan(p,initial,true)?;if s||r.commitment()!=expected{return Err(invalid())}
    let b=prepare(&mut r,t,payload).ok_or_else(invalid)?;let target=p.join(format!("{:04}.delta",r.sphere.archive.records().len()));
    let mut f=OpenOptions::new().write(true).create_new(true).open(&stage)?;staged=true;
-   f.write_all(&b)?;f.sync_all()?;sync(p)?;fs::hard_link(&stage,&target)?;sync(p)?;
-   if read(&target)?!=b{return Err(invalid())}fs::remove_file(&stage)?;sync(p)?;staged=false;Ok(r.commitment())
-  })();if !staged{fs::remove_file(lock)?;sync(p)?}result
+   f.write_all(&b)?;f.sync_all()?;sync(p)?;boundary(2);fs::hard_link(&stage,&target)?;sync(p)?;boundary(3);
+   if read(&target)?!=b{return Err(invalid())}boundary(4);fs::remove_file(&stage)?;sync(p)?;boundary(5);staged=false;Ok(r.commitment())
+  })();if !staged{fs::remove_file(lock)?;sync(p)?}if result.is_ok(){boundary(6)}result
  }
  #[derive(Clone,Copy,Debug,PartialEq,Eq)]pub enum Recovery{Clean,LockOnly,Prepared,Published}
  // Read-only, requires quiescent directory and independently retained heads.
@@ -502,6 +505,47 @@ pub mod incremental {
     if before.commitment()!=expected{return Err(invalid())}
     fs::remove_file(self.path.join("writer.lock"))?;sync(&self.path)?;
     if self.inspect(expected)?.snapshot()!=before.snapshot(){return Err(invalid())}Ok(expected)
+   }
+  }
+  // MEMRISTOR-010: actual controlled process exits on the native append path.
+  #[cfg(test)]
+  #[test]fn interruption_child(){
+   let Ok(root)=std::env::var("SOA_MEM010_ROOT") else{return};
+   let point:u8=std::env::var("SOA_MEM010_POINT").unwrap().parse().unwrap();
+   let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+   let c=Chronometric::new([2026,12,9,16,0,0,1,0,0]).unwrap();
+   let mut guard=Guard::acquire(Path::new(&root),a).unwrap();
+   let g=RepairArchive::new(a).commitment();let h1=guard.append(g,a,[1;32]).unwrap();
+   let _=super::append_with_boundary(&guard.path,a,h1,c,[2;32],|n|{if n==point{std::process::exit(71)}});
+   panic!("interruption boundary not reached");
+  }
+  #[cfg(test)]
+  #[test]fn actual_spherical_interruption(){
+   use std::process::Command;
+   let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+   let c=Chronometric::new([2026,12,9,16,0,0,1,0,0]).unwrap();
+   let mut expected=RepairArchive::new(a);let first=prepare(&mut expected,a,[1;32]).unwrap();let h1=expected.commitment();
+   let second=prepare(&mut expected,c,[2;32]).unwrap();let h2=expected.commitment();
+   for point in 1..=6{
+    let root=std::env::temp_dir().join(format!("soa-mem010-{}-{:?}-{}",std::process::id(),std::thread::current().id(),point));
+    fs::create_dir(&root).unwrap();let p=root.join("journal");fs::create_dir(&p).unwrap();
+    let status=Command::new(std::env::current_exe().unwrap())
+     .args(["--exact","temporal_memristor::incremental::guarded::interruption_child","--nocapture"])
+     .env("SOA_MEM010_ROOT",&root).env("SOA_MEM010_POINT",point.to_string()).status().unwrap();
+    assert_eq!(status.code(),Some(71),"boundary {}",point);
+    let mut guard=Guard::acquire(&root,a).unwrap();
+    assert_eq!(fs::read(p.join("0001.delta")).unwrap(),first);
+    match point{
+     1=>{assert_eq!(guard.observe(h1,h2).unwrap(),Recovery::LockOnly);assert!(guard.reconcile(h2).is_err());assert_eq!(guard.reconcile(h1).unwrap(),h1);assert!(!p.join("0002.delta").exists());assert_eq!(guard.inspect(h1).unwrap().sphere().archive().records().len(),1);}
+     2|3|4=>{assert_eq!(guard.observe(h1,h2).unwrap(),if point==2{Recovery::Prepared}else{Recovery::Published});assert_eq!(fs::read(p.join("staged")).unwrap(),second);assert_eq!(guard.recover(h1,h2).unwrap(),h2);}
+     5=>{assert_eq!(guard.observe(h2,h2).unwrap(),Recovery::LockOnly);assert!(guard.reconcile(h1).is_err());assert_eq!(guard.reconcile(h2).unwrap(),h2);}
+     6=>{assert_eq!(guard.observe(h2,h2).unwrap(),Recovery::Clean);}
+     _=>unreachable!()
+    }
+    if point!=1{assert_eq!(fs::read(p.join("0002.delta")).unwrap(),second);assert_eq!(guard.inspect(h2).unwrap().snapshot(),expected.snapshot());}
+    assert_eq!(fs::read(p.join("0001.delta")).unwrap(),first);
+    assert!(!p.join("staged").exists());assert!(!p.join("writer.lock").exists());
+    drop(guard);fs::remove_dir_all(root).unwrap();
    }
   }
   #[cfg(test)]
