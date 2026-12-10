@@ -1047,3 +1047,42 @@ pub mod mirrored;
 pub mod unit_tensor;
 
 pub mod temporal_memristor;
+
+
+// NEMESIS-001: observation-only epistemic audit. No automatic repair or execution.
+pub mod nemesis {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Evidence { Unknown, Pass, Fail }
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Verdict { Hold, Balanced, Correct }
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct Audit { pub declared: [bool; 6], pub observed: [Evidence; 6] }
+    // Six directions: identity, ancestry, authentication, persistence, replay, publication.
+    impl Audit {
+        pub fn hubris_drift(&self) -> u8 {
+            self.declared.iter().zip(self.observed.iter())
+                .filter(|(claim, evidence)| **claim && **evidence != Evidence::Pass).count() as u8
+        }
+        pub fn verdict(&self) -> Verdict {
+            if self.observed.contains(&Evidence::Fail) { Verdict::Correct }
+            else if self.observed.contains(&Evidence::Unknown) { Verdict::Hold }
+            else { Verdict::Balanced }
+        }
+        pub fn admissible(&self) -> bool { self.verdict() == Verdict::Balanced && self.hubris_drift() == 0 }
+    }
+    #[test]
+    fn exhaustive_semantic_audit() {
+        for n in 0..729 {
+            let mut v=n; let mut observed=[Evidence::Unknown;6];
+            for e in &mut observed { *e=match v%3 {0=>Evidence::Unknown,1=>Evidence::Pass,_=>Evidence::Fail};v/=3; }
+            for mask in 0..64 {
+                let declared=core::array::from_fn(|i| mask&(1<<i)!=0);
+                let a=Audit{declared,observed};
+                let expected=(0..6).filter(|&i|declared[i]&&observed[i]!=Evidence::Pass).count() as u8;
+                assert_eq!(a.hubris_drift(),expected);
+                assert_eq!(a.admissible(),observed.iter().all(|e|*e==Evidence::Pass));
+                assert_eq!(a.verdict()==Verdict::Correct,observed.contains(&Evidence::Fail));
+            }
+        }
+    }
+}
