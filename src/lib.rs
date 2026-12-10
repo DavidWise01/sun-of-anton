@@ -1548,6 +1548,74 @@ pub mod semantic_atomic {
         boundary(6);
         Ok(())
     }
+    // NEMESIS-013: recover only exact original snapshots under a retained pin.
+    // Trusted single-writer directory; no recovery of missing or partial bytes.
+    pub fn recover(dir:&Path,count:usize,pin:Head)->io::Result<()> {
+        let stage=dir.join("semantic.stage");
+        let dest=dir.join("semantic.dlw");
+        let exists=|p:&Path|->io::Result<bool>{
+            match fs::symlink_metadata(p){
+                Ok(m) if m.file_type().is_file()=>Ok(true),
+                Ok(_)=>Err(invalid()),
+                Err(e) if e.kind()==io::ErrorKind::NotFound=>Ok(false),
+                Err(e)=>Err(e)
+            }
+        };
+        let s=exists(&stage)?;let d=exists(&dest)?;
+        if !s&&!d{return Err(invalid())}
+        let staged=if s{Some(read(&stage,count,pin)?)}else{None};
+        if d {
+            let original=read(&dest,count,pin)?;
+            if let Some(ref bytes)=staged {if bytes!=&original{return Err(invalid())}}
+        }else{
+            let original=staged.as_ref().ok_or_else(invalid)?;
+            fs::File::open(&stage)?.sync_all()?;
+            fs::hard_link(&stage,&dest)?;
+            sync_dir(dir)?;
+            if &read(&dest,count,pin)?!=original{return Err(invalid())}
+        }
+        fs::File::open(&dest)?.sync_all()?;
+        sync_dir(dir)?;
+        if s{fs::remove_file(&stage)?;sync_dir(dir)?;}
+        Ok(())
+    }
+    #[test]fn semantic_hard_exit_child(){
+        let Ok(dir)=std::env::var("SOA_NEM013_DIR")else{return};
+        let stop:u8=std::env::var("SOA_NEM013_STOP").unwrap().parse().unwrap();
+        let mut l=super::semantic_succession::Ledger::default();
+        for a in [6,36,63]{l.append(a).unwrap();}
+        commit_at(Path::new(&dir),l.records(),l.head(),|b|{if b==stop{std::process::exit(73)}}).unwrap();
+        panic!("boundary not reached");
+    }
+    #[test]fn hard_exit_original_recovery(){
+        let mut l=super::semantic_succession::Ledger::default();
+        for a in [6,36,63]{l.append(a).unwrap();}
+        let base=std::env::temp_dir().join(format!("soa-nemesis013-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        for stop in 0..7 {
+            let dir=base.join(stop.to_string());fs::create_dir(&dir).unwrap();
+            let status=std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact","semantic_atomic::semantic_hard_exit_child","--nocapture"])
+                .env("SOA_NEM013_DIR",&dir).env("SOA_NEM013_STOP",stop.to_string()).status().unwrap();
+            assert_eq!(status.code(),Some(73));
+            let stage=dir.join("semantic.stage");let dest=dir.join("semantic.dlw");
+            assert_eq!(stage.exists(),(1..6).contains(&stop));
+            assert_eq!(dest.exists(),stop>=3);
+            if stop==0{assert!(recover(&dir,3,l.head()).is_err());continue}
+            assert!(recover(&dir,3,[0;32]).is_err());
+            recover(&dir,3,l.head()).unwrap();
+            assert!(!stage.exists());
+            assert_eq!(read(&dest,3,l.head()).unwrap(),l.records());
+            recover(&dir,3,l.head()).unwrap();
+            assert_eq!(read(&dest,3,l.head()).unwrap(),l.records());
+        }
+        let dir=base.join("partial");fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("semantic.stage"),[0u8;17]).unwrap();
+        assert!(recover(&dir,3,l.head()).is_err());
+        assert!(!dir.join("semantic.dlw").exists());
+        assert_eq!(fs::read(dir.join("semantic.stage")).unwrap(),vec![0u8;17]);
+        fs::remove_dir_all(base).unwrap();
+    }
     #[test]fn atomic_publication_boundaries(){
         use super::semantic_succession::Ledger;
         let mut l=Ledger::default();
