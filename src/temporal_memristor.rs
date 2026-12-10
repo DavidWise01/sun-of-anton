@@ -547,6 +547,53 @@ pub mod incremental {
     r.extend_from_slice(&[0;7]);let mac=tag(key,&r);r.extend_from_slice(&mac);
     let next=hash(&[&r]);raw.extend_from_slice(&r);Some(next)
    }
+   // MEMRISTOR-012: immutable receipt files under the cooperating sphere guard.
+   impl Guard {
+    pub fn receipt_read(&self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32])->io::Result<Vec<u8>>{
+     if count>LIMIT{return Err(invalid())}
+     let p=self.path.parent().ok_or_else(invalid)?.join("receipts");
+     if !fs::symlink_metadata(&p)?.file_type().is_dir(){return Err(invalid())}
+     let mut raw=Vec::new();let mut seen=0;
+     for e in fs::read_dir(&p)?{
+      let e=e?;let name=e.file_name();let n=name.to_str().ok_or_else(invalid)?;
+      let ordinal:usize=n.strip_suffix(".receipt").ok_or_else(invalid)?.parse().map_err(|_|invalid())?;
+      if ordinal==0||ordinal>count||n!=format!("{:04}.receipt",ordinal)||!e.file_type()?.is_file(){return Err(invalid())}
+      seen+=1;
+     }
+     if seen!=count{return Err(invalid())}
+     for i in 1..=count{
+      let b=read(&p.join(format!("{:04}.receipt",i)))?;
+      if b.len()!=BYTES{return Err(invalid())}raw.extend_from_slice(&b);
+     }
+     if !verify(key,domain,&raw,count,tip){return Err(invalid())}Ok(raw)
+    }
+    pub fn receipt_publish(&mut self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32],action:u8,prior:[u8;32],after:[u8;32])->io::Result<[u8;32]>{
+     self.inspect(after)?;
+     let mut raw=self.receipt_read(key,domain,count,tip)?;
+     let next=append(key,domain,&mut raw,count,tip,action,prior,after).ok_or_else(invalid)?;
+     let p=self.path.parent().ok_or_else(invalid)?.join("receipts");
+     let target=p.join(format!("{:04}.receipt",count+1));
+     let mut f=OpenOptions::new().write(true).create_new(true).open(&target)?;
+     f.write_all(&raw[count*BYTES..])?;f.sync_all()?;sync(&p)?;
+     if self.receipt_read(key,domain,count+1,next)?!=raw{return Err(invalid())}Ok(next)
+    }
+   }
+   #[test]fn durable_receipt_reopen(){
+    let root=std::env::temp_dir().join(format!("soa-mem012-{}-{:?}",std::process::id(),std::thread::current().id()));
+    fs::create_dir(&root).unwrap();fs::create_dir(root.join("journal")).unwrap();fs::create_dir(root.join("receipts")).unwrap();
+    let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+    let key=[7;32];let domain=[8;32];let g=genesis(domain);let h=RepairArchive::new(a).commitment();
+    let mut guard=Guard::acquire(&root,a).unwrap();
+    let tip=guard.receipt_publish(&key,domain,0,g,0,h,h).unwrap();
+    let file=root.join("receipts/0001.receipt");let frozen=fs::read(&file).unwrap();
+    drop(guard);let mut guard=Guard::acquire(&root,a).unwrap();
+    assert_eq!(guard.receipt_read(&key,domain,1,tip).unwrap(),frozen);
+    assert!(guard.receipt_publish(&key,domain,0,g,0,h,h).is_err());
+    assert!(guard.receipt_read(&key,domain,1,g).is_err());
+    assert!(guard.receipt_read(&[9;32],domain,1,tip).is_err());
+    assert_eq!(fs::read(&file).unwrap(),frozen);
+    drop(guard);fs::remove_dir_all(root).unwrap();
+   }
    #[test]fn receipt_chain_mutations(){
     let key=[7;32];let domain=[8;32];let mut raw=Vec::new();let g=genesis(domain);
     let h=append(&key,domain,&mut raw,0,g,0,[1;32],[1;32]).unwrap();
