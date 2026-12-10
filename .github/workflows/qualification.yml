@@ -58,7 +58,21 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: mkdir -p _site && cp index.html _site/
+      - name: Package public chambers and verify inventory
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/
+          for page in nemesis-*.html memristor-*.html; do
+            test -f "$page"
+            cp "$page" _site/
+            cmp "$page" "_site/$page"
+          done
+          for n in 001 002 003 004 005 006; do
+            test -s "_site/nemesis-$n.html"
+          done
+          cmp index.html _site/index.html
+          find _site -maxdepth 1 -type f -printf '%f\n' | sort
       - uses: actions/upload-pages-artifact@v3
         id: pages_upload
         with:
