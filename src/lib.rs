@@ -1349,3 +1349,43 @@ pub mod semantic_conservation {
         assert!(Ledger::contains(evaluate([Neutral;3]).reachable,0,0));
     }
 }
+
+
+// NEMESIS-009: reversible ordered evidence addresses, including unknown.
+pub mod semantic_memory {
+    use super::semantic_interference::Signal;
+    use super::semantic_conservation::{self,Report};
+    fn digit(s:Signal)->u8 {match s {Signal::Negative=>0,Signal::Neutral=>1,Signal::Positive=>2,Signal::Unknown=>3}}
+    pub fn encode(s:[Signal;3])->u8 {16*digit(s[0])+4*digit(s[1])+digit(s[2])}
+    pub fn decode(n:u8)->Option<[Signal;3]> {
+        if n>=64{return None}
+        let v=[Signal::Negative,Signal::Neutral,Signal::Positive,Signal::Unknown];
+        Some([v[(n/16) as usize],v[((n/4)%4) as usize],v[(n%4) as usize]])
+    }
+    pub fn ternary_address(s:[Signal;3])->Option<u8>{
+        if s.contains(&Signal::Unknown){None}else{Some(9*digit(s[0])+3*digit(s[1])+digit(s[2]))}
+    }
+    pub fn aggregates(n:u8)->Option<Report>{Some(semantic_conservation::evaluate(decode(n)?))}
+    pub fn reverse(n:u8)->Option<u8>{let [a,b,c]=decode(n)?;Some(encode([c,b,a]))}
+    #[test]fn exhaustive_ordered_memory(){
+        use Signal::*;
+        let v=[Negative,Neutral,Positive,Unknown];
+        let mut seen=[false;64];let mut ternary=[false;27];
+        for a in v {for b in v {for c in v {
+            let s=[a,b,c];let n=encode(s);
+            assert!(!seen[n as usize]);seen[n as usize]=true;
+            assert_eq!(decode(n),Some(s));
+            assert_eq!(aggregates(n),Some(semantic_conservation::evaluate(s)));
+            let rev=reverse(n).unwrap();
+            assert_eq!(reverse(rev),Some(n));
+            assert_eq!(aggregates(rev),aggregates(n));
+            assert_eq!(n==rev,a==c);
+            if let Some(t)=ternary_address(s){assert!(!ternary[t as usize]);ternary[t as usize]=true;}
+            else{assert!(s.contains(&Unknown));}
+        }}}
+        assert!(seen.iter().all(|x|*x));
+        assert!(ternary.iter().all(|x|*x));
+        for n in 64..=255u8 {assert_eq!(decode(n),None);assert_eq!(reverse(n),None);assert_eq!(aggregates(n),None);}
+        assert_ne!(encode([Negative,Neutral,Positive]),encode([Positive,Neutral,Negative]));
+    }
+}
