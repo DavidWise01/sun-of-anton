@@ -1877,3 +1877,82 @@ pub mod semantic_signed_highwater {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-018: exclusive historical transition entries, with pinned chain readback.
+// Trusted single writer. External retention and interrupted admission are separate.
+#[cfg(unix)]
+pub mod semantic_transition_registry {
+    use super::{semantic_signed_highwater::{self,Transition},semantic_highwater::{Pin,LIMIT},semantic_receipt::Receipt};
+    use ed25519_dalek::VerifyingKey;
+    use std::{fs,io::{self,Read,Write},path::Path};
+    pub const SIZE:usize=457;
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"transition registry mismatch")}
+    fn pin(b:&[u8])->io::Result<Pin>{
+        let count=u64::from_be_bytes(b[..8].try_into().map_err(|_|invalid())?);
+        if count>LIMIT as u64{return Err(invalid())}
+        Ok(Pin{count:count as usize,digest:b[8..40].try_into().map_err(|_|invalid())?})
+    }
+    pub fn read(dir:&Path,genesis:Pin,terminal:Pin,key:&VerifyingKey)->io::Result<Vec<[u8;SIZE]>>{
+        if genesis.count!=0||terminal.count>LIMIT{return Err(invalid())}
+        let mut entries=Vec::new();
+        for e in fs::read_dir(dir)?{
+            let e=e?;
+            if entries.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let name=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut b=Vec::new();fs::File::open(e.path())?.take((SIZE+1) as u64).read_to_end(&mut b)?;
+            let b:[u8;SIZE]=b.try_into().map_err(|_|invalid())?;
+            entries.push((name,b));
+        }
+        if entries.len()!=terminal.count{return Err(invalid())}
+        entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut prev=genesis;let mut out=Vec::new();let mut challenges=std::collections::BTreeSet::new();
+        for (i,(name,b)) in entries.into_iter().enumerate(){
+            if name!=format!("{:04}.dlw",i+1){return Err(invalid())}
+            let t:Transition=b[..248].try_into().map_err(|_|invalid())?;
+            let r:Receipt=b[248..].try_into().map_err(|_|invalid())?;
+            let old=pin(&t[8..48])?;let new=pin(&t[48..88])?;
+            if old!=prev||!semantic_signed_highwater::verify(old,new,&r,key,&t)||!challenges.insert(r[81..113].to_vec()){return Err(invalid())}
+            prev=new;out.push(b);
+        }
+        if prev!=terminal{return Err(invalid())}
+        Ok(out)
+    }
+    pub fn append(dir:&Path,genesis:Pin,old:Pin,new:Pin,key:&VerifyingKey,t:&Transition,r:&Receipt)->io::Result<()>{
+        let history=read(dir,genesis,old,key)?;
+        if !semantic_signed_highwater::verify(old,new,r,key,t)||history.iter().any(|b|b[329..361]==r[81..113]){return Err(invalid())}
+        let path=dir.join(format!("{:04}.dlw",new.count));
+        let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&path)?;
+        f.write_all(t)?;f.write_all(r)?;f.sync_all()?;drop(f);
+        fs::File::open(dir)?.sync_all()?;
+        let next=read(dir,genesis,new,key)?;
+        if next.len()!=history.len()+1||next[..history.len()]!=history[..]{return Err(invalid())}
+        Ok(())
+    }
+    #[test]fn persistent_signed_chain(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_succession::Ledger};
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis018-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");
+        for d in [&archive,&registry,&log]{fs::create_dir(d).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let key=authority.verifying_key();
+        let genesis=semantic_highwater::observe(&registry).unwrap();let mut old=genesis;
+        for c in [[9;32],[10;32]]{
+            let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+            let (new,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,old,&authority).unwrap();
+            append(&log,genesis,old,new,&key,&t,&r).unwrap();
+            assert!(append(&log,genesis,old,new,&key,&t,&r).is_err());
+            old=new;
+        }
+        assert_eq!(read(&log,genesis,old,&key).unwrap().len(),2);
+        let path=log.join("0002.dlw");let original=fs::read(&path).unwrap();
+        for i in 0..SIZE{for bit in 0..8{
+            let mut m=original.clone();m[i]^=1<<bit;fs::write(&path,m).unwrap();
+            assert!(read(&log,genesis,old,&key).is_err());
+        }}
+        fs::write(&path,&original).unwrap();assert_eq!(read(&log,genesis,old,&key).unwrap().len(),2);
+        fs::remove_file(&path).unwrap();assert!(read(&log,genesis,old,&key).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
