@@ -1815,3 +1815,65 @@ pub mod semantic_highwater {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-017: signed highwater transition after verified one-use admission.
+// Signing and external retention are distinct; no distributed atomicity claimed.
+#[cfg(unix)]
+pub mod semantic_signed_highwater {
+    use super::{semantic_highwater::{self,Pin,LIMIT},semantic_receipt::Receipt,semantic_succession::Head};
+    use ed25519_dalek::{SigningKey,VerifyingKey,Signature,Signer};
+    use sha2::{Sha256,Digest};
+    use std::{io,path::Path};
+    pub type Transition=[u8;248];
+    fn body(old:Pin,new:Pin,receipt:&Receipt,key:&VerifyingKey)->Option<Transition>{
+        if old.count>=LIMIT||new.count!=old.count+1||new.digest==old.digest{return None}
+        let mut b=[0u8;248];
+        b[..8].copy_from_slice(b"SOANEM17");
+        b[8..16].copy_from_slice(&(old.count as u64).to_be_bytes());
+        b[16..48].copy_from_slice(&old.digest);
+        b[48..56].copy_from_slice(&(new.count as u64).to_be_bytes());
+        b[56..88].copy_from_slice(&new.digest);
+        b[88..120].copy_from_slice(&receipt[81..113]);
+        b[120..152].copy_from_slice(&Sha256::digest(receipt));
+        b[152..184].copy_from_slice(key.as_bytes());
+        Some(b)
+    }
+    pub fn advance(dir:&Path,archive:&Path,count:usize,head:Head,challenge:Head,recovery_key:&VerifyingKey,receipt:&Receipt,old:Pin,authority:&SigningKey)->io::Result<(Pin,Transition)>{
+        let new=semantic_highwater::admit(dir,archive,count,head,challenge,recovery_key,receipt,old)?;
+        let mut b=body(old,new,receipt,&authority.verifying_key()).ok_or_else(||io::Error::new(io::ErrorKind::InvalidData,"invalid transition"))?;
+        let sig=authority.sign(&b[..184]);b[184..].copy_from_slice(&sig.to_bytes());
+        Ok((new,b))
+    }
+    pub fn verify(old:Pin,new:Pin,receipt:&Receipt,key:&VerifyingKey,b:&Transition)->bool{
+        let Some(expected)=body(old,new,receipt,key)else{return false};
+        if expected[..184]!=b[..184]{return false}
+        let sig=Signature::from_bytes(b[184..].try_into().expect("fixed signature"));
+        key.verify_strict(&b[..184],&sig).is_ok()
+    }
+    #[test]fn signed_transition(){
+        use super::{semantic_succession::Ledger,semantic_atomic,semantic_receipt};
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis017-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");
+        fs::create_dir(&archive).unwrap();fs::create_dir(&registry).unwrap();
+        let mut l=Ledger::default();l.append(6).unwrap();
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let old=semantic_highwater::observe(&registry).unwrap();
+        let (new,b)=advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,old,&authority).unwrap();
+        let vk=authority.verifying_key();
+        assert!(verify(old,new,&r,&vk,&b));
+        assert_eq!(semantic_highwater::observe(&registry).unwrap(),new);
+        for i in 0..248{for bit in 0..8{let mut m=b;m[i]^=1<<bit;assert!(!verify(old,new,&r,&vk,&m));}}
+        assert!(!verify(new,old,&r,&vk,&b));
+        assert!(!verify(old,new,&r,&recovery.verifying_key(),&b));
+        let mut changed=r;changed[208]^=1;assert!(!verify(old,new,&changed,&vk,&b));
+        assert!(advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,old,&authority).is_err());
+        assert!(advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,new,&authority).is_err());
+        assert_eq!(semantic_highwater::observe(&registry).unwrap(),new);
+        fs::remove_dir_all(base).unwrap();
+    }
+}
