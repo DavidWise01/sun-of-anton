@@ -1389,3 +1389,75 @@ pub mod semantic_memory {
         assert_ne!(encode([Negative,Neutral,Positive]),encode([Positive,Neutral,Negative]));
     }
 }
+
+
+// NEMESIS-010: bounded in-memory semantic succession, externally pinned readback.
+pub mod semantic_succession {
+    use sha2::{Digest,Sha256};
+    pub const LIMIT:usize=1024;
+    pub const SIZE:usize=81;
+    const DOMAIN:&[u8;8]=b"SOANEM10";
+    pub type Record=[u8;SIZE];
+    pub type Head=[u8;32];
+    fn seal(n:u64,address:u8,prev:Head)->Option<Record>{
+        super::semantic_memory::decode(address)?;
+        let mut r=[0u8;SIZE];
+        r[..8].copy_from_slice(DOMAIN);
+        r[8..16].copy_from_slice(&n.to_be_bytes());
+        r[16]=address;
+        r[17..49].copy_from_slice(&prev);
+        let h=Sha256::digest(&r[..49]);
+        r[49..].copy_from_slice(&h);
+        Some(r)
+    }
+    pub fn verify(records:&[Record],count:usize,pin:Head)->bool{
+        if count!=records.len()||count>LIMIT{return false}
+        let mut head=[0;32];
+        for (i,r) in records.iter().enumerate(){
+            if seal(i as u64,r[16],head).as_ref()!=Some(r){return false}
+            head.copy_from_slice(&r[49..]);
+        }
+        head==pin
+    }
+    #[derive(Default)]
+    pub struct Ledger {records:Vec<Record>,head:Head}
+    impl Ledger {
+        pub fn append(&mut self,address:u8)->Option<Head>{
+            if self.records.len()>=LIMIT{return None}
+            let r=seal(self.records.len() as u64,address,self.head)?;
+            self.head.copy_from_slice(&r[49..]);
+            self.records.push(r);
+            Some(self.head)
+        }
+        pub fn records(&self)->&[Record]{&self.records}
+        pub fn head(&self)->Head{self.head}
+    }
+    #[test]fn bounded_succession(){
+        let mut l=Ledger::default();
+        assert!(verify(l.records(),0,l.head()));
+        for i in 0..LIMIT{
+            assert!(l.append((i%64) as u8).is_some());
+        }
+        assert!(verify(l.records(),LIMIT,l.head()));
+        assert_eq!(l.append(6),None);
+        assert!(!verify(&l.records()[..LIMIT-1],LIMIT,l.head()));
+        assert!(!verify(l.records(),LIMIT,[0;32]));
+        let mut other=Ledger::default();
+        for a in 64..=255u8{assert_eq!(other.append(a),None);}
+        assert!(other.records().is_empty());
+    }
+    #[test]fn exact_mutation_readback(){
+        let mut l=Ledger::default();
+        for a in [6,36,6]{l.append(a).unwrap();}
+        let original=l.records().to_vec();
+        assert!(verify(&original,3,l.head()));
+        for i in 0..3 {for b in 0..SIZE {for k in 0..8{
+            let mut altered=original.clone();
+            altered[i][b]^=1<<k;
+            assert!(!verify(&altered,3,l.head()));
+        }}}
+        let mut reversed=original.clone();reversed.swap(0,1);
+        assert!(!verify(&reversed,3,l.head()));
+        assert!(!verify(&original[..2],2,l.head()));
+    }
+}
