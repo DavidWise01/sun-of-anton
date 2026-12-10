@@ -572,10 +572,66 @@ pub mod incremental {
      let mut raw=self.receipt_read(key,domain,count,tip)?;
      let next=append(key,domain,&mut raw,count,tip,action,prior,after).ok_or_else(invalid)?;
      let p=self.path.parent().ok_or_else(invalid)?.join("receipts");
+     if fs::symlink_metadata(self.path.parent().ok_or_else(invalid)?.join("receipt.stage")).is_ok(){return Err(invalid())}
      let target=p.join(format!("{:04}.receipt",count+1));
      let mut f=OpenOptions::new().write(true).create_new(true).open(&target)?;
      f.write_all(&raw[count*BYTES..])?;f.sync_all()?;sync(&p)?;
      if self.receipt_read(key,domain,count+1,next)?!=raw{return Err(invalid())}Ok(next)
+    }
+   }
+   // MEMRISTOR-013: stage in the guarded root, publish by exclusive hard link.
+   impl Guard {
+    pub fn receipt_stage(&mut self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32],action:u8,prior:[u8;32],after:[u8;32])->io::Result<[u8;32]>{
+     self.inspect(after)?;
+     let mut raw=self.receipt_read(key,domain,count,tip)?;
+     let next=append(key,domain,&mut raw,count,tip,action,prior,after).ok_or_else(invalid)?;
+     let root=self.path.parent().ok_or_else(invalid)?;
+     let mut f=OpenOptions::new().write(true).create_new(true).open(root.join("receipt.stage"))?;
+     f.write_all(&raw[count*BYTES..])?;f.sync_all()?;sync(root)?;Ok(next)
+    }
+    pub fn receipt_finish(&mut self,key:&[u8;32],domain:[u8;32],count:usize,tip:[u8;32],next:[u8;32],after:[u8;32])->io::Result<[u8;32]>{
+     if count>=LIMIT{return Err(invalid())}
+     self.inspect(after)?;
+     let root=self.path.parent().ok_or_else(invalid)?;
+     let p=root.join("receipts");let stage=root.join("receipt.stage");
+     if !fs::symlink_metadata(&stage)?.file_type().is_file(){return Err(invalid())}
+     let mut b=Vec::new();File::open(&stage)?.take((BYTES+1) as u64).read_to_end(&mut b)?;
+     if b.len()!=BYTES||hash(&[&b])!=next||b[100..132]!=after{return Err(invalid())}
+     let target=p.join(format!("{:04}.receipt",count+1));
+     // Accept either exact prior inventory or exact already-published successor.
+     if let Ok(mut raw)=self.receipt_read(key,domain,count,tip){
+      raw.extend_from_slice(&b);
+      if !verify(key,domain,&raw,count+1,next){return Err(invalid())}
+      File::open(&stage)?.sync_all()?;fs::hard_link(&stage,&target)?;sync(&p)?;
+     }
+     let raw=self.receipt_read(key,domain,count+1,next)?;
+     if raw[count*BYTES..]!=b||!verify(key,domain,&raw[..count*BYTES],count,tip){return Err(invalid())}
+     File::open(&target)?.sync_all()?;sync(&p)?;
+     fs::remove_file(&stage)?;sync(root)?;Ok(next)
+    }
+   }
+   #[test]fn staged_receipt_reconciliation(){
+    for published in [false,true]{
+     let root=std::env::temp_dir().join(format!("soa-mem013-{}-{:?}-{}",std::process::id(),std::thread::current().id(),published));
+     fs::create_dir(&root).unwrap();fs::create_dir(root.join("journal")).unwrap();fs::create_dir(root.join("receipts")).unwrap();
+     let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();
+     let key=[7;32];let domain=[8;32];let g=genesis(domain);let h=RepairArchive::new(a).commitment();
+     let mut guard=Guard::acquire(&root,a).unwrap();
+     let t=guard.receipt_publish(&key,domain,0,g,0,h,h).unwrap();
+     let first=fs::read(root.join("receipts/0001.receipt")).unwrap();
+     let next=guard.receipt_stage(&key,domain,1,t,0,h,h).unwrap();
+     let staged=fs::read(root.join("receipt.stage")).unwrap();
+     if published{fs::hard_link(root.join("receipt.stage"),root.join("receipts/0002.receipt")).unwrap();}
+     drop(guard);let mut guard=Guard::acquire(&root,a).unwrap();
+     assert!(guard.receipt_finish(&key,domain,1,t,[0;32],h).is_err());
+     assert!(guard.receipt_finish(&key,domain,1,g,next,h).is_err());
+     assert_eq!(fs::read(root.join("receipt.stage")).unwrap(),staged);
+     assert_eq!(guard.receipt_finish(&key,domain,1,t,next,h).unwrap(),next);
+     assert!(!root.join("receipt.stage").exists());
+     assert_eq!(fs::read(root.join("receipts/0001.receipt")).unwrap(),first);
+     assert_eq!(fs::read(root.join("receipts/0002.receipt")).unwrap(),staged);
+     assert!(guard.receipt_finish(&key,domain,1,t,next,h).is_err());
+     drop(guard);fs::remove_dir_all(root).unwrap();
     }
    }
    #[test]fn durable_receipt_reopen(){
