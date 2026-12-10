@@ -1118,3 +1118,40 @@ pub mod convergence {
         }
     }
 }
+
+
+// NEMESIS-004: exact feature-set distance, bounded 9-feature vocabulary.
+// Descriptive overlap only; feature selection is external and must be documented.
+pub mod semantic_gravity {
+    pub const MASK:u16=511;
+    #[derive(Debug,Clone,Copy,PartialEq,Eq)]
+    pub struct Ratio { pub numerator:u32, pub denominator:u32 }
+    pub fn similarity(a:u16,b:u16)->Option<Ratio>{
+        if (a|b)&!MASK!=0 || a|b==0{return None}
+        Some(Ratio{numerator:(a&b).count_ones(),denominator:(a|b).count_ones()})
+    }
+    pub fn distance(a:u16,b:u16)->Option<Ratio>{
+        let r=similarity(a,b)?;
+        Some(Ratio{numerator:r.denominator-r.numerator,denominator:r.denominator})
+    }
+    // Empirical frequency only. Zero observations do not establish impossibility.
+    pub fn frequency(hits:u32,total:u32)->Option<Ratio>{
+        if total==0||hits>total{return None}
+        Some(Ratio{numerator:hits,denominator:total})
+    }
+    #[test]fn exhaustive_semantic_distance(){
+        for a in 0..=MASK {for b in 0..=MASK{
+            if a|b==0{assert_eq!(similarity(a,b),None);assert_eq!(distance(a,b),None);continue}
+            let j=similarity(a,b).unwrap();let d=distance(a,b).unwrap();
+            assert_eq!(similarity(b,a),Some(j));
+            assert_eq!(j.numerator+d.numerator,j.denominator);
+            assert!(j.numerator<=j.denominator);
+            assert_eq!(d.numerator==0,a==b);
+            assert_eq!(j.numerator==0,a&b==0);
+        }}
+        assert_eq!(similarity(512,1),None);
+        assert_eq!(frequency(1,0),None);
+        assert_eq!(frequency(2,1),None);
+        assert_eq!(frequency(0,10),Some(Ratio{numerator:0,denominator:10}));
+    }
+}
