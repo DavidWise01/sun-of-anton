@@ -344,3 +344,68 @@ mod repair_archive_tests{
   assert!(RepairArchive::restore(&bad,source,repair,forged).is_none());
  }
 }
+
+// MEMRISTOR-007: immutable local snapshot generations, cooperating Unix writers.
+#[cfg(unix)]
+pub mod durable {
+ use super::*;
+ use std::{fs::{self,File,OpenOptions},io::{self,Read,Write},path::Path};
+ const MAX:usize=284714;
+ fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"spherical archive identity")}
+ fn sync(p:&Path)->io::Result<()>{File::open(p)?.sync_all()}
+ fn read(p:&Path)->io::Result<Vec<u8>>{let mut b=Vec::new();File::open(p)?.take((MAX+1) as u64).read_to_end(&mut b)?;if b.len()>MAX{return Err(invalid())}Ok(b)}
+ fn decode(b:&[u8])->Option<RepairArchive>{
+  if b.len()<42||b.len()>MAX{return None}
+  let len=u32::from_be_bytes(b[26..30].try_into().ok()?) as usize;
+  if len<10||len>184330||b.len()<32+len{return None}
+  let initial=Chronometric::restore(&b[8..26])?;
+  let n=u16::from_be_bytes(b[38..40].try_into().ok()?) as usize;
+  if n>CAPACITY||len!=10+180*n{return None}
+  let source=if n==0{ChronoArchive::genesis()}else{b[30+len-32..30+len].try_into().ok()?};
+  let count=u16::from_be_bytes(b[30+len..32+len].try_into().ok()?) as usize;
+  if count>n||b.len()!=32+len+98*count{return None}
+  let repair=if count==0{RepairArchive::genesis(initial)}else{b[b.len()-32..].try_into().ok()?};
+  RepairArchive::restore(b,source,repair,hash(&[b"SOA/REPAIR/006/ENVELOPE\0",b]))
+ }
+ fn scan(p:&Path,initial:Chronometric,expected:[u8;32],locked:bool)->io::Result<RepairArchive>{
+  let mut names=Vec::new();for e in fs::read_dir(p)?{let e=e?;let name=e.file_name().into_string().map_err(|_|invalid())?;if locked&&name=="writer.lock"{continue}if !e.file_type()?.is_file(){return Err(invalid())}names.push(name);if names.len()>CAPACITY{return Err(invalid())}}
+  names.sort();let mut prior=RepairArchive::new(initial);
+  for(i,name)in names.iter().enumerate(){
+   if *name!=format!("{:04}.sphere",i+1){return Err(invalid())}
+   let raw=read(&p.join(name))?;let next=decode(&raw).ok_or_else(invalid)?;
+   if next.initial!=initial||next.sphere.archive.records().len()!=i+1{return Err(invalid())}
+   let r=next.sphere.archive.records().last().ok_or_else(invalid)?;
+   prior.append(prior.sphere.archive.head(),prior.head(),r.coordinate,r.payload).ok_or_else(invalid)?;
+   if prior.snapshot()!=raw{return Err(invalid())}
+  }
+  if prior.commitment()!=expected{return Err(invalid())}Ok(prior)
+ }
+ pub fn inspect(p:&Path,initial:Chronometric,expected:[u8;32])->io::Result<RepairArchive>{scan(p,initial,expected,false)}
+ pub fn append(p:&Path,initial:Chronometric,expected:[u8;32],coordinate:Chronometric,payload:[u8;32])->io::Result<[u8;32]>{
+  let lock=p.join("writer.lock");let stage=p.join("staged");let _guard=OpenOptions::new().write(true).create_new(true).open(&lock)?;
+  let mut staged=false;
+  let result=(||{
+   sync(p)?;let mut next=scan(p,initial,expected,true)?;
+   next.append(next.sphere.archive.head(),next.head(),coordinate,payload).ok_or_else(invalid)?;
+   let raw=next.snapshot();let target=p.join(format!("{:04}.sphere",next.sphere.archive.records().len()));
+   let mut file=OpenOptions::new().write(true).create_new(true).open(&stage)?;staged=true;
+   file.write_all(&raw)?;file.sync_all()?;sync(p)?;fs::hard_link(&stage,&target)?;sync(p)?;
+   if read(&target)?!=raw{return Err(invalid())}
+   fs::remove_file(&stage)?;sync(p)?;staged=false;Ok(next.commitment())
+  })();
+  if !staged{fs::remove_file(lock)?;sync(p)?;}result
+ }
+ #[cfg(test)]
+ #[test]fn immutable_generations(){
+  let p=std::env::temp_dir().join(format!("soa-mem007-{}-{:?}",std::process::id(),std::thread::current().id()));fs::create_dir(&p).unwrap();
+  let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();let c=Chronometric::new([2026,12,9,16,0,0,1,0,0]).unwrap();
+  let g=RepairArchive::new(a).commitment();let h1=append(&p,a,g,a,[1;32]).unwrap();
+  let first=fs::read(p.join("0001.sphere")).unwrap();let h2=append(&p,a,h1,c,[2;32]).unwrap();
+  assert_eq!(fs::read(p.join("0001.sphere")).unwrap(),first);assert_eq!(inspect(&p,a,h2).unwrap().links().len(),1);
+  assert!(append(&p,a,h1,c,[3;32]).is_err());
+  let target=p.join("0002.sphere");let raw=fs::read(&target).unwrap();assert_eq!(raw.len(),500);
+  for i in 0..raw.len(){for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&target,&b).unwrap();assert!(inspect(&p,a,h2).is_err());}fs::write(&target,&raw[..i]).unwrap();assert!(inspect(&p,a,h2).is_err());}
+  fs::write(&target,&raw).unwrap();fs::write(p.join("staged"),b"interrupted").unwrap();assert!(append(&p,a,h2,c,[3;32]).is_err());assert_eq!(fs::read(p.join("staged")).unwrap(),b"interrupted");
+  fs::remove_file(p.join("staged")).unwrap();assert_eq!(inspect(&p,a,h2).unwrap().commitment(),h2);fs::remove_dir_all(p).unwrap();
+ }
+}
