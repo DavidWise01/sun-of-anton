@@ -1748,3 +1748,70 @@ pub mod semantic_consumption {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-016: bounded canonical registry commitment under an external pin.
+// Trusted single-writer directory; externally retained pin advancement is separate.
+#[cfg(unix)]
+pub mod semantic_highwater {
+    use super::{semantic_consumption,semantic_succession::Head,semantic_receipt::Receipt};
+    use ed25519_dalek::VerifyingKey;
+    use sha2::{Digest,Sha256};
+    use std::{fs,io::{self,Read},path::Path};
+    pub const LIMIT:usize=1024;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Pin {pub count:usize,pub digest:Head}
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"consumption highwater mismatch")}
+    pub fn observe(dir:&Path)->io::Result<Pin>{
+        let mut entries=Vec::new();
+        for e in fs::read_dir(dir)?{
+            let e=e?;
+            if entries.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let name=e.file_name().into_string().map_err(|_|invalid())?;
+            if name.len()!=64||!name.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b)){return Err(invalid())}
+            let mut raw=Vec::new();
+            fs::File::open(e.path())?.take(210).read_to_end(&mut raw)?;
+            if raw.len()!=209{return Err(invalid())}
+            let expected=raw[81..113].iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join("");
+            if name!=expected{return Err(invalid())}
+            entries.push((name,raw));
+        }
+        entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut h=Sha256::new();h.update(b"SOANEM16");h.update((entries.len() as u64).to_be_bytes());
+        for (name,raw) in &entries{h.update(name.as_bytes());h.update(raw);}
+        Ok(Pin{count:entries.len(),digest:h.finalize().into()})
+    }
+    pub fn admit(dir:&Path,archive:&Path,count:usize,head:Head,challenge:Head,key:&VerifyingKey,receipt:&Receipt,retained:Pin)->io::Result<Pin>{
+        if observe(dir)?!=retained||retained.count>=LIMIT{return Err(invalid())}
+        semantic_consumption::consume(dir,archive,count,head,challenge,key,receipt)?;
+        let next=observe(dir)?;
+        if next.count!=retained.count+1{return Err(invalid())}
+        Ok(next)
+    }
+    #[test]fn rollback_and_mutation(){
+        use super::{semantic_succession::Ledger,semantic_atomic,semantic_receipt};
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis016-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();let archive=base.join("archive");let dir=base.join("registry");
+        fs::create_dir(&archive).unwrap();fs::create_dir(&dir).unwrap();
+        let mut l=Ledger::default();l.append(6).unwrap();
+        semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let key=SigningKey::from_bytes(&[7;32]);let vk=key.verifying_key();let c=[9;32];
+        let r=semantic_receipt::issue(&archive,1,l.head(),c,&key).unwrap();
+        let p0=observe(&dir).unwrap();
+        let p1=admit(&dir,&archive,1,l.head(),c,&vk,&r,p0).unwrap();
+        assert_eq!(p1.count,1);assert_ne!(p0,p1);
+        assert!(admit(&dir,&archive,1,l.head(),c,&vk,&r,p1).is_err());
+        let path=dir.join("09".repeat(32));
+        for i in 0..209{for bit in 0..8{
+            let mut altered=r;altered[i]^=1<<bit;fs::write(&path,altered).unwrap();
+            assert_ne!(observe(&dir).ok(),Some(p1));
+        }}
+        fs::write(&path,r).unwrap();assert_eq!(observe(&dir).unwrap(),p1);
+        fs::remove_file(&path).unwrap();assert_eq!(observe(&dir).unwrap(),p0);
+        assert!(admit(&dir,&archive,1,l.head(),c,&vk,&r,p1).is_err());
+        assert!(!path.exists());
+        fs::write(&path,[]).unwrap();assert!(observe(&dir).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
