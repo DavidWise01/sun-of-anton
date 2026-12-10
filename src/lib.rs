@@ -1246,3 +1246,49 @@ pub mod semantic_resonance {
         assert_eq!(evaluate(&g,[[0,8,8],[2,3,8],[4,5,8]]),Verdict::Rejected);
     }
 }
+
+
+// NEMESIS-007: discrete signed semantic contributions, not physical waves.
+// Unknown is distinct from an observed neutral contribution.
+pub mod semantic_interference {
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Signal { Unknown, Negative, Neutral, Positive }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Report { pub lower:i8, pub upper:i8, pub known:u8, pub positive:u8, pub negative:u8 }
+    pub fn evaluate(signals:[Signal;3])->Report {
+        let mut r=Report{lower:0,upper:0,known:0,positive:0,negative:0};
+        for s in signals {
+            match s {
+                Signal::Unknown=>{r.lower-=1;r.upper+=1;},
+                Signal::Negative=>{r.lower-=1;r.upper-=1;r.known+=1;r.negative+=1;},
+                Signal::Neutral=>{r.known+=1;},
+                Signal::Positive=>{r.lower+=1;r.upper+=1;r.known+=1;r.positive+=1;}
+            }
+        }
+        r
+    }
+    impl Report {
+        pub fn exact(&self)->Option<i8>{if self.known==3{Some(self.lower)}else{None}}
+        pub fn cancellation(&self)->bool{self.exact()==Some(0)&&self.positive>0&&self.negative>0}
+    }
+    #[test]fn exhaustive_interference(){
+        use Signal::*;
+        let states=[Unknown,Negative,Neutral,Positive];
+        let mut histogram=[0usize;7];
+        for a in 0..4 {for b in 0..4 {for c in 0..4 {
+            let s=[states[a],states[b],states[c]];
+            let r=evaluate(s);
+            let mut outcomes=Vec::new();
+            for x in -1i8..=1 {for y in -1i8..=1 {for z in -1i8..=1 {
+                if s.iter().zip([x,y,z]).all(|(v,n)|match v{Unknown=>true,Negative=>n == -1,Neutral=>n==0,Positive=>n==1}){outcomes.push(x+y+z);}
+            }}}
+            assert_eq!(r.lower,*outcomes.iter().min().unwrap());
+            assert_eq!(r.upper,*outcomes.iter().max().unwrap());
+            assert_eq!(r.exact(),if s.contains(&Unknown){None}else{Some(outcomes[0])});
+            assert_eq!(r.cancellation(),!s.contains(&Unknown)&&s.contains(&Negative)&&s.contains(&Positive)&&outcomes[0]==0);
+            assert_eq!(r,evaluate([s[2],s[0],s[1]]));
+            if let Some(v)=r.exact(){histogram[(v+3) as usize]+=1;}
+        }}}
+        assert_eq!(histogram,[1,3,6,7,6,3,1]);
+    }
+}
