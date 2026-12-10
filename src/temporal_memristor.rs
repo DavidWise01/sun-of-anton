@@ -409,3 +409,73 @@ pub mod durable {
   fs::remove_file(p.join("staged")).unwrap();assert_eq!(inspect(&p,a,h2).unwrap().commitment(),h2);fs::remove_dir_all(p).unwrap();
  }
 }
+
+// MEMRISTOR-008: compact successor journal, independent of full-snapshot archive.
+#[cfg(unix)]
+pub mod incremental {
+ use super::*;
+ use std::{fs::{self,File,OpenOptions},io::{self,Read,Write},path::Path};
+ pub const RECORD_SIZE:usize=124;
+ fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"incremental sphere identity")}
+ fn sync(p:&Path)->io::Result<()>{File::open(p)?.sync_all()}
+ fn read(p:&Path)->io::Result<Vec<u8>>{let mut b=Vec::new();File::open(p)?.take((RECORD_SIZE+1) as u64).read_to_end(&mut b)?;if b.len()!=RECORD_SIZE{return Err(invalid())}Ok(b)}
+ fn prepare(r:&mut RepairArchive,t:Chronometric,payload:[u8;32])->Option<Vec<u8>>{
+  let prior=r.commitment();r.append(r.sphere.archive.head(),r.head(),t,payload)?;
+  let mut b=b"SOAINC08".to_vec();b.extend_from_slice(&(r.sphere.archive.records().len() as u16).to_be_bytes());b.extend_from_slice(&prior);b.extend_from_slice(&t.bytes());b.extend_from_slice(&payload);b.extend_from_slice(&r.commitment());Some(b)
+ }
+ fn apply(r:&mut RepairArchive,b:&[u8])->io::Result<()>{
+  if b.len()!=RECORD_SIZE{return Err(invalid())}
+  let t=Chronometric::restore(&b[42..60]).ok_or_else(invalid)?;
+  let payload=b[60..92].try_into().map_err(|_|invalid())?;
+  if prepare(r,t,payload).ok_or_else(invalid)?!=b{return Err(invalid())}Ok(())
+ }
+ fn scan(p:&Path,initial:Chronometric,markers:bool)->io::Result<(RepairArchive,bool,bool,Vec<u8>,[u8;32])>{
+  let mut names=Vec::new();let mut lock=false;let mut stage=false;
+  for e in fs::read_dir(p)?{let e=e?;if !e.file_type()?.is_file(){return Err(invalid())}let n=e.file_name().into_string().map_err(|_|invalid())?;
+   match n.as_str(){"writer.lock" if markers=>lock=true,"staged" if markers=>stage=true,_=>names.push(n)}
+   if names.len()>CAPACITY{return Err(invalid())}
+  }
+  names.sort();let mut r=RepairArchive::new(initial);let mut last=Vec::new();let mut prior=r.commitment();
+  for(i,n)in names.iter().enumerate(){if *n!=format!("{:04}.delta",i+1){return Err(invalid())}let b=read(&p.join(n))?;prior=r.commitment();apply(&mut r,&b)?;last=b;}
+  Ok((r,lock,stage,last,prior))
+ }
+ pub fn inspect(p:&Path,initial:Chronometric,expected:[u8;32])->io::Result<RepairArchive>{
+  let(r,_,_,_,_)=scan(p,initial,false)?;if r.commitment()!=expected{return Err(invalid())}Ok(r)
+ }
+ pub fn append(p:&Path,initial:Chronometric,expected:[u8;32],t:Chronometric,payload:[u8;32])->io::Result<[u8;32]>{
+  let lock=p.join("writer.lock");let stage=p.join("staged");let _guard=OpenOptions::new().write(true).create_new(true).open(&lock)?;
+  let mut staged=false;let result=(||{
+   sync(p)?;let(mut r,_,s,_,_)=scan(p,initial,true)?;if s||r.commitment()!=expected{return Err(invalid())}
+   let b=prepare(&mut r,t,payload).ok_or_else(invalid)?;let target=p.join(format!("{:04}.delta",r.sphere.archive.records().len()));
+   let mut f=OpenOptions::new().write(true).create_new(true).open(&stage)?;staged=true;
+   f.write_all(&b)?;f.sync_all()?;sync(p)?;fs::hard_link(&stage,&target)?;sync(p)?;
+   if read(&target)?!=b{return Err(invalid())}fs::remove_file(&stage)?;sync(p)?;staged=false;Ok(r.commitment())
+  })();if !staged{fs::remove_file(lock)?;sync(p)?}result
+ }
+ #[derive(Clone,Copy,Debug,PartialEq,Eq)]pub enum Recovery{Clean,LockOnly,Prepared,Published}
+ // Read-only, requires quiescent directory and independently retained heads.
+ pub fn observe(p:&Path,initial:Chronometric,prior:[u8;32],successor:[u8;32])->io::Result<Recovery>{
+  let(mut r,lock,stage,last,last_prior)=scan(p,initial,true)?;
+  if !stage{if r.commitment()!=prior{return Err(invalid())}return Ok(if lock{Recovery::LockOnly}else{Recovery::Clean})}
+  if !lock||prior==successor{return Err(invalid())}let b=read(&p.join("staged"))?;
+  if r.commitment()==prior{apply(&mut r,&b)?;if r.commitment()==successor{return Ok(Recovery::Prepared)}}
+  else if r.commitment()==successor&&last_prior==prior&&last==b{return Ok(Recovery::Published)}
+  Err(invalid())
+ }
+ #[cfg(test)]
+ #[test]fn incremental_parity_and_observation(){
+  let p=std::env::temp_dir().join(format!("soa-mem008-{}-{:?}",std::process::id(),std::thread::current().id()));fs::create_dir(&p).unwrap();
+  let a=Chronometric::new([2026,12,9,0,0,0,0,0,0]).unwrap();let c=Chronometric::new([2026,12,9,16,0,0,1,0,0]).unwrap();
+  let mut r=RepairArchive::new(a);let g=r.commitment();let h1=append(&p,a,g,a,[1;32]).unwrap();r.append(r.sphere.archive.head(),r.head(),a,[1;32]).unwrap();
+  let h2=append(&p,a,h1,c,[2;32]).unwrap();r.append(r.sphere.archive.head(),r.head(),c,[2;32]).unwrap();
+  assert_eq!(inspect(&p,a,h2).unwrap().snapshot(),r.snapshot());assert!(append(&p,a,h1,c,[3;32]).is_err());
+  let target=p.join("0002.delta");let stage=p.join("staged");let raw=fs::read(&target).unwrap();assert_eq!(raw.len(),124);
+  fs::rename(&target,&stage).unwrap();fs::write(p.join("writer.lock"),b"").unwrap();
+  assert_eq!(observe(&p,a,h1,h2).unwrap(),Recovery::Prepared);
+  for i in 0..raw.len(){for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&stage,&b).unwrap();assert!(observe(&p,a,h1,h2).is_err());}fs::write(&stage,&raw[..i]).unwrap();assert!(observe(&p,a,h1,h2).is_err());}
+  fs::write(&stage,&raw).unwrap();fs::hard_link(&stage,&target).unwrap();assert_eq!(observe(&p,a,h1,h2).unwrap(),Recovery::Published);
+  fs::remove_file(&stage).unwrap();assert_eq!(observe(&p,a,h2,h2).unwrap(),Recovery::LockOnly);
+  fs::remove_file(p.join("writer.lock")).unwrap();assert_eq!(observe(&p,a,h2,h2).unwrap(),Recovery::Clean);
+  assert_eq!(inspect(&p,a,h2).unwrap().snapshot(),r.snapshot());fs::remove_dir_all(p).unwrap();
+ }
+}
