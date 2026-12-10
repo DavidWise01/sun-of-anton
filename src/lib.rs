@@ -1641,3 +1641,56 @@ pub mod semantic_atomic {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-014: signed original recovery observation. Replay protection is separate.
+#[cfg(unix)]
+pub mod semantic_receipt {
+    use super::{semantic_atomic,semantic_persistence,semantic_succession::Head};
+    use ed25519_dalek::{SigningKey,VerifyingKey,Signature,Signer};
+    use sha2::{Digest,Sha256};
+    use std::{io,path::Path};
+    pub type Receipt=[u8;209];
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"recovery receipt mismatch")}
+    fn body(dir:&Path,count:usize,pin:Head,challenge:Head,key:&VerifyingKey,source:u8)->io::Result<Receipt>{
+        if !(1..=3).contains(&source){return Err(invalid())}
+        let records=semantic_persistence::read(&dir.join("semantic.dlw"),count,pin)?;
+        let mut digest=Sha256::new();for r in records{digest.update(r);}
+        let mut b=[0u8;209];b[..8].copy_from_slice(b"SOANEM14");
+        b[8..16].copy_from_slice(&(count as u64).to_be_bytes());b[16]=source;
+        b[17..49].copy_from_slice(&digest.finalize());b[49..81].copy_from_slice(&pin);
+        b[81..113].copy_from_slice(&challenge);b[113..145].copy_from_slice(key.as_bytes());
+        Ok(b)
+    }
+    pub fn issue(dir:&Path,count:usize,pin:Head,challenge:Head,key:&SigningKey)->io::Result<Receipt>{
+        let source=u8::from(dir.join("semantic.stage").exists())+2*u8::from(dir.join("semantic.dlw").exists());
+        semantic_atomic::recover(dir,count,pin)?;
+        let mut b=body(dir,count,pin,challenge,&key.verifying_key(),source)?;
+        let sig=key.sign(&b[..145]);b[145..].copy_from_slice(&sig.to_bytes());Ok(b)
+    }
+    pub fn verify(dir:&Path,count:usize,pin:Head,challenge:Head,key:&VerifyingKey,r:&Receipt)->bool{
+        let Ok(b)=body(dir,count,pin,challenge,key,r[16])else{return false};
+        if b[..145]!=r[..145]{return false}
+        let sig=Signature::from_bytes(r[145..].try_into().expect("fixed signature"));
+        key.verify_strict(&r[..145],&sig).is_ok()
+    }
+    #[test]fn signed_recovery_receipt(){
+        use super::semantic_succession::Ledger;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis014-{}",std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let mut l=Ledger::default();for a in [6,36,63]{l.append(a).unwrap();}
+        semantic_persistence::publish(&dir.join("semantic.stage"),l.records(),l.head()).unwrap();
+        let key=SigningKey::from_bytes(&[7;32]);let vk=key.verifying_key();let challenge=[9;32];
+        let r=issue(&dir,3,l.head(),challenge,&key).unwrap();
+        assert_eq!(r[16],1);
+        assert!(verify(&dir,3,l.head(),challenge,&vk,&r));
+        for i in 0..209 {for bit in 0..8{
+            let mut b=r;b[i]^=1<<bit;assert!(!verify(&dir,3,l.head(),challenge,&vk,&b));
+        }}
+        assert!(!verify(&dir,3,l.head(),[8;32],&vk,&r));
+        assert!(!verify(&dir,3,l.head(),challenge,&SigningKey::from_bytes(&[8;32]).verifying_key(),&r));
+        assert!(!verify(&dir,2,l.head(),challenge,&vk,&r));
+        assert!(!verify(&dir,3,[0;32],challenge,&vk,&r));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
