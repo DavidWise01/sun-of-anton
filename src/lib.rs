@@ -3941,6 +3941,76 @@ pub mod semantic_consolidation {
             }).skip(offset).take(limit).collect())
         }
     }
+    // NEMESIS-048: bounded evidence graph over verified associative records.
+    // Observed = shared recorded source; inferred = two-edge path, not causation.
+    #[cfg(unix)]
+    #[derive(Clone,Debug,PartialEq,Eq)]
+    pub enum Relationship { Unknown, Observed{source:Head,left:(usize,usize),right:(usize,usize)}, Inferred{via:Head} }
+    #[cfg(unix)]
+    pub struct RelationGraph { nodes:Vec<Head>, edges:BTreeMap<(Head,Head),Relationship> }
+    #[cfg(unix)]
+    impl RelationGraph {
+        pub const MAX_NODES:usize=81;
+        pub const MAX_INPUT:usize=1311;
+        pub fn build(index:&AssociativeIndex,start:u64,end:u64)->Option<Self>{
+            let records=index.query(None,None,start,end,0,Self::MAX_INPUT)?;
+            if !index.query(None,None,start,end,Self::MAX_INPUT,1)?.is_empty(){return None}
+            let mut nodes=Vec::new();
+            let mut groups=BTreeMap::<Head,BTreeMap<Head,(usize,usize)>>::new();
+            for a in records {
+                let o=a.observation;
+                if !nodes.contains(&o.content){if nodes.len()>=Self::MAX_NODES{return None}nodes.push(o.content);}
+                groups.entry(o.source).or_default().entry(o.content).or_insert((a.batch,a.ordinal));
+            }
+            nodes.sort();
+            let mut edges=BTreeMap::new();
+            for (source,g) in groups {
+                let entries:Vec<_>=g.into_iter().collect();
+                for i in 0..entries.len(){for j in i+1..entries.len(){
+                    let (a,left)=entries[i];let(b,right)=entries[j];
+                    edges.entry((a,b)).or_insert(Relationship::Observed{source,left,right});
+                }}
+            }
+            Ok(Self{nodes,edges})
+        }
+        pub fn nodes(&self)->&[Head]{&self.nodes}
+        pub fn observed_count(&self)->usize{self.edges.len()}
+        fn direct(&self,a:Head,b:Head)->Option<&Relationship>{
+            if a<b{self.edges.get(&(a,b))}else if b<a{self.edges.get(&(b,a))}else{None}
+        }
+        pub fn relation(&self,a:Head,b:Head)->Relationship{
+            if a==b||!self.nodes.contains(&a)||!self.nodes.contains(&b){return Relationship::Unknown}
+            if let Some(r)=self.direct(a,b){return r.clone()}
+            for &via in &self.nodes{
+                if self.direct(a,via).is_some()&&self.direct(via,b).is_some(){return Relationship::Inferred{via}}
+            }
+            Relationship::Unknown
+        }
+    }
+    #[cfg(unix)]
+    #[test]fn bounded_relation_graph(){
+        use std::fs;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis048-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let root=[1;32];let mut a=Memory::new(root).unwrap();let mut m=Metabolism::new(360,[120;3]).unwrap();
+        for (content,source) in [(2,9),(3,9),(3,8),(4,8),(5,7)]{
+            a.receive(&mut m,Observation{content:[content;32],source:[source;32],tick:0}).unwrap();
+        }
+        for t in 1..=240{m.advance(t).unwrap();}
+        let r=a.preview(&m).unwrap();let pin=retain_and_consolidate(&dir,&mut a,&mut m,&r).unwrap();
+        let x=AssociativeIndex::build(&dir,root,1,pin).unwrap();
+        let g=RelationGraph::build(&x,0,239).unwrap();
+        assert_eq!(g.nodes().len(),4);assert_eq!(g.observed_count(),2);
+        assert!(matches!(g.relation([2;32],[3;32]),Relationship::Observed{source,left:(1,1),right:(1,2)} if source==[9;32]));
+        assert_eq!(g.relation([2;32],[4;32]),Relationship::Inferred{via:[3;32]});
+        assert_eq!(g.relation([4;32],[2;32]),Relationship::Inferred{via:[3;32]});
+        assert_eq!(g.relation([2;32],[5;32]),Relationship::Unknown);
+        assert_eq!(g.relation([2;32],[2;32]),Relationship::Unknown);
+        assert_eq!(g.relation([2;32],[6;32]),Relationship::Unknown);
+        assert_eq!(g.observed_count(),2);
+        assert!(RelationGraph::build(&x,2,1).is_none());
+        assert_eq!(RelationGraph::build(&x,1,239).unwrap().nodes().len(),0);
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[cfg(unix)]
     #[test]fn associative_recollection(){
         use std::fs;
