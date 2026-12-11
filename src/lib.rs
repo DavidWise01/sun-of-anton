@@ -4700,3 +4700,55 @@ pub mod alphabet_differential {
         assert!(observe(m.records(),genesis()).is_none());
     }
 }
+
+
+// PB-208E: read-only periodic neighborhood excitation.
+pub mod alphabet_excitation {
+    use crate::alphabet_nibbles::Frame;
+    use crate::alphabet_differential::between;
+    pub const CELLS:usize=208;
+    pub fn neighbors(i:usize)->Option<[usize;4]>{
+        if i>=CELLS{return None}
+        let a=i/8;let b=i%8;
+        Some([((a+25)%26)*8+b,((a+1)%26)*8+b,a*8+(b+7)%8,a*8+(b+1)%8])
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Excitation{pub temporal:i8,pub surrounding:u8,pub laplacian:i16}
+    pub fn observe(old:&Frame,new:&Frame)->[Excitation;CELLS]{
+        let d=between(old,new);
+        std::array::from_fn(|i|{
+            let ns=neighbors(i).unwrap();let temporal=d.signed[i];
+            let surrounding=ns.iter().map(|&j|d.signed[j].unsigned_abs()).sum();
+            let laplacian=ns.iter().map(|&j|d.signed[j] as i16).sum::<i16>()-4*temporal as i16;
+            Excitation{temporal,surrounding,laplacian}
+        })
+    }
+    #[test]fn pb208e_excitation(){
+        use crate::alphabet_nibbles::{set,snapshot,BYTES};
+        assert!(neighbors(208).is_none());
+        assert_eq!(neighbors(0),Some([200,8,7,1]));
+        assert_eq!(neighbors(207),Some([199,7,206,200]));
+        for i in 0..CELLS{
+            let ns=neighbors(i).unwrap();
+            assert_eq!(ns.iter().collect::<std::collections::BTreeSet<_>>().len(),4);
+            for j in ns{assert!(neighbors(j).unwrap().contains(&i));}
+            for v in 0u8..16{
+                let old=[0;BYTES];let mut new=old;set(&mut new,i,v);
+                let obs=observe(&old,&new);
+                for j in 0..CELLS{
+                    let adjacent=ns.contains(&j);
+                    assert_eq!(obs[j].temporal,if j==i{v as i8}else{0});
+                    assert_eq!(obs[j].surrounding,if adjacent{v}else{0});
+                    assert_eq!(obs[j].laplacian,if j==i{-4*v as i16}else if adjacent{v as i16}else{0});
+                }
+                assert_eq!(obs.iter().map(|x|x.laplacian as i32).sum::<i32>(),0);
+            }
+        }
+        for t in 1..=360{
+            let a=snapshot((t-1) as f64*0.01,0.05).unwrap();
+            let b=snapshot(t as f64*0.01,0.05).unwrap();
+            let obs=observe(&a,&b);
+            assert_eq!(obs.iter().map(|x|x.laplacian as i32).sum::<i32>(),0);
+        }
+    }
+}
