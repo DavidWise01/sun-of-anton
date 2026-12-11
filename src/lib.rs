@@ -2819,3 +2819,94 @@ pub mod semantic_checkpoint_succession {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-031: persistent signed checkpoint succession registry.
+// Trusted single writer; external retention and interrupted writes remain separate.
+#[cfg(unix)]
+pub mod semantic_checkpoint_registry {
+    use super::{semantic_checkpoint_succession::{self,Transition},semantic_convergence_checkpoint::Checkpoint,semantic_highwater::Pin};
+    use ed25519_dalek::VerifyingKey;
+    use std::{fs,io::{self,Read,Write},path::Path,collections::BTreeSet};
+    pub const SIZE:usize=672;
+    pub const LIMIT:usize=1024;
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"checkpoint registry mismatch")}
+    fn pin(b:&[u8])->io::Result<Pin>{
+        let count=u64::from_be_bytes(b[..8].try_into().map_err(|_|invalid())?);
+        if count>LIMIT as u64{return Err(invalid())}
+        Ok(Pin{count:count as usize,digest:b[8..40].try_into().map_err(|_|invalid())?})
+    }
+    pub fn read(dir:&Path,genesis:Pin,terminal:Pin,key:&VerifyingKey)->io::Result<Vec<[u8;SIZE]>>{
+        if genesis.count!=0||terminal.count>LIMIT{return Err(invalid())}
+        let mut entries=Vec::new();
+        for e in fs::read_dir(dir)?{
+            let e=e?;
+            if entries.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let name=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut raw=Vec::new();fs::File::open(e.path())?.take((SIZE+1) as u64).read_to_end(&mut raw)?;
+            let b:[u8;SIZE]=raw.try_into().map_err(|_|invalid())?;
+            entries.push((name,b));
+        }
+        if entries.len()!=terminal.count{return Err(invalid())}
+        entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut prev=genesis;let mut out=Vec::new();let mut challenges=BTreeSet::new();
+        for (i,(name,b)) in entries.into_iter().enumerate(){
+            if name!=format!("{:04}.dlw",i+1){return Err(invalid())}
+            let t:Transition=b[..248].try_into().map_err(|_|invalid())?;
+            let a:Checkpoint=b[248..].try_into().map_err(|_|invalid())?;
+            let old=pin(&t[8..48])?;let new=pin(&t[48..88])?;
+            if old!=prev||&a[..8]!=b"SOANEM27"||!semantic_checkpoint_succession::verify(old,new,&a,key,&t)||!challenges.insert(a[296..328].to_vec()){return Err(invalid())}
+            prev=new;out.push(b);
+        }
+        if prev!=terminal{return Err(invalid())}
+        Ok(out)
+    }
+    pub fn append(dir:&Path,genesis:Pin,old:Pin,new:Pin,key:&VerifyingKey,t:&Transition,a:&Checkpoint)->io::Result<()>{
+        let history=read(dir,genesis,old,key)?;
+        if &a[..8]!=b"SOANEM27"||!semantic_checkpoint_succession::verify(old,new,a,key,t)||history.iter().any(|b|b[544..576]==a[296..328]){return Err(invalid())}
+        let mut entry=[0u8;SIZE];entry[..248].copy_from_slice(t);entry[248..].copy_from_slice(a);
+        let path=dir.join(format!("{:04}.dlw",new.count));
+        let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&path)?;
+        f.write_all(&entry)?;f.sync_all()?;drop(f);fs::File::open(dir)?.sync_all()?;
+        let next=read(dir,genesis,new,key)?;
+        if next.len()!=history.len()+1||next[..history.len()]!=history[..]||next.last()!=Some(&entry){return Err(invalid())}
+        Ok(())
+    }
+    #[test]fn persistent_checkpoint_chain(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_retention,semantic_witness_highwater,semantic_witness_succession,semantic_witness_registry,semantic_convergence_checkpoint,semantic_checkpoint_highwater,semantic_succession::Ledger};
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis031-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let wd=base.join("witnesses");let wlog=base.join("wlog");let dir=base.join("checkpoints");let cl=base.join("clog");
+        for p in [&archive,&registry,&log,&wd,&wlog,&dir,&cl]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);let retainer=SigningKey::from_bytes(&[15;32]);let signer=SigningKey::from_bytes(&[16;32]);let custodian=SigningKey::from_bytes(&[20;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();let tk=retainer.verifying_key();let sk=signer.verifying_key();let ck=custodian.verifying_key();
+        let g=semantic_highwater::observe(&registry).unwrap();let wg=semantic_witness_highwater::observe(&wd).unwrap();
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (h,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,g,&authority).unwrap();
+        semantic_transition_registry::append(&log,g,g,h,&ak,&t,&r).unwrap();
+        let c=[12;32];let a=semantic_retention::acknowledge(&log,g,h,&ak,&witness,c).unwrap();
+        let (w,t)=semantic_witness_succession::advance(&wd,&log,g,h,&ak,&wk,c,&a,wg,&retainer).unwrap();
+        semantic_witness_registry::append(&wlog,wg,wg,w,&tk,&t,&a).unwrap();
+        let pins=[g,h,wg,w];let keys=[&ak,&wk,&tk];
+        let genesis=semantic_checkpoint_highwater::observe(&dir).unwrap();let mut old=genesis;
+        for c in [[17;32],[18;32]]{
+            let b=semantic_convergence_checkpoint::issue(&log,&wlog,pins,keys,c,&signer).unwrap();
+            let (new,t)=semantic_checkpoint_succession::advance(&dir,&log,&wlog,pins,keys,c,&sk,&b,old,&custodian).unwrap();
+            append(&cl,genesis,old,new,&ck,&t,&b).unwrap();
+            assert!(append(&cl,genesis,old,new,&ck,&t,&b).is_err());
+            old=new;
+        }
+        assert_eq!(read(&cl,genesis,old,&ck).unwrap().len(),2);
+        let path=cl.join("0002.dlw");let original=fs::read(&path).unwrap();
+        for i in 0..SIZE{for bit in 0..8{
+            let mut m=original.clone();m[i]^=1<<bit;fs::write(&path,m).unwrap();
+            assert!(read(&cl,genesis,old,&ck).is_err());
+        }}
+        fs::write(&path,&original).unwrap();assert_eq!(read(&cl,genesis,old,&ck).unwrap().len(),2);
+        assert!(read(&cl,genesis,old,&sk).is_err());
+        fs::remove_file(&path).unwrap();assert!(read(&cl,genesis,old,&ck).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
