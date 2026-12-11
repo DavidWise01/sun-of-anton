@@ -4510,3 +4510,38 @@ pub mod semantic_reflection {
         y.admit(Evidence{record:[4;32],mark:Mark::Contradict,..e}).unwrap();assert_eq!(y.reflect(2).unwrap(),b);
     }
 }
+
+
+// PB-208: sampled exact Taylor-Green Navier-Stokes benchmark on a flat torus.
+pub mod alphabet_torus {
+    pub const SECTORS:usize=26;
+    pub const LANES:usize=8;
+    pub const CELLS:usize=208;
+    pub const ROOT:u8=0;
+    pub const GATES:[u8;9]=[1,2,3,4,5,6,7,8,9];
+    pub fn label(i:usize)->Option<String>{
+        if i>=CELLS{return None}
+        let a=(b'A'+(i/LANES) as u8) as char;let b=a.to_ascii_lowercase();
+        Some(format!("{a}{b}{b}{a}:{}",i%LANES+1))
+    }
+    pub fn sample(i:usize,t:f64,nu:f64)->Option<[f64;4]>{
+        if i>=CELLS||!t.is_finite()||!nu.is_finite()||t<0.0||nu<0.0{return None}
+        let x=std::f64::consts::TAU*(i/LANES) as f64/26.0;
+        let y=std::f64::consts::TAU*(i%LANES) as f64/8.0;
+        let a=(-2.0*nu*t).exp();
+        Some([-x.cos()*y.sin()*a,x.sin()*y.cos()*a,
+            -( (2.0*x).cos()+(2.0*y).cos())*a*a/4.0,
+            2.0*x.cos()*y.cos()*a])
+    }
+    #[test]fn pb208_benchmark(){
+        let mut labels=std::collections::BTreeSet::new();
+        for i in 0..CELLS{assert!(labels.insert(label(i).unwrap()));}
+        assert_eq!(label(0).unwrap(),"AaaA:1");assert_eq!(label(207).unwrap(),"ZzzZ:8");
+        for tick in 0..=360{
+            let t=tick as f64*0.01;
+            let energy=(0..CELLS).map(|i|{let s=sample(i,t,0.05).unwrap();(s[0]*s[0]+s[1]*s[1])*0.5}).sum::<f64>()/CELLS as f64;
+            assert!((energy-0.25*(-0.2*t).exp()).abs()<1e-12);
+        }
+        assert!(sample(208,0.0,0.05).is_none());assert!(sample(0,-1.0,0.05).is_none());
+    }
+}
