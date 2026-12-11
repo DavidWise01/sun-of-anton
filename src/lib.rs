@@ -3152,3 +3152,78 @@ pub mod semantic_recursive_self {
         assert!(coordinates_valid(12,31,23,59,59,359,59,59));assert!(!coordinates_valid(12,31,23,59,59,360,59,59));
     }
 }
+
+
+// NEMESIS-035: 1311 append-only snapshot boxes for accepted self revisions.
+// In-memory commitment inventory; not a full machine snapshot or durable archive.
+pub mod semantic_snapshot_boxes {
+    use super::semantic_recursive_self::{Candidate,SelfModel};
+    use sha2::{Digest,Sha256};
+    pub const CAPACITY:usize=1311;
+    pub const SIZE:usize=224;
+    pub type Head=[u8;32];
+    pub type Snapshot=[u8;SIZE];
+    pub struct Boxes { identity:Head, root:Head, head:Head, boxes:Vec<Snapshot> }
+    impl Boxes {
+        pub fn new(identity:Head,root:Head)->Option<Self>{
+            if identity==[0;32]||root==[0;32]{return None}
+            let mut h=Sha256::new();h.update(b"SOABOX35");h.update(identity);h.update(root);
+            Some(Self{identity,root,head:h.finalize().into(),boxes:Vec::new()})
+        }
+        pub fn len(&self)->usize{self.boxes.len()}
+        pub fn head(&self)->Head{self.head}
+        pub fn get(&self,index:usize)->Option<&Snapshot>{self.boxes.get(index)}
+        pub fn capture(&mut self,model:&SelfModel)->Option<Head>{
+            let c=model.history().get(self.boxes.len())?;
+            if c.identity!=self.identity{return None}
+            self.append(c)
+        }
+        fn append(&mut self,c:&Candidate)->Option<Head>{
+            if self.boxes.len()>=CAPACITY||c.identity!=self.identity{return None}
+            if let Some(last)=self.boxes.last(){
+                if last[88..120]!=c.parent||u64::from_be_bytes(last[16..24].try_into().ok()?)>=c.tick{return None}
+            }
+            let mut b=[0u8;SIZE];b[..8].copy_from_slice(b"SOABOX35");
+            b[8..16].copy_from_slice(&((self.boxes.len()+1) as u64).to_be_bytes());
+            b[16..24].copy_from_slice(&c.tick.to_be_bytes());
+            b[24..56].copy_from_slice(&self.identity);
+            b[56..88].copy_from_slice(&c.parent);
+            b[88..120].copy_from_slice(&c.revision);
+            b[120..152].copy_from_slice(&c.evidence);
+            b[152..184].copy_from_slice(&self.root);
+            // 24 bytes for the three accepted metric values.
+            for i in 0..3{b[184+i*8..192+i*8].copy_from_slice(&c.measured[i].to_be_bytes());}
+            // Last 16 bytes are reserved zero; full predecessor digest is hashed externally.
+            let mut h=Sha256::new();h.update(b"SOABOX35");h.update(self.head);h.update(b);
+            self.head=h.finalize().into();self.boxes.push(b);Some(self.head)
+        }
+        pub fn verify(&self,retained:Head)->bool{
+            let Some(mut fresh)=Self::new(self.identity,self.root)else{return false};
+            if self.boxes.len()>CAPACITY{return false}
+            for (i,b) in self.boxes.iter().enumerate(){
+                if &b[..8]!=b"SOABOX35"||b[8..16]!=((i+1) as u64).to_be_bytes()||b[24..56]!=self.identity||b[152..184]!=self.root||b[208..]!=[0;16]{return false}
+                if i>0{let p=&self.boxes[i-1];if b[56..88]!=p[88..120]||b[16..24]<=p[16..24]{return false}}
+                let mut h=Sha256::new();h.update(b"SOABOX35");h.update(fresh.head);h.update(b);
+                fresh.head=h.finalize().into();
+            }
+            fresh.head==self.head&&self.head==retained
+        }
+    }
+    #[test]fn snapshot_boxes(){
+        use super::semantic_recursive_self::Relation;
+        let mut s=SelfModel::new([1;32],[2;32],[5;3]);
+        let mut b=Boxes::new([1;32],[9;32]).unwrap();
+        assert!(b.capture(&s).is_none());
+        let c=Candidate{identity:[1;32],parent:[2;32],revision:[3;32],tick:1,baseline:[5;3],measured:[6,5,5],evidence:[4;32],relation:Relation::Same,mirror_only:false,approved:true};
+        s.admit(c).unwrap();let h=b.capture(&s).unwrap();
+        assert_eq!(b.len(),1);assert!(b.verify(h));assert!(b.capture(&s).is_none());
+        assert!(b.get(1).is_none());assert!(!b.verify([0;32]));
+        let original=*b.get(0).unwrap();
+        for i in 0..SIZE{for bit in 0..8{b.boxes[0]=original;b.boxes[0][i]^=1<<bit;assert!(!b.verify(h));}}
+        b.boxes[0]=original;assert!(b.verify(h));
+        // Synthetic capacity fixture tests the box inventory independently of SelfModel's 1024 limit.
+        let mut full=Boxes::new([1;32],[9;32]).unwrap();let mut prev=[2;32];
+        for i in 0..CAPACITY{let mut n=c;n.parent=prev;n.revision=[0;32];n.revision[..8].copy_from_slice(&((i+3) as u64).to_be_bytes());n.tick=(i+1) as u64;full.append(&n).unwrap();prev=n.revision;}
+        assert_eq!(full.len(),CAPACITY);assert!(full.verify(full.head()));assert!(full.append(&c).is_none());
+    }
+}
