@@ -2747,3 +2747,75 @@ pub mod semantic_checkpoint_highwater {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-030: signed checkpoint highwater succession.
+// Trusted single writer; signature and external pin retention are separate.
+#[cfg(unix)]
+pub mod semantic_checkpoint_succession {
+    use super::{semantic_checkpoint_highwater,semantic_highwater::Pin,semantic_convergence_checkpoint::Checkpoint,semantic_succession::Head};
+    use ed25519_dalek::{SigningKey,VerifyingKey,Signature,Signer};
+    use sha2::{Digest,Sha256};
+    use std::{io,path::Path};
+    pub type Transition=[u8;248];
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"checkpoint succession mismatch")}
+    fn body(old:Pin,new:Pin,b:&Checkpoint,key:&VerifyingKey)->Option<Transition>{
+        if old.count>=1024||new.count!=old.count+1||new.digest==old.digest{return None}
+        let mut t=[0u8;248];t[..8].copy_from_slice(b"SOANEM30");
+        t[8..16].copy_from_slice(&(old.count as u64).to_be_bytes());
+        t[16..48].copy_from_slice(&old.digest);
+        t[48..56].copy_from_slice(&(new.count as u64).to_be_bytes());
+        t[56..88].copy_from_slice(&new.digest);
+        t[88..120].copy_from_slice(&b[296..328]);
+        t[120..152].copy_from_slice(&Sha256::digest(b));
+        t[152..184].copy_from_slice(key.as_bytes());Some(t)
+    }
+    pub fn advance(dir:&Path,original:&Path,witnesses:&Path,pins:[Pin;4],keys:[&VerifyingKey;3],challenge:Head,signer:&VerifyingKey,b:&Checkpoint,old:Pin,custodian:&SigningKey)->io::Result<(Pin,Transition)>{
+        let key=custodian.verifying_key();
+        if &key==signer||keys.iter().any(|k|*k==&key){return Err(invalid())}
+        let history=super::semantic_transition_registry::read(original,pins[0],pins[1],keys[0])?;
+        if history.iter().any(|e|&e[361..393]==key.as_bytes()){return Err(invalid())}
+        let new=semantic_checkpoint_highwater::admit(dir,original,witnesses,pins,keys,challenge,signer,b,old)?;
+        let mut t=body(old,new,b,&key).ok_or_else(invalid)?;
+        let sig=custodian.sign(&t[..184]);t[184..].copy_from_slice(&sig.to_bytes());Ok((new,t))
+    }
+    pub fn verify(old:Pin,new:Pin,b:&Checkpoint,key:&VerifyingKey,t:&Transition)->bool{
+        let Some(expected)=body(old,new,b,key)else{return false};
+        if expected[..184]!=t[..184]{return false}
+        let sig=Signature::from_bytes(t[184..].try_into().expect("fixed signature"));
+        key.verify_strict(&t[..184],&sig).is_ok()
+    }
+    #[test]fn signed_checkpoint_transition(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_retention,semantic_witness_highwater,semantic_witness_succession,semantic_witness_registry,semantic_convergence_checkpoint,semantic_succession::Ledger};
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis030-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let wd=base.join("witnesses");let wlog=base.join("wlog");let dir=base.join("checkpoints");
+        for p in [&archive,&registry,&log,&wd,&wlog,&dir]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);let retainer=SigningKey::from_bytes(&[15;32]);let signer=SigningKey::from_bytes(&[16;32]);let custodian=SigningKey::from_bytes(&[20;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();let tk=retainer.verifying_key();let sk=signer.verifying_key();let ck=custodian.verifying_key();
+        let g=semantic_highwater::observe(&registry).unwrap();let wg=semantic_witness_highwater::observe(&wd).unwrap();
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (h,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,g,&authority).unwrap();
+        semantic_transition_registry::append(&log,g,g,h,&ak,&t,&r).unwrap();
+        let c=[12;32];let a=semantic_retention::acknowledge(&log,g,h,&ak,&witness,c).unwrap();
+        let (w,t)=semantic_witness_succession::advance(&wd,&log,g,h,&ak,&wk,c,&a,wg,&retainer).unwrap();
+        semantic_witness_registry::append(&wlog,wg,wg,w,&tk,&t,&a).unwrap();
+        let pins=[g,h,wg,w];let keys=[&ak,&wk,&tk];let c=[17;32];
+        let b=semantic_convergence_checkpoint::issue(&log,&wlog,pins,keys,c,&signer).unwrap();
+        let old=semantic_checkpoint_highwater::observe(&dir).unwrap();
+        for k in [&recovery,&authority,&witness,&retainer,&signer]{assert!(advance(&dir,&log,&wlog,pins,keys,c,&sk,&b,old,k).is_err());}
+        assert_eq!(semantic_checkpoint_highwater::observe(&dir).unwrap(),old);
+        let (new,t)=advance(&dir,&log,&wlog,pins,keys,c,&sk,&b,old,&custodian).unwrap();
+        assert!(verify(old,new,&b,&ck,&t));
+        for i in 0..248{for bit in 0..8{let mut m=t;m[i]^=1<<bit;assert!(!verify(old,new,&b,&ck,&m));}}
+        assert!(!verify(new,old,&b,&ck,&t));
+        assert!(!verify(old,new,&b,&sk,&t));
+        let mut m=b;m[423]^=1;assert!(!verify(old,new,&m,&ck,&t));
+        assert!(advance(&dir,&log,&wlog,pins,keys,c,&sk,&b,old,&custodian).is_err());
+        assert!(advance(&dir,&log,&wlog,pins,keys,c,&sk,&b,new,&custodian).is_err());
+        assert_eq!(semantic_checkpoint_highwater::observe(&dir).unwrap(),new);
+        fs::remove_dir_all(base).unwrap();
+    }
+}
