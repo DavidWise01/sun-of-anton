@@ -3086,3 +3086,69 @@ pub mod semantic_triadic {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-034: bounded recursive self-improvement policy model.
+// No autonomous code modification, permissions changes, or external actions.
+pub mod semantic_recursive_self {
+    pub const LIMIT:usize=1024;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Relation { Same, Other, Unknown }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Candidate {
+        pub identity:[u8;32], pub parent:[u8;32], pub revision:[u8;32],
+        pub tick:u64, pub baseline:[u64;3], pub measured:[u64;3],
+        pub evidence:[u8;32], pub relation:Relation,
+        pub mirror_only:bool, pub approved:bool,
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Denial { Identity, Parent, Time, Evidence, Regression, NoGain, Relation, Approval, Capacity, Duplicate }
+    pub struct SelfModel { identity:[u8;32], revision:[u8;32], tick:u64, scores:[u64;3], history:Vec<Candidate> }
+    impl SelfModel {
+        pub fn new(identity:[u8;32],revision:[u8;32],scores:[u64;3])->Self{Self{identity,revision,tick:0,scores,history:Vec::new()}}
+        pub fn history(&self)->&[Candidate]{&self.history}
+        pub fn revision(&self)->[u8;32]{self.revision}
+        pub fn evaluate(&self,c:&Candidate)->Result<(),Denial>{
+            if self.history.len()>=LIMIT{return Err(Denial::Capacity)}
+            if c.identity!=self.identity{return Err(Denial::Identity)}
+            if c.parent!=self.revision{return Err(Denial::Parent)}
+            if c.tick<=self.tick{return Err(Denial::Time)}
+            if c.evidence==[0;32]{return Err(Denial::Evidence)}
+            if c.baseline!=self.scores||c.measured.iter().zip(self.scores).any(|(a,b)|*a<b){return Err(Denial::Regression)}
+            if c.measured==self.scores{return Err(Denial::NoGain)}
+            if c.relation!=Relation::Same||c.mirror_only{return Err(Denial::Relation)}
+            if !c.approved{return Err(Denial::Approval)}
+            if c.revision==[0;32]||c.revision==self.revision||self.history.iter().any(|h|h.revision==c.revision||h.parent==c.revision){return Err(Denial::Duplicate)}
+            Ok(())
+        }
+        pub fn admit(&mut self,c:Candidate)->Result<(),Denial>{
+            self.evaluate(&c)?;self.revision=c.revision;self.tick=c.tick;self.scores=c.measured;self.history.push(c);Ok(())
+        }
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Phase { PastLives, PresentReads, FutureWrites }
+    pub fn phase(tick:u64)->Phase{match tick%3{0=>Phase::PastLives,1=>Phase::PresentReads,_=>Phase::FutureWrites}}
+    // Angular coordinates are not elapsed time; only canonical sexagesimal ranges are checked.
+    pub fn coordinates_valid(month:u8,day:u8,hour:u8,minute:u8,second:u8,degree:u16,arcminute:u8,arcsecond:u8)->bool{
+        (1..=12).contains(&month)&&(1..=31).contains(&day)&&hour<24&&minute<60&&second<60&&degree<360&&arcminute<60&&arcsecond<60
+    }
+    #[test]fn bounded_improvement(){
+        let mut s=SelfModel::new([1;32],[2;32],[5,5,5]);
+        let c=Candidate{identity:[1;32],parent:[2;32],revision:[3;32],tick:1,baseline:[5;3],measured:[6,5,5],evidence:[4;32],relation:Relation::Same,mirror_only:false,approved:true};
+        let mut m=c;m.identity=[9;32];assert_eq!(s.admit(m),Err(Denial::Identity));
+        let mut m=c;m.parent=[9;32];assert_eq!(s.admit(m),Err(Denial::Parent));
+        let mut m=c;m.tick=0;assert_eq!(s.admit(m),Err(Denial::Time));
+        let mut m=c;m.evidence=[0;32];assert_eq!(s.admit(m),Err(Denial::Evidence));
+        let mut m=c;m.measured=[7,4,5];assert_eq!(s.admit(m),Err(Denial::Regression));
+        let mut m=c;m.measured=[5;3];assert_eq!(s.admit(m),Err(Denial::NoGain));
+        let mut m=c;m.relation=Relation::Other;assert_eq!(s.admit(m),Err(Denial::Relation));
+        let mut m=c;m.relation=Relation::Unknown;assert_eq!(s.admit(m),Err(Denial::Relation));
+        let mut m=c;m.mirror_only=true;assert_eq!(s.admit(m),Err(Denial::Relation));
+        let mut m=c;m.approved=false;assert_eq!(s.admit(m),Err(Denial::Approval));
+        let mut m=c;m.revision=[2;32];assert_eq!(s.admit(m),Err(Denial::Duplicate));
+        assert!(s.history().is_empty());assert!(s.admit(c).is_ok());assert_eq!(s.revision(),[3;32]);
+        assert_eq!(s.history(),&[c]);assert!(s.admit(c).is_err());
+        assert_eq!(phase(0),Phase::PastLives);assert_eq!(phase(1),Phase::PresentReads);assert_eq!(phase(2),Phase::FutureWrites);assert_eq!(phase(3),Phase::PastLives);
+        assert!(coordinates_valid(12,31,23,59,59,359,59,59));assert!(!coordinates_valid(12,31,23,59,59,360,59,59));
+    }
+}
