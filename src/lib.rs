@@ -3701,3 +3701,78 @@ pub mod semantic_homeostasis {
         }}
     }
 }
+
+
+// NEMESIS-043: deterministic metabolic credits and phase-local admission.
+// Credits are abstract accounting units, not measured CPU time or energy.
+pub mod semantic_metabolism {
+    pub const PERIOD:u64=360;
+    pub const PHASE_TICKS:u64=120;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Phase { Learn, Work, Repair }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Operation { Receive, Evaluate, Express, Consolidate, Snapshot }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Denial { Allocation, Phase, Budget, Time, ZeroCost }
+    pub fn phase(tick:u64)->Phase {
+        match (tick%PERIOD)/PHASE_TICKS {0=>Phase::Learn,1=>Phase::Work,_=>Phase::Repair}
+    }
+    pub fn permits(p:Phase,op:Operation)->bool{
+        match p{
+            Phase::Learn=>matches!(op,Operation::Receive|Operation::Evaluate),
+            Phase::Work=>matches!(op,Operation::Receive|Operation::Evaluate|Operation::Express),
+            Phase::Repair=>matches!(op,Operation::Evaluate|Operation::Consolidate|Operation::Snapshot),
+        }
+    }
+    pub struct Metabolism { allocation:[u64;3], spent:[u64;3], ceiling:u64, tick:u64 }
+    impl Metabolism{
+        pub fn new(ceiling:u64,allocation:[u64;3])->Result<Self,Denial>{
+            let sum=allocation.iter().try_fold(0u64,|a,b|a.checked_add(*b)).ok_or(Denial::Allocation)?;
+            if sum>ceiling||allocation.contains(&0){return Err(Denial::Allocation)}
+            Ok(Self{allocation,spent:[0;3],ceiling,tick:0})
+        }
+        pub fn tick(&self)->u64{self.tick}
+        pub fn remaining(&self)->[u64;3]{std::array::from_fn(|i|self.allocation[i]-self.spent[i])}
+        pub fn unspent(&self)->u64{self.ceiling-self.spent.iter().sum::<u64>()}
+        pub fn advance(&mut self,tick:u64)->Result<(),Denial>{
+            if tick<=self.tick||self.tick.checked_add(1)!=Some(tick){return Err(Denial::Time)}
+            if tick/PERIOD!=self.tick/PERIOD{self.spent=[0;3];}
+            self.tick=tick;Ok(())
+        }
+        pub fn charge(&mut self,op:Operation,cost:u64)->Result<(),Denial>{
+            if cost==0{return Err(Denial::ZeroCost)}
+            let p=phase(self.tick);
+            if !permits(p,op){return Err(Denial::Phase)}
+            let i=((self.tick%PERIOD)/PHASE_TICKS) as usize;
+            let next=self.spent[i].checked_add(cost).ok_or(Denial::Budget)?;
+            if next>self.allocation[i]{return Err(Denial::Budget)}
+            self.spent[i]=next;Ok(())
+        }
+    }
+    #[test]fn bounded_metabolism(){
+        for t in 0..360{assert_eq!(phase(t),[Phase::Learn,Phase::Work,Phase::Repair][(t/120) as usize]);}
+        assert_eq!(phase(360),Phase::Learn);
+        assert!(Metabolism::new(360,[120,120,121]).is_err());
+        assert!(Metabolism::new(u64::MAX,[u64::MAX,1,1]).is_err());
+        assert!(Metabolism::new(360,[180,180,0]).is_err());
+        let mut m=Metabolism::new(360,[120;3]).unwrap();
+        assert_eq!(m.charge(Operation::Snapshot,1),Err(Denial::Phase));
+        assert_eq!(m.charge(Operation::Receive,0),Err(Denial::ZeroCost));
+        m.charge(Operation::Receive,120).unwrap();
+        assert_eq!(m.charge(Operation::Receive,1),Err(Denial::Budget));
+        assert_eq!(m.remaining(),[0,120,120]);
+        assert_eq!(m.advance(120),Err(Denial::Time));
+        for t in 1..=120{m.advance(t).unwrap();}
+        m.charge(Operation::Express,120).unwrap();
+        assert_eq!(m.charge(Operation::Express,1),Err(Denial::Budget));
+        assert_eq!(m.remaining(),[0,0,120]);
+        for t in 121..=240{m.advance(t).unwrap();}
+        assert_eq!(m.charge(Operation::Receive,1),Err(Denial::Phase));
+        m.charge(Operation::Consolidate,119).unwrap();m.charge(Operation::Snapshot,1).unwrap();
+        assert_eq!(m.unspent(),0);
+        assert_eq!(m.charge(Operation::Snapshot,1),Err(Denial::Budget));
+        for t in 241..=360{m.advance(t).unwrap();}
+        assert_eq!(m.remaining(),[120;3]);assert_eq!(m.unspent(),360);
+        assert_eq!(m.tick(),360);
+    }
+}
