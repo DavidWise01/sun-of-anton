@@ -4266,6 +4266,76 @@ pub mod semantic_reflection {
         let y=restore(dir,x.hypothesis,r.ordinal,r.digest)?;
         if y.history()!=x.history(){return Err(invalid())}Ok(())
     }
+    // NEMESIS-052: stage outside the strict revision inventory; trusted single writer.
+    #[cfg(unix)]
+    pub fn recover_revision(dir:&std::path::Path,stage:&std::path::Path,hypothesis:Head,count:usize,old:Head,next:Head)->std::io::Result<()>{
+        use std::{fs,io::Read};
+        if count==0||count>LIMIT||stage.parent()==Some(dir){return Err(invalid())}
+        let dest=dir.join(format!("{:04}.dlw",count));
+        let read=|p:&std::path::Path|->std::io::Result<Vec<u8>>{
+            if !fs::symlink_metadata(p)?.is_file(){return Err(invalid())}
+            let mut b=Vec::new();fs::File::open(p)?.take((MAX_FILE+1) as u64).read_to_end(&mut b)?;
+            if b.len()<144||b.len()>MAX_FILE||&b[..8]!=b"SOAREF51"||b[8..40]!=hypothesis||b[40..48]!=(count as u64).to_be_bytes()||b[56..88]!=old||b[88..120]!=next{return Err(invalid())}Ok(b)
+        };
+        let staged=match fs::symlink_metadata(stage){Ok(_)=>Some(read(stage)?),Err(e) if e.kind()==std::io::ErrorKind::NotFound=>None,Err(e)=>return Err(e)};
+        match fs::symlink_metadata(&dest){
+            Ok(_)=>{let b=read(&dest)?;if staged.as_ref().map_or(false,|s|s!=&b){return Err(invalid())}},
+            Err(e) if e.kind()==std::io::ErrorKind::NotFound=>{
+                let b=staged.as_ref().ok_or_else(invalid)?;
+                let mut x=restore(dir,hypothesis,count-1,old)?;
+                let tick=u64::from_be_bytes(b[48..56].try_into().unwrap());
+                if (b.len()-144)%65!=0{return Err(invalid())}
+                let old_records:std::collections::BTreeMap<_,_>=x.inventory.evidence().map(|e|(e.record,*e)).collect();
+                for row in b[144..].chunks_exact(65){
+                    let record:Head=row[..32].try_into().unwrap();let source:Head=row[32..64].try_into().unwrap();
+                    let mark=match row[64]{0=>Mark::Contradict,1=>Mark::Unresolved,2=>Mark::Support,_=>return Err(invalid())};
+                    let e=Evidence{hypothesis,record,source,mark};
+                    if let Some(prior)=old_records.get(&record){if prior!=&e{return Err(invalid())}}
+                    else{x.admit(e).map_err(|_|invalid())?;}
+                }
+                x.reflect(tick).map_err(|_|invalid())?;
+                if x.head()!=next||encode(&x).as_deref()!=Some(b.as_slice()){return Err(invalid())}
+                fs::File::open(stage)?.sync_all()?;fs::hard_link(stage,&dest)?;
+            },
+            Err(e)=>return Err(e)
+        }
+        restore(dir,hypothesis,count,next)?;
+        fs::File::open(&dest)?.sync_all()?;fs::File::open(dir)?.sync_all()?;
+        if staged.is_some(){fs::remove_file(stage)?;fs::File::open(stage.parent().ok_or_else(invalid)?)?.sync_all()?;}
+        Ok(())
+    }
+    #[cfg(unix)]
+    pub fn publish_revision(dir:&std::path::Path,stage:&std::path::Path,x:&Reflection,old:Head)->std::io::Result<()>{
+        use std::{fs,io::Write};
+        let r=x.history.last().ok_or_else(invalid)?;
+        if r.previous!=old||stage.parent()==Some(dir){return Err(invalid())}
+        restore(dir,x.hypothesis,r.ordinal-1,old)?;
+        let b=encode(x).ok_or_else(invalid)?;
+        let mut f=fs::OpenOptions::new().write(true).create_new(true).open(stage)?;
+        f.write_all(&b)?;f.sync_all()?;fs::File::open(stage.parent().ok_or_else(invalid)?)?.sync_all()?;
+        recover_revision(dir,stage,x.hypothesis,r.ordinal,old,r.digest)
+    }
+    #[cfg(unix)]
+    #[test]fn reflective_regeneration(){
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis052-{}",std::process::id()));fs::create_dir(&base).unwrap();
+        let dir=base.join("archive");fs::create_dir(&dir).unwrap();let stage=base.join("revision.stage");
+        let hypothesis=[1;32];let mut x=Reflection::new(hypothesis).unwrap();let root=x.head();
+        let e=Evidence{hypothesis,record:[2;32],source:[3;32],mark:Mark::Support};
+        x.admit(e).unwrap();let a=x.reflect(1).unwrap();publish_revision(&dir,&stage,&x,root).unwrap();
+        assert!(!stage.exists());assert_eq!(restore(&dir,hypothesis,1,a).unwrap().history(),x.history());
+        x.admit(Evidence{record:[4;32],mark:Mark::Contradict,..e}).unwrap();let b=x.reflect(2).unwrap();
+        assert!(recover_revision(&dir,&stage,hypothesis,2,a,b).is_err());
+        let raw=encode(&x).unwrap();fs::write(&stage,&raw[..100]).unwrap();
+        assert!(recover_revision(&dir,&stage,hypothesis,2,a,b).is_err());assert!(!dir.join("0002.dlw").exists());
+        fs::write(&stage,&raw).unwrap();recover_revision(&dir,&stage,hypothesis,2,a,b).unwrap();
+        assert!(!stage.exists());assert_eq!(restore(&dir,hypothesis,2,b).unwrap().history(),x.history());
+        assert!(recover_revision(&dir,&stage,hypothesis,2,a,b).is_ok());
+        let mut bad=raw.clone();bad[144]^=1;fs::write(&stage,bad).unwrap();
+        assert!(recover_revision(&dir,&stage,hypothesis,2,a,b).is_err());assert_eq!(fs::read(dir.join("0002.dlw")).unwrap(),raw);
+        fs::write(&stage,&raw).unwrap();recover_revision(&dir,&stage,hypothesis,2,a,b).unwrap();assert!(!stage.exists());
+        fs::remove_dir_all(base).unwrap();
+    }
     #[cfg(unix)]
     #[test]fn persistent_reflection_readback(){
         use std::fs;
