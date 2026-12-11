@@ -3892,6 +3892,84 @@ pub mod semantic_consolidation {
         }
         if head!=pin{return Err(invalid())}Ok(out)
     }
+    // NEMESIS-047: bounded associative queries over independently verified records.
+    // Queries are exact digest matches, not semantic inference or source authentication.
+    #[cfg(unix)]
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Association {pub batch:usize,pub ordinal:usize,pub observation:Observation}
+    #[cfg(unix)]
+    pub struct AssociativeIndex {records:Vec<Association>,content:BTreeMap<Head,Vec<usize>>,source:BTreeMap<Head,Vec<usize>>}
+    #[cfg(unix)]
+    impl AssociativeIndex {
+        pub const MAX_RESULTS:usize=1311;
+        pub fn build(dir:&std::path::Path,root:Head,count:usize,pin:Head)->std::io::Result<Self>{
+            use std::{fs,io::{self,Read}};
+            let invalid=||io::Error::new(io::ErrorKind::InvalidData,"associative archive mismatch");
+            let receipts=recollect(dir,root,count,pin)?;
+            let mut index=Self{records:Vec::new(),content:BTreeMap::new(),source:BTreeMap::new()};
+            for (i,r) in receipts.iter().enumerate(){
+                let path=dir.join(format!("{:04}.dlw",i+1));
+                if !fs::symlink_metadata(&path)?.is_file(){return Err(invalid())}
+                let mut b=Vec::new();fs::File::open(path)?.take((97+72*LIMIT) as u64).read_to_end(&mut b)?;
+                if b.len()!=96+72*r.count||&b[..8]!=b"SOAMEM45"||b[8..16]!=(r.count as u64).to_be_bytes()||b[16..24]!=(r.unique as u64).to_be_bytes()||b[24..32]!=r.tick.to_be_bytes()||b[32..64]!=r.previous||b[64..96]!=r.digest{return Err(invalid())}
+                // Recompute the same receipt from the exact bytes used to build the index.
+                let mut h=Sha256::new();h.update(b"SOACON44");h.update(r.previous);h.update(r.tick.to_be_bytes());h.update((r.count as u64).to_be_bytes());
+                let mut counts=BTreeMap::<Head,u64>::new();
+                for (j,o) in b[96..].chunks_exact(72).enumerate(){
+                    let content:Head=o[..32].try_into().unwrap();let source:Head=o[32..64].try_into().unwrap();let tick=u64::from_be_bytes(o[64..].try_into().unwrap());
+                    h.update(o);*counts.entry(content).or_default()+=1;
+                    let pos=index.records.len();index.records.push(Association{batch:i+1,ordinal:j+1,observation:Observation{content,source,tick}});
+                    index.content.entry(content).or_default().push(pos);index.source.entry(source).or_default().push(pos);
+                }
+                h.update((counts.len() as u64).to_be_bytes());for(k,v)in counts{h.update(k);h.update(v.to_be_bytes());}
+                let digest:Head=h.finalize().into();if digest!=r.digest{return Err(invalid())}
+            }
+            Ok(index)
+        }
+        pub fn len(&self)->usize{self.records.len()}
+        // Ordered, paginated intersection of optional exact content/source and inclusive time interval.
+        pub fn query(&self,content:Option<Head>,source:Option<Head>,start:u64,end:u64,offset:usize,limit:usize)->Option<Vec<Association>>{
+            if start>end||limit==0||limit>Self::MAX_RESULTS{return None}
+            let candidates:Box<dyn Iterator<Item=usize>+'_>=match (content,source){
+                (Some(c),_)=>Box::new(self.content.get(&c).into_iter().flatten().copied()),
+                (None,Some(s))=>Box::new(self.source.get(&s).into_iter().flatten().copied()),
+                (None,None)=>Box::new(0..self.records.len()),
+            };
+            Some(candidates.map(|i|self.records[i]).filter(|a|{
+                let o=a.observation;
+                content.map_or(true,|c|c==o.content)&&source.map_or(true,|s|s==o.source)&&o.tick>=start&&o.tick<=end
+            }).skip(offset).take(limit).collect())
+        }
+    }
+    #[cfg(unix)]
+    #[test]fn associative_recollection(){
+        use std::fs;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis047-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let root=[1;32];let mut a=Memory::new(root).unwrap();let mut m=Metabolism::new(360,[120;3]).unwrap();
+        let genesis=a.head();assert_eq!(AssociativeIndex::build(&dir,root,0,genesis).unwrap().len(),0);
+        a.receive(&mut m,Observation{content:[2;32],source:[3;32],tick:0}).unwrap();
+        m.advance(1).unwrap();
+        a.receive(&mut m,Observation{content:[2;32],source:[4;32],tick:1}).unwrap();
+        a.receive(&mut m,Observation{content:[5;32],source:[3;32],tick:1}).unwrap();
+        for t in 2..=240{m.advance(t).unwrap();}
+        let r=a.preview(&m).unwrap();let pin=retain_and_consolidate(&dir,&mut a,&mut m,&r).unwrap();
+        let x=AssociativeIndex::build(&dir,root,1,pin).unwrap();
+        assert_eq!(x.len(),3);
+        assert_eq!(x.query(Some([2;32]),None,0,1,0,10).unwrap().len(),2);
+        assert_eq!(x.query(None,Some([3;32]),0,1,0,10).unwrap().len(),2);
+        let y=x.query(Some([2;32]),Some([4;32]),1,1,0,10).unwrap();assert_eq!(y.len(),1);assert_eq!(y[0].ordinal,2);
+        assert_eq!(x.query(None,None,1,1,0,10).unwrap().len(),2);
+        assert_eq!(x.query(None,None,0,1,1,1).unwrap()[0].ordinal,2);
+        assert!(x.query(Some([9;32]),None,0,1,0,10).unwrap().is_empty());
+        assert!(x.query(None,None,2,1,0,10).is_none());
+        assert!(x.query(None,None,0,1,0,0).is_none());
+        assert!(x.query(None,None,0,1,0,1312).is_none());
+        assert!(AssociativeIndex::build(&dir,root,1,genesis).is_err());
+        let p=dir.join("0001.dlw");let raw=fs::read(&p).unwrap();let mut bad=raw.clone();bad[96]^=1;fs::write(&p,bad).unwrap();
+        assert!(AssociativeIndex::build(&dir,root,1,pin).is_err());
+        fs::write(&p,raw).unwrap();assert_eq!(AssociativeIndex::build(&dir,root,1,pin).unwrap().len(),3);
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[cfg(unix)]
     #[test]fn recollection_exact_archive(){
         use std::fs;
