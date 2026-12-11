@@ -3302,3 +3302,76 @@ pub mod semantic_snapshot_persistence {
         fs::remove_dir_all(dir).unwrap();
     }
 }
+
+
+// NEMESIS-037: epigenetic expression model, not biological simulation.
+// Immutable genotype, bounded regulatory marks, observable expression.
+// No autonomous code modification or authority escalation.
+pub mod semantic_epigenetic {
+    use sha2::{Digest,Sha256};
+    pub type Head=[u8;32];
+    pub const CELLS:usize=9;
+    pub const LIMIT:usize=1311;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Mark { Repress, Neutral, Enhance }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Denial { Identity, Parent, Time, Evidence, Approval, Capacity, NoChange, Regression }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Proposal { pub genotype:Head,pub parent:Head,pub tick:u64,pub marks:[Mark;CELLS],pub evidence:Head,pub measured:[u64;3],pub approved:bool }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Snapshot { pub proposal:Proposal,pub head:Head,pub expression:[u8;CELLS] }
+    pub struct Epigenome { genotype:Head,head:Head,enabled:[bool;CELLS],marks:[Mark;CELLS],scores:[u64;3],tick:u64,history:Vec<Snapshot> }
+    impl Epigenome {
+        pub fn new(identity:Head,root:Head,enabled:[bool;CELLS],scores:[u64;3])->Option<Self>{
+            if identity==[0;32]||root==[0;32]{return None}
+            let mut h=Sha256::new();h.update(b"SOAGEN37");h.update(identity);h.update(root);
+            for b in enabled{h.update([b as u8]);}for s in scores{h.update(s.to_be_bytes());}
+            let genotype:Head=h.finalize().into();
+            Some(Self{genotype,head:genotype,enabled,marks:[Mark::Neutral;CELLS],scores,tick:0,history:Vec::new()})
+        }
+        pub fn genotype(&self)->Head{self.genotype}
+        pub fn head(&self)->Head{self.head}
+        pub fn history(&self)->&[Snapshot]{&self.history}
+        fn express(&self,marks:[Mark;CELLS])->[u8;CELLS]{
+            std::array::from_fn(|i|if !self.enabled[i]{0}else{match marks[i]{Mark::Repress=>0,Mark::Neutral=>1,Mark::Enhance=>2}})
+        }
+        pub fn expression(&self)->[u8;CELLS]{self.express(self.marks)}
+        pub fn admit(&mut self,p:Proposal)->Result<Head,Denial>{
+            if self.history.len()>=LIMIT{return Err(Denial::Capacity)}
+            if p.genotype!=self.genotype{return Err(Denial::Identity)}
+            if p.parent!=self.head{return Err(Denial::Parent)}
+            if p.tick<=self.tick{return Err(Denial::Time)}
+            if p.evidence==[0;32]{return Err(Denial::Evidence)}
+            if !p.approved{return Err(Denial::Approval)}
+            if p.measured.iter().zip(self.scores).any(|(a,b)|*a<b){return Err(Denial::Regression)}
+            if p.marks==self.marks||self.express(p.marks)==self.expression()||p.measured==self.scores{return Err(Denial::NoChange)}
+            let expression=self.express(p.marks);
+            let mut h=Sha256::new();h.update(b"SOAEPI37");h.update(self.genotype);h.update(self.head);h.update(p.tick.to_be_bytes());h.update(p.evidence);
+            for m in p.marks{h.update([match m{Mark::Repress=>0,Mark::Neutral=>1,Mark::Enhance=>2}]);}
+            for s in p.measured{h.update(s.to_be_bytes());}h.update(expression);
+            let head=h.finalize().into();self.history.push(Snapshot{proposal:p,head,expression});self.head=head;self.marks=p.marks;self.tick=p.tick;self.scores=p.measured;Ok(head)
+        }
+    }
+    #[test]fn epigenetic_regulation(){
+        let mut enabled=[true;9];enabled[8]=false;
+        let mut e=Epigenome::new([1;32],[2;32],enabled,[5;3]).unwrap();let g=e.genotype();let initial=e.head();
+        assert_eq!(e.expression(),[1,1,1,1,1,1,1,1,0]);
+        let mut marks=[Mark::Neutral;9];marks[0]=Mark::Enhance;marks[8]=Mark::Enhance;
+        let p=Proposal{genotype:g,parent:initial,tick:1,marks,evidence:[3;32],measured:[6,5,5],approved:true};
+        let mut q=p;q.genotype=[0;32];assert_eq!(e.admit(q),Err(Denial::Identity));
+        let mut q=p;q.parent=[0;32];assert_eq!(e.admit(q),Err(Denial::Parent));
+        let mut q=p;q.tick=0;assert_eq!(e.admit(q),Err(Denial::Time));
+        let mut q=p;q.evidence=[0;32];assert_eq!(e.admit(q),Err(Denial::Evidence));
+        let mut q=p;q.approved=false;assert_eq!(e.admit(q),Err(Denial::Approval));
+        let mut q=p;q.measured=[6,4,5];assert_eq!(e.admit(q),Err(Denial::Regression));
+        let mut q=p;q.measured=[5;3];assert_eq!(e.admit(q),Err(Denial::NoChange));
+        assert!(e.history().is_empty());let head=e.admit(p).unwrap();
+        assert_eq!(e.genotype(),g);assert_ne!(head,initial);assert_eq!(e.expression()[0],2);assert_eq!(e.expression()[8],0);
+        assert!(e.admit(p).is_err());
+        // Restore neutral expression as a new, evaluated successor, not a rollback.
+        let q=Proposal{genotype:g,parent:head,tick:2,marks:[Mark::Neutral;9],evidence:[4;32],measured:[7,5,5],approved:true};
+        e.admit(q).unwrap();assert_eq!(e.expression()[0],1);assert_eq!(e.history().len(),2);assert_eq!(e.history()[0].head,head);
+        // Exhaustive nine-cell ternary expression space; disabled capability never activates.
+        for n in 0..19683usize{let mut k=n;let m=std::array::from_fn(|_|{let x=k%3;k/=3;[Mark::Repress,Mark::Neutral,Mark::Enhance][x]});let x=e.express(m);assert_eq!(x[8],0);assert!(x.iter().all(|v|*v<=2));}
+    }
+}
