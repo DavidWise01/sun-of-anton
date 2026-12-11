@@ -2993,3 +2993,96 @@ mod semantic_checkpoint_reconciliation_tests {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-033: triadic constitutional root over three pinned signed registries.
+// Historical convergence is recomputed over exact prefixes, not trusted as an assertion.
+#[cfg(unix)]
+pub mod semantic_triadic {
+    use super::{semantic_transition_registry,semantic_witness_registry,semantic_checkpoint_registry,semantic_convergence,semantic_highwater::Pin,semantic_succession::Head};
+    use ed25519_dalek::{VerifyingKey,Signature};
+    use sha2::{Digest,Sha256};
+    use std::{io,path::Path};
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"triadic constitutional mismatch")}
+    fn pin(b:&[u8])->io::Result<Pin>{
+        let n=u64::from_be_bytes(b[..8].try_into().map_err(|_|invalid())?);
+        if n>1024{return Err(invalid())}
+        Ok(Pin{count:n as usize,digest:b[8..40].try_into().map_err(|_|invalid())?})
+    }
+    pub fn observe(original:&Path,witnesses:&Path,checkpoints:&Path,pins:[Pin;6],keys:[&VerifyingKey;5])->io::Result<Head>{
+        let [g,h,wg,w,cg,c]=pins;let [authority,witness,retainer,signer,custodian]=keys;
+        for i in 0..5{for j in 0..i{if keys[i]==keys[j]{return Err(invalid())}}}
+        if h.count==0||w.count==0||c.count==0{return Err(invalid())}
+        let originals=semantic_transition_registry::read(original,g,h,authority)?;
+        let witnessed=semantic_witness_registry::read(witnesses,wg,w,retainer)?;
+        let checked=semantic_checkpoint_registry::read(checkpoints,cg,c,custodian)?;
+        if originals.iter().any(|e|keys.iter().any(|k|&e[361..393]==k.as_bytes())){return Err(invalid())}
+        semantic_convergence::observe(original,witnesses,g,h,wg,w,authority,witness,retainer)?;
+        let mut previous=(0usize,0usize);
+        for entry in &checked{
+            let b=&entry[248..];
+            let p=[pin(&b[8..48])?,pin(&b[48..88])?,pin(&b[88..128])?,pin(&b[128..168])?];
+            let hn=p[1].count;let wn=p[3].count;
+            if p[0]!=g||p[2]!=wg||hn==0||wn==0||hn>h.count||wn>w.count||hn<previous.0||wn<previous.1{return Err(invalid())}
+            if p[1].digest!=originals[hn-1][56..88]||p[3].digest!=witnessed[wn-1][56..88]{return Err(invalid())}
+            if &b[..8]!=b"SOANEM27"||b[168..200]!=*authority.as_bytes()||b[200..232]!=*witness.as_bytes()||b[232..264]!=*retainer.as_bytes()||b[328..360]!=*signer.as_bytes(){return Err(invalid())}
+            let last=&witnessed[wn-1][248..];
+            if u64::from_be_bytes(last[8..16].try_into().map_err(|_|invalid())?)!=hn as u64{return Err(invalid())}
+            let mut prefix=Sha256::new();prefix.update(b"SOANEM26");
+            for q in p{prefix.update((q.count as u64).to_be_bytes());prefix.update(q.digest);}
+            for k in [authority,witness,retainer]{prefix.update(k.as_bytes());}
+            for e in &originals[..hn]{prefix.update(e);}
+            for e in &witnessed[..wn]{prefix.update(e);}
+            let digest:Head=prefix.finalize().into();
+            if b[264..296]!=digest{return Err(invalid())}
+            let sig=Signature::from_bytes(b[360..424].try_into().map_err(|_|invalid())?);
+            signer.verify_strict(&b[..360],&sig).map_err(|_|invalid())?;
+            previous=(hn,wn);
+        }
+        if previous!=(h.count,w.count){return Err(invalid())}
+        let mut root=Sha256::new();root.update(b"SOANEM33");
+        for p in pins{root.update((p.count as u64).to_be_bytes());root.update(p.digest);}
+        for k in keys{root.update(k.as_bytes());}
+        for e in originals{root.update(e);}
+        for e in witnessed{root.update(e);}
+        for e in checked{root.update(e);}
+        Ok(root.finalize().into())
+    }
+    #[test]fn triadic_prefix_root(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_retention,semantic_witness_highwater,semantic_witness_succession,semantic_convergence_checkpoint,semantic_checkpoint_highwater,semantic_checkpoint_succession,semantic_succession::Ledger};
+        use ed25519_dalek::SigningKey;
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis033-{}",std::process::id()));fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let wd=base.join("witnesses");let wl=base.join("wlog");let cd=base.join("checkpoints");let cl=base.join("clog");
+        for p in [&archive,&registry,&log,&wd,&wl,&cd,&cl]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);let retainer=SigningKey::from_bytes(&[15;32]);let signer=SigningKey::from_bytes(&[16;32]);let custodian=SigningKey::from_bytes(&[20;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();let tk=retainer.verifying_key();let sk=signer.verifying_key();let ck=custodian.verifying_key();
+        let keys=[&ak,&wk,&tk,&sk,&ck];let k3=[&ak,&wk,&tk];
+        let g=semantic_highwater::observe(&registry).unwrap();let wg=semantic_witness_highwater::observe(&wd).unwrap();let cg=semantic_checkpoint_highwater::observe(&cd).unwrap();
+        let (mut h,mut w,mut c)=(g,wg,cg);
+        for i in 0..2u8{
+            let q=[9+i;32];let r=semantic_receipt::issue(&archive,1,l.head(),q,&recovery).unwrap();
+            let (n,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),q,&recovery.verifying_key(),&r,h,&authority).unwrap();
+            semantic_transition_registry::append(&log,g,h,n,&ak,&t,&r).unwrap();h=n;
+            let q=[12+i;32];let a=semantic_retention::acknowledge(&log,g,h,&ak,&witness,q).unwrap();
+            let (n,t)=semantic_witness_succession::advance(&wd,&log,g,h,&ak,&wk,q,&a,w,&retainer).unwrap();
+            semantic_witness_registry::append(&wl,wg,w,n,&tk,&t,&a).unwrap();w=n;
+            if i==1{assert!(observe(&log,&wl,&cl,[g,h,wg,w,cg,c],keys).is_err());}
+            let q=[17+i;32];let p=[g,h,wg,w];
+            let b=semantic_convergence_checkpoint::issue(&log,&wl,p,k3,q,&signer).unwrap();
+            let (n,t)=semantic_checkpoint_succession::advance(&cd,&log,&wl,p,k3,q,&sk,&b,c,&custodian).unwrap();
+            semantic_checkpoint_registry::append(&cl,cg,c,n,&ck,&t,&b).unwrap();c=n;
+        }
+        let pins=[g,h,wg,w,cg,c];let root=observe(&log,&wl,&cl,pins,keys).unwrap();
+        assert_eq!(observe(&log,&wl,&cl,pins,keys).unwrap(),root);
+        assert!(observe(&log,&wl,&cl,pins,[&ak,&wk,&tk,&sk,&sk]).is_err());
+        for path in [log.join("0001.dlw"),wl.join("0001.dlw"),cl.join("0001.dlw")]{
+            let raw=fs::read(&path).unwrap();let mut bad=raw.clone();let last=bad.len()-1;bad[last]^=1;
+            fs::write(&path,bad).unwrap();assert!(observe(&log,&wl,&cl,pins,keys).is_err());
+            fs::write(&path,raw).unwrap();assert_eq!(observe(&log,&wl,&cl,pins,keys).unwrap(),root);
+        }
+        fs::remove_file(cl.join("0002.dlw")).unwrap();assert!(observe(&log,&wl,&cl,pins,keys).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
