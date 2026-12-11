@@ -3197,6 +3197,13 @@ pub mod semantic_snapshot_boxes {
             let mut h=Sha256::new();h.update(b"SOABOX35");h.update(self.head);h.update(b);
             self.head=h.finalize().into();self.boxes.push(b);Some(self.head)
         }
+        // NEMESIS-036: restore exact historical commitment boxes against a retained pin.
+        pub fn restore(identity:Head,root:Head,records:Vec<Snapshot>,retained:Head)->Option<Self>{
+            if records.len()>CAPACITY{return None}
+            let mut b=Self::new(identity,root)?;
+            b.boxes=records;b.head=retained;
+            if !b.verify(retained){return None}Some(b)
+        }
         pub fn verify(&self,retained:Head)->bool{
             let Some(mut fresh)=Self::new(self.identity,self.root)else{return false};
             if self.boxes.len()>CAPACITY{return false}
@@ -3225,5 +3232,73 @@ pub mod semantic_snapshot_boxes {
         let mut full=Boxes::new([1;32],[9;32]).unwrap();let mut prev=[2;32];
         for i in 0..CAPACITY{let mut n=c;n.parent=prev;n.revision=[0;32];n.revision[..8].copy_from_slice(&((i+3) as u64).to_be_bytes());n.tick=(i+1) as u64;full.append(&n).unwrap();prev=n.revision;}
         assert_eq!(full.len(),CAPACITY);assert!(full.verify(full.head()));assert!(full.append(&c).is_none());
+    }
+}
+
+
+// NEMESIS-036: bounded persistent snapshot boxes, pinned readback.
+// Trusted single writer. Full executable state and independent pin storage are separate.
+#[cfg(unix)]
+pub mod semantic_snapshot_persistence {
+    use super::semantic_snapshot_boxes::{Boxes,Head,Snapshot,CAPACITY,SIZE};
+    use std::{fs,io::{self,Read,Write},path::Path};
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"snapshot persistence mismatch")}
+    pub fn read(dir:&Path,identity:Head,root:Head,count:usize,retained:Head)->io::Result<Boxes>{
+        if count>CAPACITY{return Err(invalid())}
+        let mut entries=Vec::new();
+        for e in fs::read_dir(dir)?{
+            let e=e?;
+            if entries.len()>=CAPACITY||!e.file_type()?.is_file(){return Err(invalid())}
+            let name=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut raw=Vec::new();fs::File::open(e.path())?.take((SIZE+1) as u64).read_to_end(&mut raw)?;
+            let record:Snapshot=raw.try_into().map_err(|_|invalid())?;
+            entries.push((name,record));
+        }
+        if entries.len()!=count{return Err(invalid())}
+        entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut records=Vec::new();
+        for (i,(name,b)) in entries.into_iter().enumerate(){
+            if name!=format!("{:04}.dlw",i+1){return Err(invalid())}records.push(b);
+        }
+        Boxes::restore(identity,root,records,retained).ok_or_else(invalid)
+    }
+    pub fn append(dir:&Path,identity:Head,root:Head,old_count:usize,old:Head,new:&Boxes)->io::Result<()>{
+        let prior=read(dir,identity,root,old_count,old)?;
+        if old_count>=CAPACITY||new.len()!=old_count+1||!new.verify(new.head()){return Err(invalid())}
+        for i in 0..old_count{if prior.get(i)!=new.get(i){return Err(invalid())}}
+        let record=*new.get(old_count).ok_or_else(invalid)?;
+        let mut records=Vec::new();for i in 0..new.len(){records.push(*new.get(i).ok_or_else(invalid)?);}
+        if Boxes::restore(identity,root,records,new.head()).is_none(){return Err(invalid())}
+        let p=dir.join(format!("{:04}.dlw",old_count+1));
+        let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&p)?;
+        f.write_all(&record)?;f.sync_all()?;drop(f);fs::File::open(dir)?.sync_all()?;
+        let restored=read(dir,identity,root,new.len(),new.head())?;
+        for i in 0..new.len(){if restored.get(i)!=new.get(i){return Err(invalid())}}
+        Ok(())
+    }
+    #[test]fn persistent_snapshot_readback(){
+        use super::semantic_recursive_self::{Candidate,Relation,SelfModel};
+        let dir=std::env::temp_dir().join(format!("soa-nemesis036-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let identity=[1;32];let root=[9;32];
+        let mut s=SelfModel::new(identity,[2;32],[5;3]);let mut b=Boxes::new(identity,root).unwrap();
+        let genesis=b.head();assert_eq!(read(&dir,identity,root,0,genesis).unwrap().len(),0);
+        let mut parent=[2;32];let mut head=genesis;
+        for i in 0..2usize{
+            let c=Candidate{identity,parent,revision:[3+i as u8;32],tick:(i+1) as u64,baseline:[5+i as u64,5,5],measured:[6+i as u64,5,5],evidence:[7;32],relation:Relation::Same,mirror_only:false,approved:true};
+            s.admit(c).unwrap();b.capture(&s).unwrap();
+            append(&dir,identity,root,i,head,&b).unwrap();
+            assert!(append(&dir,identity,root,i,head,&b).is_err());
+            head=b.head();parent=c.revision;
+        }
+        let restored=read(&dir,identity,root,2,head).unwrap();
+        assert_eq!(restored.len(),2);assert_eq!(restored.get(0),b.get(0));assert_eq!(restored.get(1),b.get(1));
+        assert!(read(&dir,identity,[8;32],2,head).is_err());
+        assert!(read(&dir,identity,root,2,genesis).is_err());
+        let p=dir.join("0002.dlw");let original=fs::read(&p).unwrap();
+        for i in 0..SIZE{for bit in 0..8{let mut bad=original.clone();bad[i]^=1<<bit;fs::write(&p,bad).unwrap();assert!(read(&dir,identity,root,2,head).is_err());}}
+        for n in 0..SIZE{fs::write(&p,&original[..n]).unwrap();assert!(read(&dir,identity,root,2,head).is_err());}
+        fs::write(&p,&original).unwrap();assert_eq!(read(&dir,identity,root,2,head).unwrap().head(),head);
+        fs::remove_file(&p).unwrap();assert!(read(&dir,identity,root,2,head).is_err());
+        fs::remove_dir_all(dir).unwrap();
     }
 }
