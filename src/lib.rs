@@ -3375,3 +3375,75 @@ pub mod semantic_epigenetic {
         for n in 0..19683usize{let mut k=n;let m=std::array::from_fn(|_|{let x=k%3;k/=3;[Mark::Repress,Mark::Neutral,Mark::Enhance][x]});let x=e.express(m);assert_eq!(x[8],0);assert!(x.iter().all(|v|*v<=2));}
     }
 }
+
+
+// NEMESIS-038: persistent epigenetic snapshots and deterministic replay.
+// Separate epigenetic box archive; caller retains trusted terminal head.
+#[cfg(unix)]
+pub mod semantic_epigenetic_inheritance {
+    use super::semantic_epigenetic::{Epigenome,Proposal,Mark,Head,LIMIT};
+    use std::{fs,io::{self,Read,Write},path::Path};
+    pub const SIZE:usize=224;
+    pub type Record=[u8;SIZE];
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"epigenetic inheritance mismatch")}
+    fn encode(s:&super::semantic_epigenetic::Snapshot,index:usize)->Record{
+        let p=s.proposal;let mut b=[0;SIZE];b[..8].copy_from_slice(b"SOAEPI38");
+        b[8..16].copy_from_slice(&(index as u64).to_be_bytes());
+        b[16..48].copy_from_slice(&p.genotype);b[48..80].copy_from_slice(&p.parent);
+        b[80..88].copy_from_slice(&p.tick.to_be_bytes());b[88..120].copy_from_slice(&p.evidence);
+        for i in 0..9{b[120+i]=match p.marks[i]{Mark::Repress=>0,Mark::Neutral=>1,Mark::Enhance=>2};}
+        for i in 0..3{b[129+i*8..137+i*8].copy_from_slice(&p.measured[i].to_be_bytes());}
+        b[153..162].copy_from_slice(&s.expression);b[162..194].copy_from_slice(&s.head);b[194]=p.approved as u8;b
+    }
+    pub fn read(dir:&Path,identity:Head,root:Head,enabled:[bool;9],scores:[u64;3],count:usize,retained:Head)->io::Result<Epigenome>{
+        if count>LIMIT{return Err(invalid())}
+        let mut entries=Vec::new();
+        for e in fs::read_dir(dir)?{
+            let e=e?;if entries.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let name=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut raw=Vec::new();fs::File::open(e.path())?.take(225).read_to_end(&mut raw)?;
+            let b:Record=raw.try_into().map_err(|_|invalid())?;entries.push((name,b));
+        }
+        if entries.len()!=count{return Err(invalid())}entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut model=Epigenome::new(identity,root,enabled,scores).ok_or_else(invalid)?;
+        for (i,(name,b)) in entries.into_iter().enumerate(){
+            if name!=format!("{:04}.dlw",i+1)||&b[..8]!=b"SOAEPI38"||b[194]!=1||b[195..]!=[0;29]{return Err(invalid())}
+            let mut marks=[Mark::Neutral;9];
+            for j in 0..9{marks[j]=match b[120+j]{0=>Mark::Repress,1=>Mark::Neutral,2=>Mark::Enhance,_=>return Err(invalid())};}
+            let mut measured=[0;3];for j in 0..3{measured[j]=u64::from_be_bytes(b[129+j*8..137+j*8].try_into().map_err(|_|invalid())?);}
+            let p=Proposal{genotype:b[16..48].try_into().map_err(|_|invalid())?,parent:b[48..80].try_into().map_err(|_|invalid())?,tick:u64::from_be_bytes(b[80..88].try_into().map_err(|_|invalid())?),evidence:b[88..120].try_into().map_err(|_|invalid())?,marks,measured,approved:true};
+            model.admit(p).map_err(|_|invalid())?;
+            if encode(model.history().last().ok_or_else(invalid)?,i+1)!=b{return Err(invalid())}
+        }
+        if model.head()!=retained{return Err(invalid())}Ok(model)
+    }
+    pub fn append(dir:&Path,identity:Head,root:Head,enabled:[bool;9],scores:[u64;3],count:usize,retained:Head,p:Proposal)->io::Result<Head>{
+        let mut model=read(dir,identity,root,enabled,scores,count,retained)?;
+        let head=model.admit(p).map_err(|_|invalid())?;
+        let b=encode(model.history().last().ok_or_else(invalid)?,count+1);
+        let mut f=fs::OpenOptions::new().create_new(true).write(true).open(dir.join(format!("{:04}.dlw",count+1)))?;
+        f.write_all(&b)?;f.sync_all()?;drop(f);fs::File::open(dir)?.sync_all()?;
+        let restored=read(dir,identity,root,enabled,scores,count+1,head)?;
+        if restored.history()!=model.history(){return Err(invalid())}Ok(head)
+    }
+    #[test]fn inherited_epigenetic_boxes(){
+        let dir=std::env::temp_dir().join(format!("soa-nemesis038-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let identity=[1;32];let root=[2;32];let mut enabled=[true;9];enabled[8]=false;let scores=[5;3];
+        let initial=Epigenome::new(identity,root,enabled,scores).unwrap();let g=initial.genotype();
+        let mut marks=[Mark::Neutral;9];marks[0]=Mark::Enhance;marks[8]=Mark::Enhance;
+        let p=Proposal{genotype:g,parent:initial.head(),tick:1,marks,evidence:[3;32],measured:[6,5,5],approved:true};
+        let h=append(&dir,identity,root,enabled,scores,0,g,p).unwrap();
+        assert!(append(&dir,identity,root,enabled,scores,0,g,p).is_err());
+        let model=read(&dir,identity,root,enabled,scores,1,h).unwrap();
+        assert_eq!(model.genotype(),g);assert_eq!(model.expression()[0],2);assert_eq!(model.expression()[8],0);
+        let q=Proposal{genotype:g,parent:h,tick:2,marks:[Mark::Neutral;9],evidence:[4;32],measured:[7,5,5],approved:true};
+        let h2=append(&dir,identity,root,enabled,scores,1,h,q).unwrap();
+        let model=read(&dir,identity,root,enabled,scores,2,h2).unwrap();
+        assert_eq!(model.expression()[0],1);assert_eq!(model.history().len(),2);
+        assert!(read(&dir,identity,root,enabled,scores,2,h).is_err());
+        let path=dir.join("0002.dlw");let raw=fs::read(&path).unwrap();
+        for i in 0..SIZE{for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&path,b).unwrap();assert!(read(&dir,identity,root,enabled,scores,2,h2).is_err());}}
+        fs::write(&path,&raw).unwrap();assert_eq!(read(&dir,identity,root,enabled,scores,2,h2).unwrap().head(),h2);
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
