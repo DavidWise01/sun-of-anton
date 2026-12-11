@@ -4108,3 +4108,69 @@ pub mod semantic_consolidation {
         assert_eq!(b.pending(),&[o]);assert!(b.history().is_empty());assert_eq!(b.head(),genesis);
     }
 }
+
+
+// NEMESIS-049: bounded hypothesis evidence inventory, not truth adjudication.
+pub mod semantic_discernment {
+    use std::collections::BTreeMap;
+    pub type Head=[u8;32];
+    pub const LIMIT:usize=1311;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Mark { Contradict, Unresolved, Support }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Verdict { Insufficient, Supported, Contradicted, Conflicted }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Denial { Invalid, WrongHypothesis, Duplicate, Capacity }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Evidence {pub hypothesis:Head,pub record:Head,pub source:Head,pub mark:Mark}
+    pub struct Discernment {hypothesis:Head,records:BTreeMap<Head,Evidence>,counts:[usize;3]}
+    impl Discernment {
+        pub fn new(hypothesis:Head)->Option<Self>{
+            if hypothesis==[0;32]{return None}
+            Some(Self{hypothesis,records:BTreeMap::new(),counts:[0;3]})
+        }
+        pub fn admit(&mut self,e:Evidence)->Result<(),Denial>{
+            if e.hypothesis!=self.hypothesis{return Err(Denial::WrongHypothesis)}
+            if e.record==[0;32]||e.source==[0;32]{return Err(Denial::Invalid)}
+            if self.records.contains_key(&e.record){return Err(Denial::Duplicate)}
+            if self.records.len()>=LIMIT{return Err(Denial::Capacity)}
+            let i=match e.mark{Mark::Contradict=>0,Mark::Unresolved=>1,Mark::Support=>2};
+            self.records.insert(e.record,e);self.counts[i]+=1;Ok(())
+        }
+        pub fn counts(&self)->[usize;3]{self.counts}
+        pub fn evidence(&self)->impl Iterator<Item=&Evidence>{self.records.values()}
+        pub fn verdict(&self)->Verdict{
+            match(self.counts[0]>0,self.counts[2]>0){
+                (false,false)=>Verdict::Insufficient,(false,true)=>Verdict::Supported,
+                (true,false)=>Verdict::Contradicted,(true,true)=>Verdict::Conflicted
+            }
+        }
+    }
+    #[test]fn discernment_preserves_conflict(){
+        for n in 0..=3{for u in 0..=3{for p in 0..=3{
+            let mut d=Discernment::new([1;32]).unwrap();
+            let mut id=1u8;
+            for (count,mark) in [(n,Mark::Contradict),(u,Mark::Unresolved),(p,Mark::Support)]{
+                for _ in 0..count{
+                    d.admit(Evidence{hypothesis:[1;32],record:[id;32],source:[2;32],mark}).unwrap();id+=1;
+                }
+            }
+            assert_eq!(d.counts(),[n,u,p]);
+            assert_eq!(d.verdict(),match(n>0,p>0){(false,false)=>Verdict::Insufficient,(false,true)=>Verdict::Supported,(true,false)=>Verdict::Contradicted,(true,true)=>Verdict::Conflicted});
+            assert_eq!(d.evidence().count(),n+u+p);
+        }}}
+        assert!(Discernment::new([0;32]).is_none());
+        let mut d=Discernment::new([1;32]).unwrap();
+        let e=Evidence{hypothesis:[1;32],record:[3;32],source:[2;32],mark:Mark::Support};
+        d.admit(e).unwrap();
+        assert_eq!(d.admit(Evidence{mark:Mark::Contradict,..e}),Err(Denial::Duplicate));
+        assert_eq!(d.admit(Evidence{hypothesis:[9;32],..e}),Err(Denial::WrongHypothesis));
+        assert_eq!(d.admit(Evidence{record:[0;32],..e}),Err(Denial::Invalid));
+        assert_eq!(d.admit(Evidence{source:[0;32],..e}),Err(Denial::Invalid));
+        assert_eq!(d.counts(),[0,0,1]);
+        let mut full=Discernment::new([1;32]).unwrap();
+        for i in 1..=LIMIT{let mut record=[0;32];record[..8].copy_from_slice(&(i as u64).to_be_bytes());full.admit(Evidence{record,..e}).unwrap();}
+        assert_eq!(full.admit(e),Err(Denial::Capacity));
+        assert_eq!(full.counts(),[0,0,LIMIT]);
+    }
+}
