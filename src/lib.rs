@@ -2466,3 +2466,78 @@ mod semantic_witness_reconciliation_tests {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-026: cross-registry verification of exact historical prefix acknowledgments.
+// Trusted pinned inputs and single-writer directories; no independent custody claim.
+#[cfg(unix)]
+pub mod semantic_convergence {
+    use super::{semantic_transition_registry,semantic_witness_registry,semantic_highwater::Pin,semantic_succession::Head};
+    use ed25519_dalek::{VerifyingKey,Signature};
+    use sha2::{Digest,Sha256};
+    use std::{io,path::Path};
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"complementary registry mismatch")}
+    pub fn observe(original:&Path,witnesses:&Path,g:Pin,h:Pin,wg:Pin,w:Pin,authority:&VerifyingKey,witness:&VerifyingKey,retainer:&VerifyingKey)->io::Result<Head>{
+        if h.count==0||w.count==0||authority==witness||authority==retainer||witness==retainer{return Err(invalid())}
+        let originals=semantic_transition_registry::read(original,g,h,authority)?;
+        let witnessed=semantic_witness_registry::read(witnesses,wg,w,retainer)?;
+        if originals.iter().any(|e|&e[361..393]==witness.as_bytes()||&e[361..393]==retainer.as_bytes()||&e[361..393]==authority.as_bytes()){return Err(invalid())}
+        let mut hash=Sha256::new();hash.update(b"SOANEM20-AUTHORITY");hash.update(authority.as_bytes());
+        let authority_digest:Head=hash.finalize().into();
+        let mut previous=0usize;
+        for entry in &witnessed{
+            let a=&entry[248..];
+            let count=u64::from_be_bytes(a[8..16].try_into().map_err(|_|invalid())?);
+            if count==0||count>h.count as u64{return Err(invalid())}
+            let n=count as usize;
+            if n<previous||&a[..8]!=b"SOANEM20"||a[16..48]!=g.digest||a[48..80]!=originals[n-1][56..88]||a[144..176]!=*witness.as_bytes()||a[176..208]!=authority_digest{return Err(invalid())}
+            let mut prefix=Sha256::new();prefix.update(b"SOANEM20");
+            for e in &originals[..n]{prefix.update(e);}
+            let digest:Head=prefix.finalize().into();
+            if a[80..112]!=digest{return Err(invalid())}
+            let sig=Signature::from_bytes(a[208..272].try_into().map_err(|_|invalid())?);
+            witness.verify_strict(&a[..208],&sig).map_err(|_|invalid())?;
+            previous=n;
+        }
+        if previous!=h.count{return Err(invalid())}
+        let mut c=Sha256::new();c.update(b"SOANEM26");
+        for p in [g,h,wg,w]{c.update((p.count as u64).to_be_bytes());c.update(p.digest);}
+        for k in [authority,witness,retainer]{c.update(k.as_bytes());}
+        for e in &originals{c.update(e);}
+        for e in &witnessed{c.update(e);}
+        Ok(c.finalize().into())
+    }
+    #[test]fn complementary_prefix_convergence(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_retention,semantic_witness_highwater,semantic_witness_succession,semantic_succession::Ledger};
+        use ed25519_dalek::SigningKey;
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis026-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let dir=base.join("witnesses");let wlog=base.join("wlog");
+        for p in [&archive,&registry,&log,&dir,&wlog]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);let retainer=SigningKey::from_bytes(&[15;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();let tk=retainer.verifying_key();
+        let g=semantic_highwater::observe(&registry).unwrap();let wg=semantic_witness_highwater::observe(&dir).unwrap();
+        let mut h=g;let mut w=wg;
+        for i in 0..2u8{
+            let c=[9+i;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+            let (next,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,h,&authority).unwrap();
+            semantic_transition_registry::append(&log,g,h,next,&ak,&t,&r).unwrap();h=next;
+            if i==1{assert!(observe(&log,&wlog,g,h,wg,w,&ak,&wk,&tk).is_err());}
+            let c=[12+i;32];let a=semantic_retention::acknowledge(&log,g,h,&ak,&witness,c).unwrap();
+            let (next,t)=semantic_witness_succession::advance(&dir,&log,g,h,&ak,&wk,c,&a,w,&retainer).unwrap();
+            semantic_witness_registry::append(&wlog,wg,w,next,&tk,&t,&a).unwrap();w=next;
+        }
+        let c=observe(&log,&wlog,g,h,wg,w,&ak,&wk,&tk).unwrap();
+        assert_eq!(observe(&log,&wlog,g,h,wg,w,&ak,&wk,&tk).unwrap(),c);
+        assert!(observe(&log,&wlog,g,h,wg,w,&ak,&ak,&tk).is_err());
+        assert!(observe(&log,&wlog,g,h,wg,w,&ak,&recovery.verifying_key(),&tk).is_err());
+        let path=wlog.join("0002.dlw");let raw=fs::read(&path).unwrap();
+        let mut bad=raw.clone();bad[519]^=1;fs::write(&path,bad).unwrap();
+        assert!(observe(&log,&wlog,g,h,wg,w,&ak,&wk,&tk).is_err());
+        fs::write(&path,&raw).unwrap();assert_eq!(observe(&log,&wlog,g,h,wg,w,&ak,&wk,&tk).unwrap(),c);
+        fs::remove_file(log.join("0002.dlw")).unwrap();assert!(observe(&log,&wlog,g,h,wg,w,&ak,&wk,&tk).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
