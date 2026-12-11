@@ -4174,3 +4174,58 @@ pub mod semantic_discernment {
         assert_eq!(full.counts(),[0,0,LIMIT]);
     }
 }
+
+
+// NEMESIS-050: append-only hypothesis revision snapshots over cumulative evidence.
+pub mod semantic_reflection {
+    use super::semantic_discernment::{Discernment,Evidence,Head,Mark,Verdict,LIMIT};
+    use sha2::{Digest,Sha256};
+    #[derive(Clone,Debug,PartialEq,Eq)]
+    pub struct Revision {pub ordinal:usize,pub tick:u64,pub previous:Head,pub digest:Head,pub counts:[usize;3],pub verdict:Verdict}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Denial {Invalid,Time,Unchanged,Capacity,Evidence}
+    pub struct Reflection {hypothesis:Head,inventory:Discernment,history:Vec<Revision>,head:Head,committed:usize}
+    impl Reflection {
+        pub fn new(hypothesis:Head)->Option<Self>{
+            let inventory=Discernment::new(hypothesis)?;
+            let mut h=Sha256::new();h.update(b"SOAREF50");h.update(hypothesis);
+            Some(Self{hypothesis,inventory,history:Vec::new(),head:h.finalize().into(),committed:0})
+        }
+        pub fn admit(&mut self,e:Evidence)->Result<(),Denial>{self.inventory.admit(e).map_err(|_|Denial::Evidence)}
+        pub fn history(&self)->&[Revision]{&self.history}
+        pub fn head(&self)->Head{self.head}
+        pub fn reflect(&mut self,tick:u64)->Result<Head,Denial>{
+            if tick==0||self.history.last().map_or(false,|r|tick<=r.tick){return Err(Denial::Time)}
+            if self.history.len()>=LIMIT{return Err(Denial::Capacity)}
+            let counts=self.inventory.counts();let n=counts.iter().sum::<usize>();
+            if n==self.committed{return Err(Denial::Unchanged)}
+            let ordinal=self.history.len()+1;let verdict=self.inventory.verdict();
+            let mut h=Sha256::new();h.update(b"SOAREF50");h.update(self.hypothesis);h.update(self.head);
+            h.update((ordinal as u64).to_be_bytes());h.update(tick.to_be_bytes());
+            for c in counts{h.update((c as u64).to_be_bytes());}
+            for e in self.inventory.evidence(){h.update(e.record);h.update(e.source);h.update([match e.mark{Mark::Contradict=>0,Mark::Unresolved=>1,Mark::Support=>2}]);}
+            let digest:Head=h.finalize().into();
+            self.history.push(Revision{ordinal,tick,previous:self.head,digest,counts,verdict});
+            self.head=digest;self.committed=n;Ok(digest)
+        }
+    }
+    #[test]fn reflection_preserves_ancestry(){
+        let mut x=Reflection::new([1;32]).unwrap();let genesis=x.head();
+        assert!(Reflection::new([0;32]).is_none());
+        assert_eq!(x.reflect(1),Err(Denial::Unchanged));
+        let e=Evidence{hypothesis:[1;32],record:[2;32],source:[3;32],mark:Mark::Support};
+        x.admit(e).unwrap();assert_eq!(x.reflect(0),Err(Denial::Time));
+        let a=x.reflect(1).unwrap();let prior=x.history()[0].clone();
+        assert_eq!(prior.previous,genesis);assert_eq!(prior.verdict,Verdict::Supported);
+        assert_eq!(x.reflect(2),Err(Denial::Unchanged));
+        assert_eq!(x.admit(e),Err(Denial::Evidence));
+        x.admit(Evidence{record:[4;32],mark:Mark::Contradict,..e}).unwrap();
+        assert_eq!(x.reflect(1),Err(Denial::Time));
+        assert_eq!(x.history().len(),1);assert_eq!(x.head(),a);
+        let b=x.reflect(2).unwrap();assert_ne!(a,b);
+        assert_eq!(x.history()[0],prior);assert_eq!(x.history()[1].previous,a);
+        assert_eq!(x.history()[1].counts,[1,0,1]);assert_eq!(x.history()[1].verdict,Verdict::Conflicted);
+        let mut y=Reflection::new([1;32]).unwrap();y.admit(e).unwrap();assert_eq!(y.reflect(1).unwrap(),a);
+        y.admit(Evidence{record:[4;32],mark:Mark::Contradict,..e}).unwrap();assert_eq!(y.reflect(2).unwrap(),b);
+    }
+}
