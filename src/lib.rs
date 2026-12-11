@@ -3654,3 +3654,50 @@ pub mod semantic_atomic_incarnation {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-042: bounded negative feedback; proposals only, not autonomous admission.
+pub mod semantic_homeostasis {
+    use super::semantic_epigenetic::Mark;
+    pub const CELLS:usize=9;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Error { Range, ForbiddenTarget, ForbiddenExpression }
+    pub fn regulate(enabled:[bool;CELLS],observed:[u8;CELLS],target:[u8;CELLS],tolerance:u8)->Result<[Mark;CELLS],Error>{
+        if tolerance>2{return Err(Error::Range)}
+        let mut out=[Mark::Neutral;CELLS];
+        for i in 0..CELLS{
+            if observed[i]>2||target[i]>2{return Err(Error::Range)}
+            if !enabled[i]{
+                if target[i]!=0{return Err(Error::ForbiddenTarget)}
+                if observed[i]!=0{return Err(Error::ForbiddenExpression)}
+                out[i]=Mark::Repress;continue
+            }
+            // Mark is an absolute expression level, not an incremental command.
+            let e=target[i] as i8-observed[i] as i8;
+            let next=if e.abs()<=tolerance as i8{observed[i]}else{(observed[i] as i8+e.signum()) as u8};
+            out[i]=[Mark::Repress,Mark::Neutral,Mark::Enhance][next as usize];
+        }
+        Ok(out)
+    }
+    #[test]fn exhaustive_homeostasis(){
+        for a in 0..3u8{for t in 0..3u8{for tol in 0..3u8{
+            let m=regulate([true;9],[a;9],[t;9],tol).unwrap();
+            let n=match m[0]{Mark::Repress=>0i8,Mark::Neutral=>1,Mark::Enhance=>2};
+            let err=(t as i8-a as i8).abs();
+            assert!((t as i8-n).abs()<=err);
+            assert_eq!((n-a as i8).abs(),if err<=tol as i8{0}else{1});
+            assert!(m.iter().all(|x|*x==m[0]));
+        }}}
+        assert_eq!(regulate([false;9],[0;9],[0;9],0).unwrap(),[Mark::Repress;9]);
+        assert_eq!(regulate([false;9],[0;9],[1;9],0),Err(Error::ForbiddenTarget));
+        assert_eq!(regulate([false;9],[1;9],[0;9],0),Err(Error::ForbiddenExpression));
+        assert_eq!(regulate([true;9],[3;9],[0;9],0),Err(Error::Range));
+        assert_eq!(regulate([true;9],[0;9],[3;9],0),Err(Error::Range));
+        assert_eq!(regulate([true;9],[0;9],[0;9],3),Err(Error::Range));
+        for a in 0..3u8{for t in 0..3u8{
+            let mut x=a;
+            for _ in 0..2{let m=regulate([true;9],[x;9],[t;9],0).unwrap();x=match m[0]{Mark::Repress=>0,Mark::Neutral=>1,Mark::Enhance=>2};}
+            assert_eq!(x,t);
+        }}
+    }
+}
