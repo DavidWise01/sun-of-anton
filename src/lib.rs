@@ -2607,3 +2607,72 @@ pub mod semantic_convergence_checkpoint {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-028: persistent one-use convergence checkpoint consumption.
+// Trusted single writer; external highwater and crash reconciliation remain separate.
+#[cfg(unix)]
+pub mod semantic_checkpoint_consumption {
+    use super::{semantic_convergence_checkpoint::{self,Checkpoint},semantic_highwater::Pin,semantic_succession::Head};
+    use ed25519_dalek::VerifyingKey;
+    use std::{fs,io::{self,Read,Write},path::Path};
+    pub const LIMIT:usize=1024;
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"checkpoint consumption mismatch")}
+    fn name(c:&[u8])->String{c.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join("")}
+    pub fn count(dir:&Path)->io::Result<usize>{
+        let mut n=0;
+        for e in fs::read_dir(dir)?{
+            let e=e?;n+=1;
+            if n>LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let s=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut b=Vec::new();fs::File::open(e.path())?.take(425).read_to_end(&mut b)?;
+            if b.len()!=424||&b[..8]!=b"SOANEM27"||s!=name(&b[296..328]){return Err(invalid())}
+        }
+        Ok(n)
+    }
+    pub fn consume(dir:&Path,original:&Path,witnesses:&Path,pins:[Pin;4],keys:[&VerifyingKey;3],challenge:Head,signer:&VerifyingKey,b:&Checkpoint)->io::Result<()>{
+        let n=count(dir)?;
+        if n>=LIMIT||!semantic_convergence_checkpoint::verify(original,witnesses,pins,keys,challenge,signer,b){return Err(invalid())}
+        let p=dir.join(name(&challenge));
+        let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&p)?;
+        f.write_all(b)?;f.sync_all()?;drop(f);fs::File::open(dir)?.sync_all()?;
+        let mut raw=Vec::new();fs::File::open(&p)?.take(425).read_to_end(&mut raw)?;
+        if raw.as_slice()!=b.as_slice()||count(dir)?!=n+1{return Err(invalid())}
+        Ok(())
+    }
+    #[test]fn checkpoint_one_use(){
+        use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_retention,semantic_witness_highwater,semantic_witness_succession,semantic_witness_registry,semantic_succession::Ledger};
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis028-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let wd=base.join("witnesses");let wlog=base.join("wlog");let dir=base.join("checkpoints");
+        for p in [&archive,&registry,&log,&wd,&wlog,&dir]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);let retainer=SigningKey::from_bytes(&[15;32]);let signer=SigningKey::from_bytes(&[16;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();let tk=retainer.verifying_key();let sk=signer.verifying_key();
+        let g=semantic_highwater::observe(&registry).unwrap();let wg=semantic_witness_highwater::observe(&wd).unwrap();
+        let c=[9;32];let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (h,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,g,&authority).unwrap();
+        semantic_transition_registry::append(&log,g,g,h,&ak,&t,&r).unwrap();
+        let c=[12;32];let a=semantic_retention::acknowledge(&log,g,h,&ak,&witness,c).unwrap();
+        let (w,t)=semantic_witness_succession::advance(&wd,&log,g,h,&ak,&wk,c,&a,wg,&retainer).unwrap();
+        semantic_witness_registry::append(&wlog,wg,wg,w,&tk,&t,&a).unwrap();
+        let pins=[g,h,wg,w];let keys=[&ak,&wk,&tk];let c=[17;32];
+        let b=semantic_convergence_checkpoint::issue(&log,&wlog,pins,keys,c,&signer).unwrap();
+        let mut bad=b;bad[423]^=1;
+        assert!(consume(&dir,&log,&wlog,pins,keys,c,&sk,&bad).is_err());
+        assert!(consume(&dir,&log,&wlog,pins,keys,[18;32],&sk,&b).is_err());
+        assert_eq!(count(&dir).unwrap(),0);
+        consume(&dir,&log,&wlog,pins,keys,c,&sk,&b).unwrap();
+        assert!(consume(&dir,&log,&wlog,pins,keys,c,&sk,&b).is_err());
+        assert_eq!(count(&dir).unwrap(),1);
+        assert_eq!(fs::read(dir.join(name(&c))).unwrap(),b.to_vec());
+        let c2=[18;32];let b2=semantic_convergence_checkpoint::issue(&log,&wlog,pins,keys,c2,&signer).unwrap();
+        consume(&dir,&log,&wlog,pins,keys,c2,&sk,&b2).unwrap();
+        assert_eq!(count(&dir).unwrap(),2);
+        fs::write(dir.join(name(&[19;32])),[]).unwrap();
+        assert!(count(&dir).is_err());
+        assert!(consume(&dir,&log,&wlog,pins,keys,c2,&sk,&b2).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
