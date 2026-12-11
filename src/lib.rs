@@ -3776,3 +3776,88 @@ pub mod semantic_metabolism {
         assert_eq!(m.tick(),360);
     }
 }
+
+
+// NEMESIS-044: bounded working-memory consolidation with provenance.
+// Observation digests are caller-supplied; no claim of semantic truth or durable storage.
+pub mod semantic_consolidation {
+    use super::semantic_metabolism::{Metabolism,Operation,Phase,phase};
+    use sha2::{Digest,Sha256};
+    use std::collections::BTreeMap;
+    pub type Head=[u8;32];
+    pub const LIMIT:usize=1311;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Observation{pub content:Head,pub source:Head,pub tick:u64}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Denial{Invalid,Capacity,Phase,Time,Budget,Empty,Receipt}
+    #[derive(Clone,Debug,PartialEq,Eq)]
+    pub struct Receipt{pub count:usize,pub unique:usize,pub digest:Head,pub previous:Head,pub tick:u64}
+    pub struct Memory{pending:Vec<Observation>,history:Vec<Receipt>,head:Head}
+    impl Memory{
+        pub fn new(root:Head)->Option<Self>{
+            if root==[0;32]{return None}
+            let mut h=Sha256::new();h.update(b"SOACON44");h.update(root);
+            Some(Self{pending:Vec::new(),history:Vec::new(),head:h.finalize().into()})
+        }
+        pub fn head(&self)->Head{self.head}
+        pub fn pending(&self)->&[Observation]{&self.pending}
+        pub fn history(&self)->&[Receipt]{&self.history}
+        pub fn receive(&mut self,m:&mut Metabolism,o:Observation)->Result<(),Denial>{
+            if self.pending.len()>=LIMIT||self.history.len()>=LIMIT{return Err(Denial::Capacity)}
+            if o.content==[0;32]||o.source==[0;32]{return Err(Denial::Invalid)}
+            if o.tick!=m.tick(){return Err(Denial::Time)}
+            if phase(m.tick())==Phase::Repair{return Err(Denial::Phase)}
+            m.charge(Operation::Receive,1).map_err(|_|Denial::Budget)?;
+            self.pending.push(o);Ok(())
+        }
+        pub fn preview(&self,m:&Metabolism)->Result<Receipt,Denial>{
+            if phase(m.tick())!=Phase::Repair{return Err(Denial::Phase)}
+            if self.pending.is_empty(){return Err(Denial::Empty)}
+            if self.history.len()>=LIMIT{return Err(Denial::Capacity)}
+            if self.pending.iter().any(|o|o.tick>m.tick()){return Err(Denial::Time)}
+            let mut counts=BTreeMap::<Head,u64>::new();
+            let mut h=Sha256::new();h.update(b"SOACON44");h.update(self.head);
+            h.update(m.tick().to_be_bytes());h.update((self.pending.len() as u64).to_be_bytes());
+            // All ordered observations, including duplicates and provenance, affect the receipt.
+            for o in &self.pending{h.update(o.content);h.update(o.source);h.update(o.tick.to_be_bytes());*counts.entry(o.content).or_default()+=1;}
+            h.update((counts.len() as u64).to_be_bytes());
+            for (k,v) in &counts{h.update(k);h.update(v.to_be_bytes());}
+            Ok(Receipt{count:self.pending.len(),unique:counts.len(),digest:h.finalize().into(),previous:self.head,tick:m.tick()})
+        }
+        // No recycling before a matching receipt is supplied. This is an in-memory
+        // acknowledgment, not proof that original observation bytes were durably archived.
+        pub fn consolidate(&mut self,m:&mut Metabolism,expected:&Receipt)->Result<Head,Denial>{
+            let r=self.preview(m)?;
+            if &r!=expected{return Err(Denial::Receipt)}
+            m.charge(Operation::Consolidate,r.count as u64).map_err(|_|Denial::Budget)?;
+            self.head=r.digest;self.history.push(r);self.pending.clear();Ok(self.head)
+        }
+    }
+    #[test]fn repair_consolidation(){
+        let mut m=Metabolism::new(360,[120;3]).unwrap();
+        let mut a=Memory::new([1;32]).unwrap();let genesis=a.head();
+        let o=Observation{content:[2;32],source:[3;32],tick:0};
+        assert_eq!(a.preview(&m),Err(Denial::Phase));
+        let mut wrong=o;wrong.tick=1;assert_eq!(a.receive(&mut m,wrong),Err(Denial::Time));
+        wrong=o;wrong.source=[0;32];assert_eq!(a.receive(&mut m,wrong),Err(Denial::Invalid));
+        a.receive(&mut m,o).unwrap();a.receive(&mut m,o).unwrap();
+        let mut other=o;other.source=[4;32];a.receive(&mut m,other).unwrap();
+        assert_eq!(a.pending().len(),3);assert_eq!(m.remaining(),[117,120,120]);
+        for t in 1..=240{m.advance(t).unwrap();}
+        let mut late=o;late.tick=240;assert_eq!(a.receive(&mut m,late),Err(Denial::Phase));
+        let r=a.preview(&m).unwrap();assert_eq!(r.count,3);assert_eq!(r.unique,1);
+        assert_eq!(r.previous,genesis);assert_eq!(a.preview(&m).unwrap(),r);
+        let mut bad=r.clone();bad.digest[0]^=1;
+        assert_eq!(a.consolidate(&mut m,&bad),Err(Denial::Receipt));
+        assert_eq!(a.pending().len(),3);assert_eq!(m.remaining(),[117,120,120]);
+        assert_eq!(a.consolidate(&mut m,&r).unwrap(),r.digest);
+        assert!(a.pending().is_empty());assert_eq!(a.history(),&[r.clone()]);
+        assert_eq!(m.remaining(),[117,120,117]);assert_eq!(a.consolidate(&mut m,&r),Err(Denial::Empty));
+        // A denied repair charge must preserve pending observations and history.
+        let mut n=Metabolism::new(3,[1;3]).unwrap();let mut b=Memory::new([1;32]).unwrap();
+        b.receive(&mut n,o).unwrap();for t in 1..=240{n.advance(t).unwrap();}
+        n.charge(Operation::Snapshot,1).unwrap();let r2=b.preview(&n).unwrap();
+        assert_eq!(b.consolidate(&mut n,&r2),Err(Denial::Budget));
+        assert_eq!(b.pending(),&[o]);assert!(b.history().is_empty());assert_eq!(b.head(),genesis);
+    }
+}
