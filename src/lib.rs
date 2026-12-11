@@ -4545,3 +4545,48 @@ pub mod alphabet_torus {
         assert!(sample(208,0.0,0.05).is_none());assert!(sample(0,-1.0,0.05).is_none());
     }
 }
+
+
+// PB-208B: compact quantized vorticity register, separate from fluid precision.
+pub mod alphabet_nibbles {
+    use super::alphabet_torus::{CELLS,sample};
+    pub const BYTES:usize=104;
+    pub type Frame=[u8;BYTES];
+    pub fn letter(i:usize)->Option<char>{
+        if i>=CELLS{return None}
+        let a=(b'A'+(i/8) as u8) as char;
+        Some(if matches!(i%8,0|3|5|6){a}else{a.to_ascii_lowercase()})
+    }
+    pub fn get(frame:&Frame,i:usize)->Option<u8>{
+        if i>=CELLS{return None}
+        Some(if i%2==0{frame[i/2]>>4}else{frame[i/2]&15})
+    }
+    pub fn set(frame:&mut Frame,i:usize,v:u8)->bool{
+        if i>=CELLS||v>15{return false}
+        let b=&mut frame[i/2];*b=if i%2==0{(*b&15)|(v<<4)}else{(*b&240)|v};true
+    }
+    pub fn snapshot(t:f64,nu:f64)->Option<Frame>{
+        let mut f=[0;BYTES];
+        for i in 0..CELLS{let w=sample(i,t,nu)?[3];if !w.is_finite(){return None}
+            let q=((w.clamp(-2.0,2.0)+2.0)*15.0/4.0).round() as u8;
+            if !set(&mut f,i,q){return None}
+        }Some(f)
+    }
+    #[test]fn nibble_roundtrip(){
+        let mut f=[0xa5;BYTES];
+        for i in 0..CELLS{for v in 0..16{
+            let prior=f;assert!(set(&mut f,i,v));assert_eq!(get(&f,i),Some(v));
+            assert_eq!(get(&f,i^1),get(&prior,i^1));
+        }}
+        assert_eq!((0..8).map(|i|letter(i).unwrap()).collect::<String>(),"AaaAaAAa");
+        assert_eq!((200..208).map(|i|letter(i).unwrap()).collect::<String>(),"ZzzZzZZz");
+        let prior=f;assert!(!set(&mut f,208,0));assert!(!set(&mut f,0,16));assert_eq!(prior,f);
+        assert!(get(&f,208).is_none());assert!(letter(208).is_none());
+        for tick in 0..=360{let f=snapshot(tick as f64*0.01,0.05).unwrap();
+            for i in 0..CELLS{let w=sample(i,tick as f64*0.01,0.05).unwrap()[3];
+                let q=get(&f,i).unwrap() as f64;assert!((w-(q*4.0/15.0-2.0)).abs()<=2.0/15.0+1e-12);
+            }
+        }
+        assert!(snapshot(-1.0,0.05).is_none());
+    }
+}
