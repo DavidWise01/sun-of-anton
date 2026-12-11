@@ -3860,6 +3860,56 @@ pub mod semantic_consolidation {
         f.sync_all()?;fs::File::open(dir)?.sync_all()?;
         a.consolidate(m,&r).map_err(|_|invalid())
     }
+    // NEMESIS-046: independent readback of canonical observation commitments.
+    #[cfg(unix)]
+    pub fn recollect(dir:&std::path::Path,root:Head,count:usize,pin:Head)->std::io::Result<Vec<Receipt>>{
+        use std::{fs,io::{self,Read}};
+        let invalid=||io::Error::new(io::ErrorKind::InvalidData,"recollection mismatch");
+        if count>LIMIT{return Err(invalid())}
+        let mut head=Memory::new(root).ok_or_else(invalid)?.head();
+        let mut names=Vec::new();
+        for e in fs::read_dir(dir)?{let e=e?;if names.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}names.push(e.file_name());}
+        if names.len()!=count{return Err(invalid())}
+        names.sort();let mut out=Vec::new();let mut last_tick=0;
+        for (i,name) in names.into_iter().enumerate(){
+            if name.to_str()!=Some(format!("{:04}.dlw",i+1).as_str()){return Err(invalid())}
+            let mut b=Vec::new();fs::File::open(dir.join(name))?.take((97+72*LIMIT) as u64).read_to_end(&mut b)?;
+            if b.len()<96||&b[..8]!=b"SOAMEM45"{return Err(invalid())}
+            let num=|p:usize|u64::from_be_bytes(b[p..p+8].try_into().unwrap());
+            let n=num(8);let u=num(16);let tick=num(24);
+            if n==0||n>LIMIT as u64||u==0||u>n||b.len()!=96+72*n as usize||b[32..64]!=head||phase(tick)!=Phase::Repair||(i>0&&tick<last_tick){return Err(invalid())}
+            let mut h=Sha256::new();h.update(b"SOACON44");h.update(head);h.update(tick.to_be_bytes());h.update(n.to_be_bytes());
+            let mut counts=BTreeMap::<Head,u64>::new();let mut previous_tick=0;
+            for o in b[96..].chunks_exact(72){
+                let content:Head=o[..32].try_into().unwrap();let source:Head=o[32..64].try_into().unwrap();let t=u64::from_be_bytes(o[64..].try_into().unwrap());
+                if content==[0;32]||source==[0;32]||t>tick||t<previous_tick||phase(t)==Phase::Repair{return Err(invalid())}
+                previous_tick=t;h.update(o);*counts.entry(content).or_default()+=1;
+            }
+            if counts.len() as u64!=u{return Err(invalid())}
+            h.update(u.to_be_bytes());for (k,v) in counts{h.update(k);h.update(v.to_be_bytes());}
+            let digest:Head=h.finalize().into();if b[64..96]!=digest{return Err(invalid())}
+            out.push(Receipt{count:n as usize,unique:u as usize,digest,previous:head,tick});head=digest;last_tick=tick;
+        }
+        if head!=pin{return Err(invalid())}Ok(out)
+    }
+    #[cfg(unix)]
+    #[test]fn recollection_exact_archive(){
+        use std::fs;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis046-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let root=[1;32];let mut a=Memory::new(root).unwrap();let mut m=Metabolism::new(360,[120;3]).unwrap();let genesis=a.head();
+        assert!(recollect(&dir,root,0,genesis).unwrap().is_empty());
+        a.receive(&mut m,Observation{content:[2;32],source:[3;32],tick:0}).unwrap();
+        for t in 1..=240{m.advance(t).unwrap();}
+        let r=a.preview(&m).unwrap();let pin=retain_and_consolidate(&dir,&mut a,&mut m,&r).unwrap();
+        assert_eq!(recollect(&dir,root,1,pin).unwrap(),vec![r]);
+        assert!(recollect(&dir,root,1,genesis).is_err());
+        let p=dir.join("0001.dlw");let raw=fs::read(&p).unwrap();
+        for i in 0..raw.len(){for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&p,b).unwrap();assert!(recollect(&dir,root,1,pin).is_err());}}
+        for n in 0..raw.len(){fs::write(&p,&raw[..n]).unwrap();assert!(recollect(&dir,root,1,pin).is_err());}
+        fs::write(&p,&raw).unwrap();assert!(recollect(&dir,root,1,pin).is_ok());
+        fs::remove_file(&p).unwrap();assert!(recollect(&dir,root,1,pin).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[cfg(unix)]
     #[test]fn retained_observation_records(){
         use std::fs;
