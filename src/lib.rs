@@ -3971,7 +3971,7 @@ pub mod semantic_consolidation {
                     edges.entry((a,b)).or_insert(Relationship::Observed{source,left,right});
                 }}
             }
-            Ok(Self{nodes,edges})
+            Some(Self{nodes,edges})
         }
         pub fn nodes(&self)->&[Head]{&self.nodes}
         pub fn observed_count(&self)->usize{self.edges.len()}
