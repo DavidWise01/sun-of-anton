@@ -2254,6 +2254,37 @@ pub mod semantic_witness_succession {
         b[152..184].copy_from_slice(key.as_bytes());
         Some(b)
     }
+    // NEMESIS-025: reconcile a complete original consumed witness marker.
+    // Trusted single writer; no marker writes or repeat consumption.
+    pub fn reconcile_consumed(dir:&Path,log:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&VerifyingKey,challenge:Head,ack:&Acknowledgment,old:Pin,retainer:&SigningKey)->io::Result<(Pin,Transition)>{
+        use std::{fs,io::Read};
+        let key=retainer.verifying_key();
+        if &key==authority||&key==witness||!super::semantic_retention::verify(log,genesis,terminal,authority,witness,challenge,ack){return Err(invalid())}
+        let history=super::semantic_transition_registry::read(log,genesis,terminal,authority)?;
+        if history.iter().any(|e|&e[361..393]==key.as_bytes()){return Err(invalid())}
+        let name=challenge.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join("");
+        let new=semantic_witness_highwater::observe(dir)?;
+        if old.count>=1024||new.count!=old.count+1{return Err(invalid())}
+        let mut entries=Vec::new();let mut found=false;
+        for e in fs::read_dir(dir)?{
+            let e=e?;
+            if !e.file_type()?.is_file(){return Err(invalid())}
+            let n=e.file_name().into_string().map_err(|_|invalid())?;
+            let mut raw=Vec::new();fs::File::open(e.path())?.take(273).read_to_end(&mut raw)?;
+            if raw.len()!=272{return Err(invalid())}
+            if n==name{if found||raw.as_slice()!=ack.as_slice(){return Err(invalid())}found=true;}
+            else{entries.push((n,raw));}
+        }
+        if !found||entries.len()!=old.count{return Err(invalid())}
+        entries.sort_by(|a,b|a.0.cmp(&b.0));
+        let mut hash=Sha256::new();hash.update(b"SOANEM22");hash.update((old.count as u64).to_be_bytes());
+        for (n,raw) in entries{hash.update(n.as_bytes());hash.update(raw);}
+        let digest:Head=hash.finalize().into();
+        if digest!=old.digest||semantic_witness_highwater::observe(dir)?!=new{return Err(invalid())}
+        let mut b=body(old,new,ack,&key).ok_or_else(invalid)?;
+        let sig=retainer.sign(&b[..184]);b[184..].copy_from_slice(&sig.to_bytes());
+        Ok((new,b))
+    }
     pub fn advance(dir:&Path,log:&Path,genesis:Pin,terminal:Pin,authority:&VerifyingKey,witness:&VerifyingKey,challenge:Head,ack:&Acknowledgment,old:Pin,retainer:&SigningKey)->io::Result<(Pin,Transition)>{
         let key=retainer.verifying_key();
         if &key==authority||&key==witness{return Err(invalid())}
@@ -2384,6 +2415,54 @@ pub mod semantic_witness_registry {
         fs::write(&path,&original).unwrap();assert_eq!(read(&dir,genesis,old,&tk).unwrap().len(),2);
         assert!(read(&dir,genesis,old,&wk).is_err());
         fs::remove_file(&path).unwrap();assert!(read(&dir,genesis,old,&tk).is_err());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
+
+
+// NEMESIS-025: reconciliation without repeated witness consumption.
+#[cfg(all(unix,test))]
+mod semantic_witness_reconciliation_tests {
+    use super::{semantic_atomic,semantic_receipt,semantic_highwater,semantic_signed_highwater,semantic_transition_registry,semantic_retention,semantic_witness_highwater,semantic_witness_succession,semantic_witness_registry,semantic_succession::Ledger};
+    use ed25519_dalek::SigningKey;
+    use std::fs;
+    #[test]fn original_witness_reconciliation(){
+        let base=std::env::temp_dir().join(format!("soa-nemesis025-{}",std::process::id()));
+        fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");let log=base.join("log");let dir=base.join("witnesses");let wlog=base.join("wlog");
+        for p in [&archive,&registry,&log,&dir,&wlog]{fs::create_dir(p).unwrap();}
+        let mut l=Ledger::default();l.append(6).unwrap();semantic_atomic::commit(&archive,l.records(),l.head()).unwrap();
+        let recovery=SigningKey::from_bytes(&[7;32]);let authority=SigningKey::from_bytes(&[8;32]);let witness=SigningKey::from_bytes(&[11;32]);let retainer=SigningKey::from_bytes(&[15;32]);
+        let ak=authority.verifying_key();let wk=witness.verifying_key();let tk=retainer.verifying_key();
+        let g=semantic_highwater::observe(&registry).unwrap();let c=[9;32];
+        let r=semantic_receipt::issue(&archive,1,l.head(),c,&recovery).unwrap();
+        let (terminal,t)=semantic_signed_highwater::advance(&registry,&archive,1,l.head(),c,&recovery.verifying_key(),&r,g,&authority).unwrap();
+        semantic_transition_registry::append(&log,g,g,terminal,&ak,&t,&r).unwrap();
+        let genesis=semantic_witness_highwater::observe(&dir).unwrap();
+        let c1=[12;32];let a1=semantic_retention::acknowledge(&log,g,terminal,&ak,&witness,c1).unwrap();
+        let (old,t1)=semantic_witness_succession::advance(&dir,&log,g,terminal,&ak,&wk,c1,&a1,genesis,&retainer).unwrap();
+        semantic_witness_registry::append(&wlog,genesis,genesis,old,&tk,&t1,&a1).unwrap();
+        let c=[13;32];let a=semantic_retention::acknowledge(&log,g,terminal,&ak,&witness,c).unwrap();
+        let new=semantic_witness_highwater::admit(&dir,&log,g,terminal,&ak,&wk,c,&a,old).unwrap();
+        let p=dir.join("0d".repeat(32));let original=fs::read(&p).unwrap();
+        let attempt=|pin,ack:&semantic_retention::Acknowledgment,key:&SigningKey|semantic_witness_succession::reconcile_consumed(&dir,&log,g,terminal,&ak,&wk,c,ack,pin,key);
+        assert!(attempt(genesis,&a,&retainer).is_err());
+        assert!(attempt(new,&a,&retainer).is_err());
+        assert!(attempt(old,&a,&recovery).is_err());
+        assert!(attempt(old,&a,&authority).is_err());
+        assert!(attempt(old,&a,&witness).is_err());
+        let mut bad=a;bad[271]^=1;assert!(attempt(old,&bad,&retainer).is_err());
+        let prior_path=dir.join("0c".repeat(32));let prior=fs::read(&prior_path).unwrap();
+        let mut changed=prior.clone();changed[271]^=1;fs::write(&prior_path,&changed).unwrap();
+        assert!(attempt(old,&a,&retainer).is_err());fs::write(&prior_path,&prior).unwrap();
+        let (observed,t)=attempt(old,&a,&retainer).unwrap();assert_eq!(observed,new);
+        assert!(semantic_witness_succession::verify(old,new,&a,&tk,&t));
+        assert_eq!(attempt(old,&a,&retainer).unwrap(),(new,t));
+        assert_eq!(fs::read(&p).unwrap(),original);
+        assert_eq!(semantic_witness_highwater::observe(&dir).unwrap(),new);
+        semantic_witness_registry::append(&wlog,genesis,old,new,&tk,&t,&a).unwrap();
+        assert!(semantic_witness_registry::append(&wlog,genesis,old,new,&tk,&t,&a).is_err());
+        assert_eq!(semantic_witness_registry::read(&wlog,genesis,new,&tk).unwrap().len(),2);
         fs::remove_dir_all(base).unwrap();
     }
 }
