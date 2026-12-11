@@ -3386,7 +3386,7 @@ pub mod semantic_epigenetic_inheritance {
     pub const SIZE:usize=224;
     pub type Record=[u8;SIZE];
     fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"epigenetic inheritance mismatch")}
-    fn encode(s:&super::semantic_epigenetic::Snapshot,index:usize)->Record{
+    pub(super) fn encode(s:&super::semantic_epigenetic::Snapshot,index:usize)->Record{
         let p=s.proposal;let mut b=[0;SIZE];b[..8].copy_from_slice(b"SOAEPI38");
         b[8..16].copy_from_slice(&(index as u64).to_be_bytes());
         b[16..48].copy_from_slice(&p.genotype);b[48..80].copy_from_slice(&p.parent);
@@ -3445,5 +3445,60 @@ pub mod semantic_epigenetic_inheritance {
         for i in 0..SIZE{for bit in 0..8{let mut b=raw.clone();b[i]^=1<<bit;fs::write(&path,b).unwrap();assert!(read(&dir,identity,root,enabled,scores,2,h2).is_err());}}
         fs::write(&path,&raw).unwrap();assert_eq!(read(&dir,identity,root,enabled,scores,2,h2).unwrap().head(),h2);
         fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+
+// NEMESIS-039: paired snapshot commitments over validated companion histories.
+// Read-only observation; not an atomic writer or independent evidence verifier.
+#[cfg(unix)]
+pub mod semantic_symbiosis {
+    use super::{semantic_snapshot_persistence,semantic_epigenetic_inheritance};
+    use sha2::{Digest,Sha256};
+    use std::{io,path::Path};
+    pub type Head=[u8;32];
+    pub const SIZE:usize=448;
+    pub const LIMIT:usize=1024;
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"symbiotic history mismatch")}
+    pub fn observe(identity_dir:&Path,epi_dir:&Path,identity:Head,root:Head,enabled:[bool;9],scores:[u64;3],count:usize,identity_pin:Head,epi_pin:Head)->io::Result<Head>{
+        if count>LIMIT{return Err(invalid())}
+        let a=semantic_snapshot_persistence::read(identity_dir,identity,root,count,identity_pin)?;
+        let e=semantic_epigenetic_inheritance::read(epi_dir,identity,root,enabled,scores,count,epi_pin)?;
+        let mut h=Sha256::new();h.update(b"SOASYM39");h.update(identity);h.update(root);h.update((count as u64).to_be_bytes());h.update(identity_pin);h.update(epi_pin);
+        for i in 0..count{
+            let b=a.get(i).ok_or_else(invalid)?;
+            let s=&e.history()[i];let p=s.proposal;
+            if b[16..24]!=p.tick.to_be_bytes()||b[120..152]!=p.evidence||b[88..120]!=s.head{return Err(invalid())}
+            for j in 0..3{if b[184+j*8..192+j*8]!=p.measured[j].to_be_bytes(){return Err(invalid())}}
+            let q=super::semantic_epigenetic_inheritance::encode(s,i+1);
+            h.update(b);h.update(q);
+        }
+        Ok(h.finalize().into())
+    }
+    #[test]fn paired_history(){
+        use super::{semantic_recursive_self::{SelfModel,Candidate,Relation},semantic_snapshot_boxes::Boxes,semantic_epigenetic::{Epigenome,Proposal,Mark}};
+        use std::fs;
+        let base=std::env::temp_dir().join(format!("soa-nemesis039-{}",std::process::id()));fs::create_dir(&base).unwrap();
+        let ad=base.join("identity");let ed=base.join("epi");fs::create_dir(&ad).unwrap();fs::create_dir(&ed).unwrap();
+        let id=[1;32];let root=[2;32];let enabled=[true;9];let scores=[5;3];
+        let mut a=Boxes::new(id,root).unwrap();let ap=a.head();
+        let e=Epigenome::new(id,root,enabled,scores).unwrap();let ep=e.head();
+        let genesis=observe(&ad,&ed,id,root,enabled,scores,0,ap,ep).unwrap();
+        let mut s=SelfModel::new(id,ep,scores);
+        let mut marks=[Mark::Neutral;9];marks[0]=Mark::Enhance;
+        let p=Proposal{genotype:e.genotype(),parent:ep,tick:1,marks,evidence:[3;32],measured:[6,5,5],approved:true};
+        let eh=semantic_epigenetic_inheritance::append(&ed,id,root,enabled,scores,0,ep,p).unwrap();
+        assert!(observe(&ad,&ed,id,root,enabled,scores,1,ap,eh).is_err());
+        let c=Candidate{identity:id,parent:ep,revision:eh,tick:1,baseline:scores,measured:p.measured,evidence:p.evidence,relation:Relation::Same,mirror_only:false,approved:true};
+        s.admit(c).unwrap();a.capture(&s).unwrap();
+        semantic_snapshot_persistence::append(&ad,id,root,0,ap,&a).unwrap();
+        let ah=a.head();let pair=observe(&ad,&ed,id,root,enabled,scores,1,ah,eh).unwrap();
+        assert_ne!(pair,genesis);assert_eq!(observe(&ad,&ed,id,root,enabled,scores,1,ah,eh).unwrap(),pair);
+        assert!(observe(&ad,&ed,id,root,enabled,scores,1,ap,eh).is_err());
+        assert!(observe(&ad,&ed,id,root,enabled,scores,1,ah,ep).is_err());
+        let path=ad.join("0001.dlw");let raw=fs::read(&path).unwrap();let mut bad=raw.clone();bad[120]^=1;fs::write(&path,bad).unwrap();
+        assert!(observe(&ad,&ed,id,root,enabled,scores,1,ah,eh).is_err());
+        fs::write(&path,raw).unwrap();assert_eq!(observe(&ad,&ed,id,root,enabled,scores,1,ah,eh).unwrap(),pair);
+        fs::remove_dir_all(base).unwrap();
     }
 }
