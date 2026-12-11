@@ -4648,3 +4648,55 @@ pub mod alphabet_memory {
         assert!(verify(x.records(),1,pin));
     }
 }
+
+
+// PB-208D: reversible differential observations of packed fluid snapshots.
+pub mod alphabet_differential {
+    use super::alphabet_nibbles::{Frame,BYTES,get};
+    use super::alphabet_memory::{Record,Head,verify};
+    #[derive(Clone,Debug,PartialEq,Eq)]
+    pub struct Delta {pub xor:Frame,pub changed:u16,pub flipped:u16,pub signed:[i8;208]}
+    pub fn between(old:&Frame,new:&Frame)->Delta{
+        let mut d=Delta{xor:[0;BYTES],changed:0,flipped:0,signed:[0;208]};
+        for i in 0..BYTES{d.xor[i]=old[i]^new[i];d.flipped+=d.xor[i].count_ones() as u16;}
+        for i in 0..208{d.signed[i]=get(new,i).unwrap() as i8-get(old,i).unwrap() as i8;
+            if d.signed[i]!=0{d.changed+=1;}}
+        d
+    }
+    pub fn apply(old:&Frame,xor:&Frame)->Frame{
+        let mut out=[0;BYTES];for i in 0..BYTES{out[i]=old[i]^xor[i];}out
+    }
+    pub fn observe(records:&[Record],pin:Head)->Option<Vec<Delta>>{
+        if !verify(records,records.len(),pin){return None}
+        let mut out=Vec::new();
+        for pair in records.windows(2){
+            let old:Frame=pair[0][56..160].try_into().ok()?;
+            let new:Frame=pair[1][56..160].try_into().ok()?;
+            out.push(between(&old,&new));
+        }Some(out)
+    }
+    #[test]fn pb208d_differential(){
+        use super::super::alphabet_nibbles::set;
+        use super::super::alphabet_memory::{Memory,genesis};
+        for i in 0..208{for a in 0..16{for b in 0..16{
+            let mut old=[0;BYTES];let mut new=old;set(&mut old,i,a);set(&mut new,i,b);
+            let d=between(&old,&new);
+            assert_eq!(apply(&old,&d.xor),new);
+            assert_eq!(apply(&new,&d.xor),old);
+            assert_eq!(d.changed,if a==b{0}else{1});
+            assert_eq!(d.flipped,(a^b).count_ones() as u16);
+            assert_eq!(d.signed[i],b as i8-a as i8);
+        }}}
+        assert!(observe(&[],genesis()).unwrap().is_empty());
+        let mut m=Memory::new();m.capture(0).unwrap();
+        assert!(observe(m.records(),m.head()).unwrap().is_empty());
+        for t in 1..=360{m.capture(t).unwrap();}
+        let ds=observe(m.records(),m.head()).unwrap();assert_eq!(ds.len(),360);
+        for (pair,d) in m.records().windows(2).zip(ds.iter()){
+            let old:Frame=pair[0][56..160].try_into().unwrap();
+            let new:Frame=pair[1][56..160].try_into().unwrap();
+            assert_eq!(apply(&old,&d.xor),new);
+        }
+        assert!(observe(m.records(),genesis()).is_none());
+    }
+}
