@@ -3562,6 +3562,72 @@ pub mod semantic_atomic_incarnation {
         if restored.last()!=Some(&b){return Err(invalid())}
         fs::remove_file(&stage)?;fs::File::open(dir)?.sync_all()?;Ok(next)
     }
+    // NEMESIS-041: recover only exact original staged/published bytes.
+    // Caller supplies retained successor pin; no reconstruction or external pin update.
+    pub fn recover(dir:&Path,identity:Head,root:Head,count:usize,old:Head,next:Head)->io::Result<()>{
+        if count==0||count>LIMIT{return Err(invalid())}
+        let stage=dir.join("incarnation.stage");let dest=dir.join(format!("{:04}.dlw",count));
+        let load=|p:&Path|->io::Result<Option<[u8;SIZE]>>{
+            match fs::symlink_metadata(p){
+                Err(e) if e.kind()==io::ErrorKind::NotFound=>Ok(None),
+                Err(e)=>Err(e),
+                Ok(m)=>{if !m.is_file(){return Err(invalid())}let mut raw=Vec::new();fs::File::open(p)?.take(449).read_to_end(&mut raw)?;Ok(Some(raw.try_into().map_err(|_|invalid())?))}
+            }
+        };
+        let s=load(&stage)?;let d=load(&dest)?;
+        let b=match (s,d){(Some(a),Some(b)) if a==b=>a,(Some(a),None)=>a,(None,Some(b))=>b,_=>return Err(invalid())};
+        if step(old,&b)!=next{return Err(invalid())}
+        let ordinal=(count as u64).to_be_bytes();
+        if &b[..8]!=b"SOABOX35"||&b[224..232]!=b"SOAEPI38"||b[8..16]!=ordinal||b[232..240]!=ordinal||b[24..56]!=identity||b[152..184]!=root||b[16..24]!=b[304..312]||b[120..152]!=b[312..344]||b[88..120]!=b[386..418]||b[184..208]!=b[353..377]{return Err(invalid())}
+        if d.is_none(){
+            read(dir,identity,root,count-1,old)?;
+            fs::File::open(&stage)?.sync_all()?;fs::hard_link(&stage,&dest)?;
+        }else{
+            let records=read(dir,identity,root,count,next)?;
+            let mut prior=genesis(identity,root);for r in &records[..count-1]{prior=step(prior,r);}
+            if prior!=old{return Err(invalid())}
+        }
+        fs::File::open(dir)?.sync_all()?;
+        if read(dir,identity,root,count,next)?.last()!=Some(&b){return Err(invalid())}
+        if s.is_some(){fs::remove_file(&stage)?;fs::File::open(dir)?.sync_all()?;}
+        Ok(())
+    }
+    #[test]fn regeneration_hard_exit(){
+        // Child exits at controlled file-publication boundaries. No physical power-loss claim.
+        if let Ok(base)=std::env::var("SOA041_CHILD"){
+            let dir=std::path::PathBuf::from(base);
+            let phase:usize=std::env::var("SOA041_PHASE").unwrap().parse().unwrap();
+            let b=fs::read(dir.join("fixture")).unwrap();
+            let stage=dir.join("incarnation.stage");let dest=dir.join("0001.dlw");
+            if phase>=1{let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&stage).unwrap();if phase>=2{f.write_all(&b).unwrap();}if phase>=3{f.sync_all().unwrap();}}
+            if phase>=4{fs::hard_link(&stage,&dest).unwrap();}
+            if phase>=5{fs::File::open(&dir).unwrap().sync_all().unwrap();}
+            if phase>=6{fs::remove_file(&stage).unwrap();fs::File::open(&dir).unwrap().sync_all().unwrap();}
+            std::process::exit(73);
+        }
+        let base=std::env::temp_dir().join(format!("soa-nemesis041-{}",std::process::id()));fs::create_dir(&base).unwrap();
+        let id=[1;32];let root=[2;32];let old=empty_pin(id,root);
+        // Synthetic structurally valid pair, pinned before interruption.
+        let mut b=[0u8;SIZE];b[..8].copy_from_slice(b"SOABOX35");b[224..232].copy_from_slice(b"SOAEPI38");
+        b[8..16].copy_from_slice(&1u64.to_be_bytes());b[232..240].copy_from_slice(&1u64.to_be_bytes());
+        b[24..56].copy_from_slice(&id);b[152..184].copy_from_slice(&root);
+        let next=step(old,&b);
+        for phase in 0..7{
+            let dir=base.join(phase.to_string());fs::create_dir(&dir).unwrap();fs::write(dir.join("fixture"),b).unwrap();
+            let status=std::process::Command::new(std::env::current_exe().unwrap()).arg("--exact").arg("semantic_atomic_incarnation::regeneration_hard_exit").env("SOA041_CHILD",&dir).env("SOA041_PHASE",phase.to_string()).status().unwrap();
+            assert_eq!(status.code(),Some(73));fs::remove_file(dir.join("fixture")).unwrap();
+            if phase<2{assert!(recover(&dir,id,root,1,old,next).is_err());assert!(!dir.join("0001.dlw").exists());}
+            else{
+                assert!(recover(&dir,id,root,1,old,[9;32]).is_err());
+                recover(&dir,id,root,1,old,next).unwrap();
+                assert_eq!(fs::read(dir.join("0001.dlw")).unwrap(),b.to_vec());
+                assert!(!dir.join("incarnation.stage").exists());
+                recover(&dir,id,root,1,old,next).unwrap();
+                assert_eq!(read(&dir,id,root,1,next).unwrap(),vec![b]);
+            }
+        }
+        fs::remove_dir_all(base).unwrap();
+    }
     #[test]fn atomic_pair_publication(){
         use super::{semantic_recursive_self::{SelfModel,Candidate,Relation},semantic_snapshot_boxes::Boxes,semantic_epigenetic::{Epigenome,Proposal,Mark}};
         let base=std::env::temp_dir().join(format!("soa-nemesis040-{}",std::process::id()));fs::create_dir(&base).unwrap();
