@@ -4361,6 +4361,52 @@ pub mod semantic_reflection {
         fs::remove_file(dir.join("0001.dlw")).unwrap();assert!(!check(&r));
         fs::remove_dir_all(dir).unwrap();
     }
+    // NEMESIS-055: persistent one-use challenge markers, trusted single writer.
+    #[cfg(unix)]
+    pub fn consume_continuity(registry:&std::path::Path,archive:&std::path::Path,hypothesis:Head,count:usize,old:Head,next:Head,challenge:Head,key:&ed25519_dalek::VerifyingKey,r:&ContinuityReceipt)->std::io::Result<()>{
+        use std::{fs,io::{Read,Write}};
+        if !verify_continuity(archive,hypothesis,count,old,next,challenge,key,r){return Err(invalid())}
+        let mut seen=0;
+        for entry in fs::read_dir(registry)?{
+            let entry=entry?;if !entry.file_type()?.is_file(){return Err(invalid())}
+            let name=entry.file_name();let name=name.to_str().ok_or_else(invalid)?;
+            if name.len()!=68||!name.ends_with(".dlw")||!name.as_bytes()[..64].iter().all(|b|matches!(*b,b'0'..=b'9'|b'a'..=b'f')){return Err(invalid())}
+            if entry.metadata()?.len()!=208{return Err(invalid())}
+            seen+=1;if seen>=LIMIT{return Err(invalid())}
+        }
+        let name=challenge.iter().map(|b|format!("{:02x}",b)).collect::<Vec<_>>().join("");
+        let path=registry.join(format!("{}.dlw",name));
+        let mut f=fs::OpenOptions::new().write(true).create_new(true).open(&path)?;
+        f.write_all(r)?;f.sync_all()?;fs::File::open(registry)?.sync_all()?;
+        let mut raw=Vec::new();fs::File::open(&path)?.take(209).read_to_end(&mut raw)?;
+        if raw.as_slice()!=r.as_slice(){return Err(invalid())}Ok(())
+    }
+    #[cfg(unix)]
+    #[test]fn one_use_reflective_continuity(){
+        use std::fs;
+        use ed25519_dalek::SigningKey;
+        let base=std::env::temp_dir().join(format!("soa-nemesis055-{}",std::process::id()));fs::create_dir(&base).unwrap();
+        let archive=base.join("archive");let registry=base.join("registry");fs::create_dir(&archive).unwrap();fs::create_dir(&registry).unwrap();
+        let hypothesis=[1;32];let mut x=Reflection::new(hypothesis).unwrap();let old=x.head();
+        x.admit(Evidence{hypothesis,record:[2;32],source:[3;32],mark:Mark::Support}).unwrap();
+        let next=x.reflect(1).unwrap();retain(&archive,&x,old).unwrap();
+        let k=SigningKey::from_bytes(&[7;32]);let key=k.verifying_key();let c=[9;32];
+        let r=issue_continuity(&archive,hypothesis,1,old,next,c,&k).unwrap();
+        let admit=|c:Head,r:&ContinuityReceipt|consume_continuity(&registry,&archive,hypothesis,1,old,next,c,&key,r);
+        let mut bad=r;bad[207]^=1;assert!(admit(c,&bad).is_err());
+        assert_eq!(fs::read_dir(&registry).unwrap().count(),0);
+        assert!(admit(c,&r).is_ok());assert!(admit(c,&r).is_err());
+        let path=registry.join(format!("{}.dlw","09".repeat(32)));
+        assert_eq!(fs::read(&path).unwrap(),r.to_vec());
+        assert!(admit([10;32],&r).is_err());
+        let r2=issue_continuity(&archive,hypothesis,1,old,next,[10;32],&k).unwrap();
+        assert!(admit([10;32],&r2).is_ok());
+        assert_eq!(fs::read_dir(&registry).unwrap().count(),2);
+        fs::write(&path,b"partial").unwrap();
+        let r3=issue_continuity(&archive,hypothesis,1,old,next,[11;32],&k).unwrap();
+        assert!(admit([11;32],&r3).is_err());assert_eq!(fs::read(&path).unwrap(),b"partial");
+        fs::remove_dir_all(base).unwrap();
+    }
     // NEMESIS-053: subprocess exits at simulated publication boundaries.
     #[cfg(unix)]
     #[test]fn reflective_hard_exit(){
