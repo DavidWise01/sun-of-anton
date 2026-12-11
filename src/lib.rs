@@ -4315,6 +4315,52 @@ pub mod semantic_reflection {
         f.write_all(&b)?;f.sync_all()?;fs::File::open(stage.parent().ok_or_else(invalid)?)?.sync_all()?;
         recover_revision(dir,stage,x.hypothesis,r.ordinal,old,r.digest)
     }
+    // NEMESIS-054: signed continuity receipts, bound to exact retained archive.
+    #[cfg(unix)]
+    pub type ContinuityReceipt=[u8;208];
+    #[cfg(unix)]
+    fn continuity_body(hypothesis:Head,count:usize,old:Head,next:Head,challenge:Head)->Option<[u8;144]>{
+        if count==0||count>LIMIT||challenge==[0;32]{return None}
+        let mut b=[0u8;144];b[..8].copy_from_slice(b"SOAREF54");b[8..40].copy_from_slice(&hypothesis);
+        b[40..48].copy_from_slice(&(count as u64).to_be_bytes());b[48..80].copy_from_slice(&old);
+        b[80..112].copy_from_slice(&next);b[112..144].copy_from_slice(&challenge);Some(b)
+    }
+    #[cfg(unix)]
+    pub fn issue_continuity(dir:&std::path::Path,hypothesis:Head,count:usize,old:Head,next:Head,challenge:Head,key:&ed25519_dalek::SigningKey)->std::io::Result<ContinuityReceipt>{
+        use ed25519_dalek::Signer;
+        let b=continuity_body(hypothesis,count,old,next,challenge).ok_or_else(invalid)?;
+        let x=restore(dir,hypothesis,count,next)?;
+        if x.history().last().map(|r|r.previous)!=Some(old){return Err(invalid())}
+        let mut out=[0u8;208];out[..144].copy_from_slice(&b);out[144..].copy_from_slice(&key.sign(&b).to_bytes());Ok(out)
+    }
+    #[cfg(unix)]
+    pub fn verify_continuity(dir:&std::path::Path,hypothesis:Head,count:usize,old:Head,next:Head,challenge:Head,key:&ed25519_dalek::VerifyingKey,r:&ContinuityReceipt)->bool{
+        let Some(b)=continuity_body(hypothesis,count,old,next,challenge)else{return false};
+        if r[..144]!=b{return false}
+        let sig=ed25519_dalek::Signature::from_bytes(&r[144..].try_into().unwrap());
+        if key.verify_strict(&b,&sig).is_err(){return false}
+        restore(dir,hypothesis,count,next).map_or(false,|x|x.history().last().map(|v|v.previous)==Some(old))
+    }
+    #[cfg(unix)]
+    #[test]fn signed_reflective_continuity(){
+        use std::fs;
+        use ed25519_dalek::SigningKey;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis054-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let hypothesis=[1;32];let mut x=Reflection::new(hypothesis).unwrap();let old=x.head();
+        x.admit(Evidence{hypothesis,record:[2;32],source:[3;32],mark:Mark::Support}).unwrap();
+        let next=x.reflect(1).unwrap();retain(&dir,&x,old).unwrap();
+        let k=SigningKey::from_bytes(&[7;32]);let wrong=SigningKey::from_bytes(&[8;32]);let c=[9;32];
+        let r=issue_continuity(&dir,hypothesis,1,old,next,c,&k).unwrap();
+        let check=|v:&ContinuityReceipt|verify_continuity(&dir,hypothesis,1,old,next,c,&k.verifying_key(),v);
+        assert!(check(&r));
+        for i in 0..r.len(){for bit in 0..8{let mut v=r;v[i]^=1<<bit;assert!(!check(&v));}}
+        assert!(!verify_continuity(&dir,hypothesis,1,old,next,c,&wrong.verifying_key(),&r));
+        assert!(!verify_continuity(&dir,hypothesis,1,old,next,[10;32],&k.verifying_key(),&r));
+        assert!(issue_continuity(&dir,hypothesis,1,old,next,[0;32],&k).is_err());
+        assert!(issue_continuity(&dir,hypothesis,1,[4;32],next,c,&k).is_err());
+        fs::remove_file(dir.join("0001.dlw")).unwrap();assert!(!check(&r));
+        fs::remove_dir_all(dir).unwrap();
+    }
     // NEMESIS-053: subprocess exits at simulated publication boundaries.
     #[cfg(unix)]
     #[test]fn reflective_hard_exit(){
