@@ -4590,3 +4590,61 @@ pub mod alphabet_nibbles {
         assert!(snapshot(-1.0,0.05).is_none());
     }
 }
+
+
+// PB-208C: bounded append-only snapshots of the analytical nibble benchmark.
+pub mod alphabet_memory {
+    use super::alphabet_nibbles::{snapshot,Frame};
+    use sha2::{Digest,Sha256};
+    pub const LIMIT:usize=1311;
+    pub const SIZE:usize=192;
+    pub type Head=[u8;32];
+    pub type Record=[u8;SIZE];
+    pub fn genesis()->Head{Sha256::digest(b"SOAPB208C:ROOT0").into()}
+    fn encode(ordinal:usize,tick:u64,prior:Head,frame:Frame)->Record{
+        let mut b=[0u8;SIZE];
+        b[..8].copy_from_slice(b"SOAPB20C");
+        b[8..16].copy_from_slice(&(ordinal as u64).to_be_bytes());
+        b[16..24].copy_from_slice(&tick.to_be_bytes());
+        b[24..56].copy_from_slice(&prior);
+        b[56..160].copy_from_slice(&frame);
+        let digest:Head=Sha256::digest(&b[..160]).into();
+        b[160..].copy_from_slice(&digest);b
+    }
+    pub struct Memory{records:Vec<Record>,head:Head}
+    impl Memory{
+        pub fn new()->Self{Self{records:Vec::new(),head:genesis()}}
+        pub fn records(&self)->&[Record]{&self.records}
+        pub fn head(&self)->Head{self.head}
+        pub fn capture(&mut self,tick:u64)->Option<Head>{
+            if self.records.len()>=LIMIT{return None}
+            if self.records.last().map_or(false,|r|tick<=u64::from_be_bytes(r[16..24].try_into().unwrap())){return None}
+            let frame=snapshot(tick as f64*0.01,0.05)?;
+            let b=encode(self.records.len()+1,tick,self.head,frame);
+            self.head=b[160..].try_into().unwrap();self.records.push(b);Some(self.head)
+        }
+    }
+    pub fn verify(records:&[Record],count:usize,pin:Head)->bool{
+        if records.len()!=count||count>LIMIT{return false}
+        let mut m=Memory::new();
+        for b in records{
+            let tick=u64::from_be_bytes(b[16..24].try_into().unwrap());
+            if m.capture(tick).is_none()||m.records().last()!=Some(b){return false}
+        }
+        m.head()==pin
+    }
+    #[test]fn pb208c_memory(){
+        let mut m=Memory::new();
+        assert!(verify(&[],0,genesis()));
+        for tick in 0..LIMIT as u64{assert!(m.capture(tick).is_some());}
+        assert_eq!(m.records().len(),LIMIT);
+        assert!(verify(m.records(),LIMIT,m.head()));
+        assert!(m.capture(LIMIT as u64).is_none());
+        assert!(!verify(m.records(),LIMIT-1,m.head()));
+        assert!(!verify(m.records(),LIMIT,genesis()));
+        let mut x=Memory::new();x.capture(0).unwrap();let pin=x.head();
+        assert!(x.capture(0).is_none());assert_eq!(x.head(),pin);
+        for i in 0..SIZE{for bit in 0..8{let mut b=x.records()[0];b[i]^=1<<bit;assert!(!verify(&[b],1,pin));}}
+        assert!(verify(x.records(),1,pin));
+    }
+}
