@@ -4315,6 +4315,50 @@ pub mod semantic_reflection {
         f.write_all(&b)?;f.sync_all()?;fs::File::open(stage.parent().ok_or_else(invalid)?)?.sync_all()?;
         recover_revision(dir,stage,x.hypothesis,r.ordinal,old,r.digest)
     }
+    // NEMESIS-053: subprocess exits at simulated publication boundaries.
+    #[cfg(unix)]
+    #[test]fn reflective_hard_exit(){
+        use std::{fs,io::Write,process::Command,path::PathBuf};
+        fn fixture()->(Reflection,Head,Head){
+            let mut x=Reflection::new([1;32]).unwrap();let root=x.head();
+            x.admit(Evidence{hypothesis:[1;32],record:[2;32],source:[3;32],mark:Mark::Support}).unwrap();
+            let next=x.reflect(1).unwrap();(x,root,next)
+        }
+        if let Ok(base)=std::env::var("SOA053_CHILD_DIR"){
+            let base=PathBuf::from(base);let dir=base.join("archive");let stage=base.join("revision.stage");
+            let at:usize=std::env::var("SOA053_CHILD_AT").unwrap().parse().unwrap();
+            let (x,_,_)=fixture();let raw=encode(&x).unwrap();
+            let stop=|n|{if at==n{std::process::exit(73)}};
+            stop(0);
+            let mut f=fs::OpenOptions::new().write(true).create_new(true).open(&stage).unwrap();
+            f.write_all(&raw[..100]).unwrap();f.sync_all().unwrap();stop(1);
+            f.write_all(&raw[100..]).unwrap();f.sync_all().unwrap();fs::File::open(&base).unwrap().sync_all().unwrap();stop(2);
+            let dest=dir.join("0001.dlw");fs::hard_link(&stage,&dest).unwrap();stop(3);
+            fs::File::open(&dir).unwrap().sync_all().unwrap();stop(4);
+            fs::remove_file(&stage).unwrap();stop(5);
+            fs::File::open(&base).unwrap().sync_all().unwrap();stop(6);
+            panic!("invalid exit boundary");
+        }
+        let base=std::env::temp_dir().join(format!("soa-nemesis053-{}",std::process::id()));fs::create_dir(&base).unwrap();
+        let (x,root,next)=fixture();
+        for at in 0..7{
+            let case=base.join(at.to_string());fs::create_dir(&case).unwrap();
+            let dir=case.join("archive");fs::create_dir(&dir).unwrap();let stage=case.join("revision.stage");
+            let status=Command::new(std::env::current_exe().unwrap()).args(["reflective_hard_exit","--nocapture"])
+                .env("SOA053_CHILD_DIR",&case).env("SOA053_CHILD_AT",at.to_string()).status().unwrap();
+            assert_eq!(status.code(),Some(73));
+            let result=recover_revision(&dir,&stage,[1;32],1,root,next);
+            if at<2{
+                assert!(result.is_err());assert!(!dir.join("0001.dlw").exists());
+                assert!(restore(&dir,[1;32],0,root).is_ok());
+            }else{
+                assert!(result.is_ok());assert!(!stage.exists());
+                assert_eq!(restore(&dir,[1;32],1,next).unwrap().history(),x.history());
+                assert_eq!(fs::read(dir.join("0001.dlw")).unwrap(),encode(&x).unwrap());
+            }
+        }
+        fs::remove_dir_all(base).unwrap();
+    }
     #[cfg(unix)]
     #[test]fn reflective_regeneration(){
         use std::fs;
