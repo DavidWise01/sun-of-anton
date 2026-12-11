@@ -3502,3 +3502,89 @@ pub mod semantic_symbiosis {
         fs::remove_dir_all(base).unwrap();
     }
 }
+
+
+// NEMESIS-040: atomic publication of a verified paired snapshot prefix.
+// Separate canonical paired archive, trusted single writer, externally retained pin.
+#[cfg(unix)]
+pub mod semantic_atomic_incarnation {
+    use super::{semantic_symbiosis,semantic_snapshot_persistence,semantic_epigenetic_inheritance};
+    use sha2::{Digest,Sha256};
+    use std::{fs,io::{self,Read,Write},path::Path};
+    pub type Head=[u8;32];
+    pub const SIZE:usize=448;
+    pub const LIMIT:usize=1024;
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"atomic incarnation mismatch")}
+    fn genesis(identity:Head,root:Head)->Head{
+        let mut h=Sha256::new();h.update(b"SOAINC40");h.update(identity);h.update(root);h.finalize().into()
+    }
+    fn step(old:Head,b:&[u8;SIZE])->Head{
+        let mut h=Sha256::new();h.update(b"SOAINC40");h.update(old);h.update(b);h.finalize().into()
+    }
+    pub fn read(dir:&Path,identity:Head,root:Head,count:usize,pin:Head)->io::Result<Vec<[u8;SIZE]>>{
+        if count>LIMIT||identity==[0;32]||root==[0;32]{return Err(invalid())}
+        let mut entries=Vec::new();
+        for e in fs::read_dir(dir)?{
+            let e=e?;let n=e.file_name().into_string().map_err(|_|invalid())?;
+            if n=="incarnation.stage" {if !e.file_type()?.is_file(){return Err(invalid())}continue}
+            if entries.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}
+            let mut raw=Vec::new();fs::File::open(e.path())?.take(449).read_to_end(&mut raw)?;
+            let b:[u8;SIZE]=raw.try_into().map_err(|_|invalid())?;entries.push((n,b));
+        }
+        if entries.len()!=count{return Err(invalid())}
+        entries.sort_by(|a,b|a.0.cmp(&b.0));let mut head=genesis(identity,root);let mut out=Vec::new();
+        for (i,(n,b)) in entries.into_iter().enumerate(){
+            let ordinal=((i+1) as u64).to_be_bytes();
+            if n!=format!("{:04}.dlw",i+1)||&b[..8]!=b"SOABOX35"||&b[224..232]!=b"SOAEPI38"||b[8..16]!=ordinal||b[232..240]!=ordinal||b[24..56]!=identity||b[152..184]!=root||b[16..24]!=b[304..312]||b[120..152]!=b[312..344]||b[88..120]!=b[386..418]||b[184..208]!=b[353..377]{return Err(invalid())}
+            head=step(head,&b);out.push(b);
+        }
+        if head!=pin{return Err(invalid())}Ok(out)
+    }
+    pub fn empty_pin(identity:Head,root:Head)->Head{genesis(identity,root)}
+    pub fn publish(dir:&Path,ad:&Path,ed:&Path,identity:Head,root:Head,enabled:[bool;9],scores:[u64;3],count:usize,ap:Head,ep:Head,old:Head)->io::Result<Head>{
+        if count==0||count>LIMIT{return Err(invalid())}
+        let prior=read(dir,identity,root,count-1,old)?;
+        semantic_symbiosis::observe(ad,ed,identity,root,enabled,scores,count,ap,ep)?;
+        let a=semantic_snapshot_persistence::read(ad,identity,root,count,ap)?;
+        let e=semantic_epigenetic_inheritance::read(ed,identity,root,enabled,scores,count,ep)?;
+        let pair=|i:usize|->io::Result<[u8;SIZE]>{
+            let mut b=[0;SIZE];b[..224].copy_from_slice(a.get(i).ok_or_else(invalid)?);
+            b[224..].copy_from_slice(&semantic_epigenetic_inheritance::encode(&e.history()[i],i+1));Ok(b)
+        };
+        for (i,b) in prior.iter().enumerate(){if pair(i)?!=*b{return Err(invalid())}}
+        let b=pair(count-1)?;let next=step(old,&b);
+        let stage=dir.join("incarnation.stage");let dest=dir.join(format!("{:04}.dlw",count));
+        let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&stage)?;
+        f.write_all(&b)?;f.sync_all()?;drop(f);
+        if fs::read(&stage)?.as_slice()!=b.as_slice(){return Err(invalid())}
+        fs::hard_link(&stage,&dest)?;fs::File::open(dir)?.sync_all()?;
+        let restored=read(dir,identity,root,count,next)?;
+        if restored.last()!=Some(&b){return Err(invalid())}
+        fs::remove_file(&stage)?;fs::File::open(dir)?.sync_all()?;Ok(next)
+    }
+    #[test]fn atomic_pair_publication(){
+        use super::{semantic_recursive_self::{SelfModel,Candidate,Relation},semantic_snapshot_boxes::Boxes,semantic_epigenetic::{Epigenome,Proposal,Mark}};
+        let base=std::env::temp_dir().join(format!("soa-nemesis040-{}",std::process::id()));fs::create_dir(&base).unwrap();
+        let ad=base.join("identity");let ed=base.join("epi");let dir=base.join("paired");
+        for p in [&ad,&ed,&dir]{fs::create_dir(p).unwrap();}
+        let id=[1;32];let root=[2;32];let enabled=[true;9];let scores=[5;3];
+        let mut a=Boxes::new(id,root).unwrap();let ap=a.head();
+        let e=Epigenome::new(id,root,enabled,scores).unwrap();let ep=e.head();
+        let old=empty_pin(id,root);assert!(read(&dir,id,root,0,old).unwrap().is_empty());
+        let mut s=SelfModel::new(id,ep,scores);
+        let mut marks=[Mark::Neutral;9];marks[0]=Mark::Enhance;
+        let p=Proposal{genotype:e.genotype(),parent:ep,tick:1,marks,evidence:[3;32],measured:[6,5,5],approved:true};
+        let eh=semantic_epigenetic_inheritance::append(&ed,id,root,enabled,scores,0,ep,p).unwrap();
+        assert!(publish(&dir,&ad,&ed,id,root,enabled,scores,1,ap,eh,old).is_err());
+        let c=Candidate{identity:id,parent:ep,revision:eh,tick:1,baseline:scores,measured:p.measured,evidence:p.evidence,relation:Relation::Same,mirror_only:false,approved:true};
+        s.admit(c).unwrap();a.capture(&s).unwrap();semantic_snapshot_persistence::append(&ad,id,root,0,ap,&a).unwrap();
+        let ah=a.head();let next=publish(&dir,&ad,&ed,id,root,enabled,scores,1,ah,eh,old).unwrap();
+        assert_ne!(next,old);assert!(!dir.join("incarnation.stage").exists());
+        assert!(publish(&dir,&ad,&ed,id,root,enabled,scores,1,ah,eh,old).is_err());
+        let path=dir.join("0001.dlw");let raw=fs::read(&path).unwrap();
+        assert_eq!(raw.len(),SIZE);assert_eq!(read(&dir,id,root,1,next).unwrap().len(),1);
+        for i in 0..SIZE{for bit in 0..8{let mut bad=raw.clone();bad[i]^=1<<bit;fs::write(&path,bad).unwrap();assert!(read(&dir,id,root,1,next).is_err());}}
+        fs::write(&path,&raw).unwrap();assert!(read(&dir,id,root,1,next).is_ok());
+        fs::remove_dir_all(base).unwrap();
+    }
+}
