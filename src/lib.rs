@@ -4676,9 +4676,9 @@ pub mod alphabet_differential {
         }Some(out)
     }
     #[test]fn pb208d_differential(){
-        use super::super::alphabet_nibbles::set;
-        use super::super::alphabet_memory::{Memory,genesis};
-        for i in 0..208{for a in 0..16{for b in 0..16{
+        use crate::alphabet_nibbles::set;
+        use crate::alphabet_memory::{Memory,genesis};
+        for i in 0..208{for a in 0u8..16{for b in 0u8..16{
             let mut old=[0;BYTES];let mut new=old;set(&mut old,i,a);set(&mut new,i,b);
             let d=between(&old,&new);
             assert_eq!(apply(&old,&d.xor),new);
