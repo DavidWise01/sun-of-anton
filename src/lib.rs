@@ -3833,6 +3833,55 @@ pub mod semantic_consolidation {
             self.head=r.digest;self.history.push(r);self.pending.clear();Ok(self.head)
         }
     }
+    // NEMESIS-045: durable observation commitment records before recycling.
+    // Trusted single writer; raw external content and independent pins remain separate.
+    #[cfg(unix)]
+    pub fn retain_and_consolidate(dir:&std::path::Path,a:&mut Memory,m:&mut Metabolism,expected:&Receipt)->std::io::Result<Head>{
+        use std::{fs,io::{self,Write,Read}};
+        let invalid=||io::Error::new(io::ErrorKind::InvalidData,"consolidation retention mismatch");
+        let r=a.preview(m).map_err(|_|invalid())?;
+        if &r!=expected||m.remaining()[2]<r.count as u64{return Err(invalid())}
+        let mut b=Vec::with_capacity(96+72*r.count);
+        b.extend_from_slice(b"SOAMEM45");b.extend_from_slice(&(r.count as u64).to_be_bytes());
+        b.extend_from_slice(&(r.unique as u64).to_be_bytes());b.extend_from_slice(&r.tick.to_be_bytes());
+        b.extend_from_slice(&r.previous);b.extend_from_slice(&r.digest);
+        for o in a.pending(){b.extend_from_slice(&o.content);b.extend_from_slice(&o.source);b.extend_from_slice(&o.tick.to_be_bytes());}
+        let path=dir.join(format!("{:04}.dlw",a.history().len()+1));
+        // Existing files can only be reused if every original byte matches.
+        match fs::OpenOptions::new().write(true).create_new(true).open(&path){
+            Ok(mut f)=>{f.write_all(&b)?;f.sync_all()?;}
+            Err(e) if e.kind()==io::ErrorKind::AlreadyExists=>{},
+            Err(e)=>return Err(e)
+        }
+        if !fs::symlink_metadata(&path)?.is_file(){return Err(invalid())}
+        let f=fs::File::open(&path)?;let mut raw=Vec::new();
+        (&f).take((b.len()+1) as u64).read_to_end(&mut raw)?;
+        if raw!=b{return Err(invalid())}
+        f.sync_all()?;fs::File::open(dir)?.sync_all()?;
+        a.consolidate(m,&r).map_err(|_|invalid())
+    }
+    #[cfg(unix)]
+    #[test]fn retained_observation_records(){
+        use std::fs;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis045-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let mut m=Metabolism::new(360,[120;3]).unwrap();let mut a=Memory::new([1;32]).unwrap();
+        let o=Observation{content:[2;32],source:[3;32],tick:0};a.receive(&mut m,o).unwrap();
+        let mut o2=o;o2.source=[4;32];a.receive(&mut m,o2).unwrap();
+        for t in 1..=240{m.advance(t).unwrap();}
+        let r=a.preview(&m).unwrap();let p=dir.join("0001.dlw");
+        fs::write(&p,b"partial").unwrap();
+        assert!(retain_and_consolidate(&dir,&mut a,&mut m,&r).is_err());
+        assert_eq!(a.pending().len(),2);assert!(a.history().is_empty());assert_eq!(m.remaining()[2],120);
+        fs::remove_file(&p).unwrap();
+        assert_eq!(retain_and_consolidate(&dir,&mut a,&mut m,&r).unwrap(),r.digest);
+        assert!(a.pending().is_empty());assert_eq!(a.history().len(),1);assert_eq!(m.remaining()[2],118);
+        let raw=fs::read(&p).unwrap();assert_eq!(raw.len(),240);
+        assert_eq!(&raw[96..128],&o.content);assert_eq!(&raw[128..160],&o.source);
+        assert_eq!(&raw[168..200],&o2.content);assert_eq!(&raw[200..232],&o2.source);
+        assert!(retain_and_consolidate(&dir,&mut a,&mut m,&r).is_err());
+        assert_eq!(fs::read(&p).unwrap(),raw);
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]fn repair_consolidation(){
         let mut m=Metabolism::new(360,[120;3]).unwrap();
         let mut a=Memory::new([1;32]).unwrap();let genesis=a.head();
