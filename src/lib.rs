@@ -4209,6 +4209,81 @@ pub mod semantic_reflection {
             self.head=digest;self.committed=n;Ok(digest)
         }
     }
+    // NEMESIS-051: canonical cumulative-evidence revision files, trusted single writer.
+    #[cfg(unix)]
+    fn encode(x:&Reflection)->Option<Vec<u8>>{
+        let r=x.history.last()?;
+        if x.inventory.counts()!=r.counts{return None}
+        let mut b=Vec::new();b.extend_from_slice(b"SOAREF51");b.extend_from_slice(&x.hypothesis);
+        b.extend_from_slice(&(r.ordinal as u64).to_be_bytes());b.extend_from_slice(&r.tick.to_be_bytes());
+        b.extend_from_slice(&r.previous);b.extend_from_slice(&r.digest);
+        for c in r.counts{b.extend_from_slice(&(c as u64).to_be_bytes());}
+        for e in x.inventory.evidence(){b.extend_from_slice(&e.record);b.extend_from_slice(&e.source);b.push(match e.mark{Mark::Contradict=>0,Mark::Unresolved=>1,Mark::Support=>2});}
+        Some(b)
+    }
+    #[cfg(unix)]
+    pub const MAX_FILE:usize=144+65*LIMIT;
+    #[cfg(unix)]
+    fn invalid()->std::io::Error{std::io::Error::new(std::io::ErrorKind::InvalidData,"reflection archive mismatch")}
+    #[cfg(unix)]
+    pub fn restore(dir:&std::path::Path,hypothesis:Head,count:usize,pin:Head)->std::io::Result<Reflection>{
+        use std::{fs,io::Read};
+        if count>LIMIT{return Err(invalid())}
+        let mut x=Reflection::new(hypothesis).ok_or_else(invalid)?;
+        let mut names=Vec::new();
+        for e in fs::read_dir(dir)?{let e=e?;if names.len()>=LIMIT||!e.file_type()?.is_file(){return Err(invalid())}names.push(e.file_name());}
+        if names.len()!=count{return Err(invalid())}names.sort();
+        for (i,name) in names.into_iter().enumerate(){
+            if name.to_str()!=Some(format!("{:04}.dlw",i+1).as_str()){return Err(invalid())}
+            let mut b=Vec::new();fs::File::open(dir.join(name))?.take((MAX_FILE+1) as u64).read_to_end(&mut b)?;
+            if b.len()<144||b.len()>MAX_FILE||&b[..8]!=b"SOAREF51"||b[8..40]!=hypothesis||(b.len()-144)%65!=0{return Err(invalid())}
+            let tick=u64::from_be_bytes(b[48..56].try_into().unwrap());
+            let mut incoming=std::collections::BTreeMap::new();
+            for row in b[144..].chunks_exact(65){
+                let record:Head=row[..32].try_into().unwrap();let source:Head=row[32..64].try_into().unwrap();
+                let mark=match row[64]{0=>Mark::Contradict,1=>Mark::Unresolved,2=>Mark::Support,_=>return Err(invalid())};
+                let e=Evidence{hypothesis,record,source,mark};
+                if incoming.insert(record,e).is_some(){return Err(invalid())}
+            }
+            for e in x.inventory.evidence(){if incoming.get(&e.record)!=Some(e){return Err(invalid())}}
+            let old:std::collections::BTreeSet<_>=x.inventory.evidence().map(|e|e.record).collect();
+            for (k,e) in incoming{if !old.contains(&k){x.admit(e).map_err(|_|invalid())?;}}
+            x.reflect(tick).map_err(|_|invalid())?;
+            if encode(&x).as_deref()!=Some(b.as_slice()){return Err(invalid())}
+        }
+        if x.head()!=pin{return Err(invalid())}Ok(x)
+    }
+    #[cfg(unix)]
+    pub fn retain(dir:&std::path::Path,x:&Reflection,old:Head)->std::io::Result<()>{
+        use std::{fs,io::Write};
+        let r=x.history.last().ok_or_else(invalid)?;
+        if r.previous!=old{return Err(invalid())}
+        let b=encode(x).ok_or_else(invalid)?;
+        restore(dir,x.hypothesis,r.ordinal-1,old)?;
+        let path=dir.join(format!("{:04}.dlw",r.ordinal));
+        let mut f=fs::OpenOptions::new().write(true).create_new(true).open(&path)?;
+        f.write_all(&b)?;f.sync_all()?;fs::File::open(dir)?.sync_all()?;
+        let y=restore(dir,x.hypothesis,r.ordinal,r.digest)?;
+        if y.history()!=x.history(){return Err(invalid())}Ok(())
+    }
+    #[cfg(unix)]
+    #[test]fn persistent_reflection_readback(){
+        use std::fs;
+        let dir=std::env::temp_dir().join(format!("soa-nemesis051-{}",std::process::id()));fs::create_dir(&dir).unwrap();
+        let hypothesis=[1;32];let mut x=Reflection::new(hypothesis).unwrap();let root=x.head();
+        let e=Evidence{hypothesis,record:[2;32],source:[3;32],mark:Mark::Support};
+        assert!(restore(&dir,hypothesis,0,root).unwrap().history().is_empty());
+        x.admit(e).unwrap();let a=x.reflect(1).unwrap();retain(&dir,&x,root).unwrap();
+        assert_eq!(restore(&dir,hypothesis,1,a).unwrap().history(),x.history());
+        x.admit(Evidence{record:[4;32],mark:Mark::Contradict,..e}).unwrap();let b=x.reflect(2).unwrap();retain(&dir,&x,a).unwrap();
+        assert_eq!(restore(&dir,hypothesis,2,b).unwrap().history(),x.history());
+        assert!(restore(&dir,hypothesis,2,a).is_err());assert!(retain(&dir,&x,a).is_err());
+        let p=dir.join("0002.dlw");let raw=fs::read(&p).unwrap();assert_eq!(raw.len(),274);
+        for i in 0..raw.len(){for bit in 0..8{let mut v=raw.clone();v[i]^=1<<bit;fs::write(&p,v).unwrap();assert!(restore(&dir,hypothesis,2,b).is_err());}}
+        fs::write(&p,&raw).unwrap();assert!(restore(&dir,hypothesis,2,b).is_ok());
+        fs::remove_file(&p).unwrap();assert!(restore(&dir,hypothesis,2,b).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]fn reflection_preserves_ancestry(){
         let mut x=Reflection::new([1;32]).unwrap();let genesis=x.head();
         assert!(Reflection::new([0;32]).is_none());
