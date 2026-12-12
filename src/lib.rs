@@ -4930,3 +4930,36 @@ pub mod alphabet_reintegration {
         assert_eq!(signed_square(i16::MIN,0,i16::MAX),[-1073741824,0,1073676289]);
     }
 }
+
+
+// ELEMENTA-003: symbolic spectral addressing; no physical wavelength or QCD simulation.
+pub mod elementa_spectrum {
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Domain {Root,Visible,Gate,Ultraviolet,Infrared,Shared,Qcd}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Color {Red,Green,Blue}
+    pub fn domain(n:u16)->Option<Domain>{
+        Some(match n{0=>Domain::Root,1..=118=>Domain::Visible,119|239=>Domain::Gate,
+            120..=238=>Domain::Ultraviolet,240..=357=>Domain::Infrared,358=>Domain::Shared,
+            359..=366=>Domain::Qcd,_=>return None})
+    }
+    pub fn color(z:u8)->Option<Color>{
+        if z==0||z>118{return None}
+        if z==1{return Some(Color::Red)}
+        if z==8{return Some(Color::Green)}
+        if z==7{return Some(Color::Blue)}
+        let rank=(2..z).filter(|&n|n!=7&&n!=8).count();
+        Some(if rank<39{Color::Red}else if rank<78{Color::Green}else{Color::Blue})
+    }
+    #[test]fn spectrum_inventory(){
+        use Domain::*;
+        let mut counts=[0usize;7];
+        for n in 0..=366{let d=domain(n).unwrap();counts[match d{Root=>0,Visible=>1,Gate=>2,Ultraviolet=>3,Infrared=>4,Shared=>5,Qcd=>6}]+=1;}
+        assert_eq!(counts,[1,118,2,119,118,1,8]);assert!(domain(367).is_none());
+        let mut rgb=[0usize;3];
+        for z in 1..=118{rgb[match color(z).unwrap(){Color::Red=>0,Color::Green=>1,Color::Blue=>2}]+=1;}
+        assert_eq!(rgb,[40,40,38]);
+        assert_eq!(color(1),Some(Color::Red));assert_eq!(color(8),Some(Color::Green));assert_eq!(color(7),Some(Color::Blue));
+        assert!(color(0).is_none());assert!(color(119).is_none());
+    }
+}
