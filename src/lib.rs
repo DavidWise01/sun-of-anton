@@ -5047,3 +5047,44 @@ pub mod elementa_nested {
         assert_eq!(f,before);assert!(decode(CELLS).is_none());
     }
 }
+
+
+// ELEMENTA-006: read-only cross-layer correspondence, not physical spectral conversion.
+pub mod elementa_coupling {
+    use crate::elementa_nested::{Frame,get};
+    pub fn triplet(z:u16)->Option<[u16;3]>{
+        if !(1..=118).contains(&z){return None}
+        Some([z,z+239,z+119])
+    }
+    pub fn identity(n:u16)->Option<u16>{
+        match n{1..=118=>Some(n),240..=357=>Some(n-239),120..=237=>Some(n-119),_=>None}
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Coupling{pub visible:u8,pub infrared:u8,pub ultraviolet:u8,pub ir_delta:i8,pub uv_delta:i8}
+    pub fn observe(f:&Frame,z:u16,p:u8,k:u8)->Option<Coupling>{
+        let [a,b,c]=triplet(z)?;
+        let visible=get(f,a,p,k)?;let infrared=get(f,b,p,k)?;let ultraviolet=get(f,c,p,k)?;
+        Some(Coupling{visible,infrared,ultraviolet,ir_delta:infrared as i8-visible as i8,uv_delta:ultraviolet as i8-visible as i8})
+    }
+    #[test]fn elementa006_coupling(){
+        use crate::elementa_nested::{set,BYTES};
+        let mut f=[0;BYTES];
+        for z in 1u16..=118{
+            let t=triplet(z).unwrap();
+            for n in t{assert_eq!(identity(n),Some(z));}
+            for p in 0u8..3{for k in 0u8..12{for v in 0u8..16{
+                assert!(set(&mut f,t[0],p,k,v));
+                assert!(set(&mut f,t[1],p,k,15-v));
+                assert!(set(&mut f,t[2],p,k,v^8));
+                let o=observe(&f,z,p,k).unwrap();
+                assert_eq!([o.visible,o.infrared,o.ultraviolet],[v,15-v,v^8]);
+                assert_eq!(o.ir_delta,15-2*v as i8);
+                assert_eq!(o.uv_delta,(v^8) as i8-v as i8);
+            }}}
+        }
+        for n in [0,119,238,239,358,359,366,367]{assert!(identity(n).is_none());}
+        assert!(triplet(0).is_none());assert!(triplet(119).is_none());
+        assert!(observe(&f,1,3,0).is_none());assert!(observe(&f,1,0,12).is_none());
+        let before=f;assert!(observe(&f,118,2,11).is_some());assert_eq!(f,before);
+    }
+}
