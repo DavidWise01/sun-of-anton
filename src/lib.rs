@@ -5233,7 +5233,7 @@ pub mod external_knowledge {
     #[test]fn external001(){
         use Stage::*;use Evidence::*;
         for i in 0..5{
-            let mut r=Review::new(i).unwrap();
+            let mut r=crate::external_knowledge::Review::new(i).unwrap();
             for (stage,expected,next) in [(Discover,Discovery,Prove),(Prove,FailingTest,Correct),(Correct,PassingTest,Review),(Review,IndependentReview,Qualified)]{
                 assert_eq!(r.stage(),stage);
                 for e in [Discovery,FailingTest,PassingTest,IndependentReview]{
@@ -5244,7 +5244,7 @@ pub mod external_knowledge {
             }
             assert_eq!(r.source(),&SOURCES[i]);assert!(!r.record(Discovery));
         }
-        assert!(Review::new(5).is_none());
+        assert!(crate::external_knowledge::Review::new(5).is_none());
         for limit in 0..=32{for cost in 0..=33{
             let mut b=Budget::new(limit);
             assert_eq!(b.charge(cost),cost>0&&cost<=limit);
