@@ -5673,3 +5673,51 @@ pub mod mutation_coherence {
         assert!(observe(&r,&mut e).is_some());assert_eq!(e.remaining(),0);
     }
 }
+
+
+// INTERFERENCE-004: exact complex Hermitian quadratic with fixed unit anchor.
+pub mod mutation_hermitian {
+    use crate::mutation_interference::Address;
+    use crate::mutation_coherence::{Field,Receipt as RealReceipt,evaluate as real_evaluate};
+    #[derive(Clone,Debug,PartialEq,Eq)]
+    pub struct Receipt{pub real:RealReceipt,pub imaginary:[i64;361]}
+    pub fn evaluate(address:Address,field:Field)->Receipt{
+        let real=real_evaluate(address,field);
+        let mut a=[[1i64,0];19];
+        for (i,p) in field.iter().enumerate(){a[if i<9{i}else{i+1}]=[p.re as i64,p.im as i64];}
+        let mut imaginary=[0i64;361];
+        for i in 0..19{for j in 0..19{
+            imaginary[i*19+j]=a[i][1]*a[j][0]-a[i][0]*a[j][1];
+        }}
+        Receipt{real,imaginary}
+    }
+    pub fn verify(r:&Receipt)->bool{evaluate(r.real.address,r.real.field)==*r}
+    pub fn observe(r:&Receipt,e:&mut crate::external_pipeline::Engine)->Option<crate::external_pipeline::Response>{
+        if !verify(r){return None}
+        crate::mutation_coherence::observe(&r.real,e)
+    }
+    #[test]fn interference004_hermitian(){
+        use crate::mutation_interference::Amplitude;
+        let a=Address::new(&[180]).unwrap();
+        let zero=Amplitude{re:0,im:0};
+        for i in 0..18{for x in -8i16..=8{for y in -8i16..=8{
+            let mut f=[zero;18];f[i]=Amplitude{re:x,im:y};
+            let r=evaluate(a,f);assert!(verify(&r));
+            let p=if i<9{i}else{i+1};
+            assert_eq!(r.real.matrix[p*19+9],x as i64);
+            assert_eq!(r.imaginary[p*19+9],y as i64);
+            assert_eq!(r.imaginary.iter().sum::<i64>(),0);
+            assert_eq!(r.real.matrix[180],1);
+            for j in 0..19{assert_eq!(r.imaginary[j*19+j],0);for k in 0..j{
+                assert_eq!(r.imaginary[j*19+k],-r.imaginary[k*19+j]);
+                assert_eq!(r.real.matrix[j*19+k],r.real.matrix[k*19+j]);
+            }}
+        }}}
+        let mut f=[Amplitude{re:-32768,im:32767};18];f[0]=Amplitude{re:32767,im:32767};
+        let r=evaluate(a,f);assert!(verify(&r));
+        for i in 0..361{let mut bad=r.clone();bad.imaginary[i]^=1;assert!(!verify(&bad));}
+        let mut e=crate::external_pipeline::Engine::new(1);
+        let mut bad=r.clone();bad.imaginary[0]=1;assert!(observe(&bad,&mut e).is_none());assert_eq!(e.remaining(),1);
+        assert!(observe(&r,&mut e).is_some());assert_eq!(e.remaining(),0);
+    }
+}
