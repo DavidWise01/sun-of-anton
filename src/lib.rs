@@ -5350,3 +5350,61 @@ pub mod external_visible {
         let mut b=Budget::new(0);assert!(execute(Input::Calculate(1,2),&mut b).is_none());assert_eq!(b.remaining(),0);
     }
 }
+
+
+// EXTERNAL-004: bounded in-memory receipt retention and read-only infrared operations.
+pub mod external_infrared {
+    use crate::external_visible::{Receipt,Output,verify};
+    use crate::external_knowledge::Budget;
+    pub const CAPACITY:usize=1311;
+    #[derive(Default)]
+    pub struct Archive { records:Vec<Receipt> }
+    impl Archive {
+        pub fn new()->Self{Self::default()}
+        pub fn len(&self)->usize{self.records.len()}
+        pub fn append(&mut self,r:Receipt)->Option<usize>{
+            if self.records.len()>=CAPACITY||!verify(&r){return None}
+            let id=self.records.len();self.records.push(r);Some(id)
+        }
+        pub fn retrieve(&self,id:usize,b:&mut Budget)->Option<Receipt>{
+            let r=*self.records.get(id)?;
+            if !verify(&r)||!b.charge(1){return None}Some(r)
+        }
+    }
+    pub fn compare(a:&Receipt,b:&Receipt,budget:&mut Budget)->Option<i64>{
+        if !verify(a)||!verify(b){return None}
+        let delta=match (a.output,b.output){
+            (Output::Integer(x),Output::Integer(y))=>y as i64-x as i64,
+            (Output::Inventory{sum:x,..},Output::Inventory{sum:y,..})=>y as i64-x as i64,
+            _=>return None
+        };
+        if !budget.charge(1){return None}Some(delta)
+    }
+    pub fn validate(r:&Receipt,budget:&mut Budget)->Option<bool>{
+        if !budget.charge(1){return None}Some(verify(r))
+    }
+    #[test]fn external004_infrared(){
+        use crate::external_visible::{Input,evaluate};
+        let r=evaluate(Input::Calculate(1,2)).unwrap();
+        let mut a=Archive::new();let mut b=Budget::new(CAPACITY as u32);
+        for i in 0..CAPACITY{assert_eq!(a.append(r),Some(i));}
+        assert!(a.append(r).is_none());assert_eq!(a.len(),CAPACITY);
+        for i in 0..CAPACITY{assert_eq!(a.retrieve(i,&mut b),Some(r));}
+        assert_eq!(b.remaining(),0);assert!(a.retrieve(0,&mut b).is_none());
+        let mut b=Budget::new(1);assert!(a.retrieve(CAPACITY,&mut b).is_none());assert_eq!(b.remaining(),1);
+        let mut bad=r;bad.cost+=1;let mut empty=Archive::new();assert!(empty.append(bad).is_none());assert_eq!(empty.len(),0);
+        assert_eq!(validate(&bad,&mut b),Some(false));assert_eq!(validate(&r,&mut b),None);
+        let mut b=Budget::new(1);assert_eq!(validate(&r,&mut b),Some(true));
+        for x in -128i32..=127{for y in -128i32..=127{
+            let p=evaluate(Input::Calculate(x,0)).unwrap();let q=evaluate(Input::Calculate(y,0)).unwrap();
+            let mut b=Budget::new(1);assert_eq!(compare(&p,&q,&mut b),Some(y as i64-x as i64));assert_eq!(b.remaining(),0);
+        }}
+        let p=evaluate(Input::Calculate(i32::MIN,0)).unwrap();let q=evaluate(Input::Calculate(i32::MAX,0)).unwrap();
+        let mut b=Budget::new(1);assert_eq!(compare(&p,&q,&mut b),Some(4294967295));
+        let mut b=Budget::new(1);assert_eq!(compare(&r,&bad,&mut b),None);assert_eq!(b.remaining(),1);
+        let q=evaluate(Input::Classify(1)).unwrap();assert_eq!(compare(&r,&q,&mut b),None);assert_eq!(b.remaining(),1);
+        let p=evaluate(Input::Observe{bytes:[0;32],len:1}).unwrap();
+        let q=evaluate(Input::Observe{bytes:[255;32],len:32}).unwrap();
+        assert_eq!(compare(&p,&q,&mut b),Some(8160));assert_eq!(compare(&p,&q,&mut b),None);
+    }
+}
