@@ -5543,3 +5543,81 @@ pub mod external_pipeline {
         assert_eq!(e.tick(),1);assert_eq!(e.len(),0);assert_eq!(e.remaining(),0);
     }
 }
+
+
+// INTERFERENCE-002: exact Gaussian-integer interference and sparse recursive addresses.
+pub mod mutation_interference {
+    pub const STATES:u16=19;
+    pub const POSITIONS:u16=361;
+    pub const REFERENCE:u16=180;
+    pub const DEPTH:usize=19;
+    pub fn coordinate(state:u8)->Option<[i8;3]>{
+        if state==9{return Some([0,0,0])}
+        if state>=19{return None}
+        let i=if state<9{state}else{state-1};
+        Some([(i/6) as i8-1,if (i/3)%2==0{-1}else{1},(i%3) as i8-1])
+    }
+    pub fn pair(a:u8,b:u8)->Option<u16>{coordinate(a)?;coordinate(b)?;Some(a as u16*19+b as u16)}
+    pub fn clock(p:u16)->Option<u16>{if p>=361||p==180{return None}Some(if p<180{p}else{p-1})}
+    pub fn position(t:u16)->Option<u16>{if t>=360{return None}Some(if t<180{t}else{t+1})}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Address{digits:[u16;DEPTH],len:u8}
+    impl Address{
+        pub fn new(path:&[u16])->Option<Self>{
+            if path.is_empty()||path.len()>DEPTH||path.iter().any(|&x|x>=361){return None}
+            let mut digits=[0;DEPTH];digits[..path.len()].copy_from_slice(path);
+            Some(Self{digits,len:path.len() as u8})
+        }
+        pub fn path(&self)->&[u16]{&self.digits[..self.len as usize]}
+        pub fn pack(&self)->[u8;22]{
+            let mut out=[0;22];
+            for (i,&v) in self.path().iter().enumerate(){for b in 0..9{if v&(1<<b)!=0{let k=i*9+b;out[k/8]|=1<<(k%8)}}}
+            out
+        }
+        pub fn unpack(data:[u8;22],len:usize)->Option<Self>{
+            if len==0||len>DEPTH{return None}
+            for k in len*9..176{if data[k/8]&(1<<(k%8))!=0{return None}}
+            let mut d=[0u16;DEPTH];
+            for i in 0..len{for b in 0..9{let k=i*9+b;if data[k/8]&(1<<(k%8))!=0{d[i]|=1<<b}}}
+            Self::new(&d[..len])
+        }
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Amplitude{pub re:i16,pub im:i16}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Receipt{pub address:Address,pub a:Amplitude,pub b:Amplitude,pub sum:[i32;2],pub intensity:i64,pub cross:i64,pub class:i8}
+    pub fn evaluate(address:Address,a:Amplitude,b:Amplitude)->Receipt{
+        let (x,y,u,v)=(a.re as i64,a.im as i64,b.re as i64,b.im as i64);
+        let cross=2*(x*u+y*v);
+        Receipt{address,a,b,sum:[(x+u) as i32,(y+v) as i32],intensity:(x+u)*(x+u)+(y+v)*(y+v),cross,class:cross.signum() as i8}
+    }
+    pub fn verify(r:&Receipt)->bool{evaluate(r.address,r.a,r.b)==*r}
+    // Atomic handoff to the existing native skill engine via checked addition.
+    // The skill receipt accounts for class observation, not the full interference cost.
+    pub fn observe(r:&Receipt,engine:&mut crate::external_pipeline::Engine)->Option<crate::external_pipeline::Response>{
+        if !verify(r){return None}
+        engine.dispatch(crate::external_pipeline::Request::Calculate(r.class as i32,0)).ok()
+    }
+    #[test]fn interference002(){
+        for a in 0..19u8{for b in 0..19u8{
+            let p=pair(a,b).unwrap();assert_eq!(p,a as u16*19+b as u16);
+            if p==REFERENCE{assert_eq!(clock(p),None)}else{assert_eq!(position(clock(p).unwrap()),Some(p))}
+        }}
+        for i in 0..19u8{for j in 0..i{assert_ne!(coordinate(i),coordinate(j));}}
+        for n in 1..=DEPTH{for p in 0..361u16{
+            let d=vec![p;n];let a=Address::new(&d).unwrap();assert_eq!(Address::unpack(a.pack(),n),Some(a));
+        }}
+        assert!(Address::new(&[361]).is_none());assert!(Address::new(&[]).is_none());
+        let a=Address::new(&[180]).unwrap();let mut bad=a.pack();bad[21]=128;assert!(Address::unpack(bad,1).is_none());
+        for x in -8i16..=8{for y in -8i16..=8{for u in -8i16..=8{for v in -8i16..=8{
+            let r=evaluate(a,Amplitude{re:x,im:y},Amplitude{re:u,im:v});
+            assert!(verify(&r));assert_eq!(r.intensity,x as i64*x as i64+y as i64*y as i64+u as i64*u as i64+v as i64*v as i64+r.cross);
+            let mut bad=r;bad.intensity+=1;assert!(!verify(&bad));
+        }}}}
+        let r=evaluate(a,Amplitude{re:32767,im:-32768},Amplitude{re:-32767,im:32767});
+        assert_eq!(r.intensity,1);
+        let mut e=crate::external_pipeline::Engine::new(1);
+        assert!(observe(&r,&mut e).is_some());assert_eq!(e.remaining(),0);assert_eq!(e.tick(),1);
+        assert!(observe(&r,&mut e).is_none());assert_eq!(e.tick(),1);
+    }
+}
