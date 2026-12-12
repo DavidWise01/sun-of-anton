@@ -5294,3 +5294,59 @@ pub mod external_skill_factory {
         assert!(decode(CELLS).is_none());assert!(skill(255).is_none());
     }
 }
+
+
+// EXTERNAL-003: pure native visible-layer operations and reproducible receipts.
+pub mod external_visible {
+    use crate::external_knowledge::Budget;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Input {Observe{bytes:[u8;32],len:u8},Classify(u16),Calculate(i32,i32)}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Output {Inventory{count:u8,sum:u16},Category(u8),Integer(i32)}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Receipt{pub input:Input,pub output:Output,pub cost:u32}
+    pub fn evaluate(input:Input)->Option<Receipt>{
+        let (output,cost)=match input{
+            Input::Observe{bytes,len}=>{
+                if len==0||len>32{return None}
+                if bytes[len as usize..].iter().any(|&v|v!=0){return None}
+                (Output::Inventory{count:len,sum:bytes[..len as usize].iter().map(|&v|v as u16).sum()},len as u32)
+            },
+            Input::Classify(n)=>{
+                let category=match n{0=>0,1..=118=>1,119|239=>2,120..=238=>3,240..=357=>4,358=>5,359..=366=>6,_=>return None};
+                (Output::Category(category),1)
+            },
+            Input::Calculate(a,b)=>(Output::Integer(a.checked_add(b)?),1)
+        };Some(Receipt{input,output,cost})
+    }
+    pub fn execute(input:Input,budget:&mut Budget)->Option<Receipt>{
+        let r=evaluate(input)?;
+        if !budget.charge(r.cost){return None}Some(r)
+    }
+    pub fn verify(r:&Receipt)->bool{evaluate(r.input).as_ref()==Some(r)}
+    #[test]fn external003_visible(){
+        for len in 1u8..=32{for v in 0u8..=255{
+            let mut bytes=[0;32];bytes[..len as usize].fill(v);
+            let input=Input::Observe{bytes,len};let mut budget=Budget::new(32);
+            let r=execute(input,&mut budget).unwrap();
+            assert_eq!(r.output,Output::Inventory{count:len,sum:len as u16*v as u16});
+            assert_eq!(budget.remaining(),32-len as u32);assert!(verify(&r));
+            let mut altered=r;altered.cost+=1;assert!(!verify(&altered));
+        }}
+        for n in 0u16..=366{
+            let mut b=Budget::new(1);let r=execute(Input::Classify(n),&mut b).unwrap();
+            use crate::elementa_spectrum::Domain;
+            let expected=match crate::elementa_spectrum::domain(n).unwrap(){Domain::Root=>0,Domain::Visible=>1,Domain::Gate=>2,Domain::Ultraviolet=>3,Domain::Infrared=>4,Domain::Shared=>5,Domain::Qcd=>6};
+            assert_eq!(r.output,Output::Category(expected));assert!(verify(&r));assert_eq!(b.remaining(),0);
+        }
+        for a in -128i32..=127{for b in -128i32..=127{
+            let mut budget=Budget::new(1);let r=execute(Input::Calculate(a,b),&mut budget).unwrap();
+            assert_eq!(r.output,Output::Integer(a+b));assert!(verify(&r));assert_eq!(budget.remaining(),0);
+        }}
+        let mut b=Budget::new(32);
+        for input in [Input::Observe{bytes:[0;32],len:0},Input::Observe{bytes:[0;32],len:33},Input::Observe{bytes:[1;32],len:1},Input::Classify(367),Input::Calculate(i32::MAX,1),Input::Calculate(i32::MIN,-1)]{
+            assert!(execute(input,&mut b).is_none());assert_eq!(b.remaining(),32);
+        }
+        let mut b=Budget::new(0);assert!(execute(Input::Calculate(1,2),&mut b).is_none());assert_eq!(b.remaining(),0);
+    }
+}
