@@ -5408,3 +5408,61 @@ pub mod external_infrared {
         assert_eq!(compare(&p,&q,&mut b),Some(8160));assert_eq!(compare(&p,&q,&mut b),None);
     }
 }
+
+
+// EXTERNAL-005: bounded candidate construction, reflection and catalog admission.
+pub mod external_ultraviolet {
+    use crate::external_visible::{Input,Receipt,evaluate,verify};
+    use crate::external_infrared::Archive;
+    use crate::external_knowledge::Budget;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Candidate { receipt:Receipt }
+    impl Candidate {pub fn receipt(&self)->Receipt{self.receipt}}
+    pub fn construct(input:Input,b:&mut Budget)->Option<Candidate>{
+        let receipt=evaluate(input)?;
+        if !b.charge(receipt.cost){return None}
+        Some(Candidate{receipt})
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Assessment{pub consistent:bool,pub expected:Option<Receipt>}
+    pub fn reflect(r:&Receipt,b:&mut Budget)->Option<Assessment>{
+        if !b.charge(1){return None}
+        let expected=evaluate(r.input);
+        Some(Assessment{consistent:expected.as_ref()==Some(r),expected})
+    }
+    // Admission recomputes the receipt rather than trusting a caller's assessment.
+    pub fn catalog(c:&Candidate,a:&mut Archive,b:&mut Budget)->Option<usize>{
+        if !verify(&c.receipt){return None}
+        let mut trial=*b;
+        if !trial.charge(1){return None}
+        let id=a.append(c.receipt)?;
+        *b=trial;Some(id)
+    }
+    #[test]fn external005_ultraviolet(){
+        use crate::external_visible::Output;
+        use crate::external_infrared::CAPACITY;
+        for x in -128i32..=127{for y in -128i32..=127{
+            let mut b=Budget::new(3);let c=construct(Input::Calculate(x,y),&mut b).unwrap();
+            assert_eq!(c.receipt().output,Output::Integer(x+y));
+            assert_eq!(b.remaining(),2);
+            let assessment=reflect(&c.receipt(),&mut b).unwrap();
+            assert!(assessment.consistent);assert_eq!(assessment.expected,Some(c.receipt()));
+            let mut a=Archive::new();assert_eq!(catalog(&c,&mut a,&mut b),Some(0));
+            assert_eq!(a.len(),1);assert_eq!(b.remaining(),0);
+        }}
+        let mut b=Budget::new(32);let c=construct(Input::Calculate(1,2),&mut b).unwrap();
+        let mut altered=c;altered.receipt.cost+=1;
+        assert!(!reflect(&altered.receipt(),&mut b).unwrap().consistent);
+        let mut a=Archive::new();let prior=b.remaining();
+        assert!(catalog(&altered,&mut a,&mut b).is_none());assert_eq!(b.remaining(),prior);
+        assert_eq!(a.len(),0);
+        let mut b=Budget::new(CAPACITY as u32+1);
+        for i in 0..CAPACITY{assert_eq!(catalog(&c,&mut a,&mut b),Some(i));}
+        assert!(catalog(&c,&mut a,&mut b).is_none());assert_eq!(b.remaining(),1);assert_eq!(a.len(),CAPACITY);
+        let mut b=Budget::new(0);let mut a=Archive::new();
+        assert!(construct(Input::Calculate(1,2),&mut b).is_none());
+        assert!(reflect(&c.receipt(),&mut b).is_none());
+        assert!(catalog(&c,&mut a,&mut b).is_none());assert_eq!(a.len(),0);
+        let mut b=Budget::new(32);assert!(construct(Input::Calculate(i32::MAX,1),&mut b).is_none());assert_eq!(b.remaining(),32);
+    }
+}
