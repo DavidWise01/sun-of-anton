@@ -5088,3 +5088,62 @@ pub mod elementa_coupling {
         let before=f;assert!(observe(&f,118,2,11).is_some());assert_eq!(f,before);
     }
 }
+
+
+// ELEMENTA-007: deterministic bounded integer homeostasis, not physical energy transfer.
+pub mod elementa_homeostasis {
+    use crate::elementa_nested::{Frame,get,set};
+    use crate::elementa_coupling::triplet;
+    pub fn balance(mut a:[u8;3])->Option<[u8;3]>{
+        if a.iter().any(|&v|v>15){return None}
+        let mut hi=0;let mut lo=0;
+        for i in 1..3{if a[i]>a[hi]{hi=i} if a[i]<a[lo]{lo=i}}
+        if a[hi]-a[lo]>1{a[hi]-=1;a[lo]+=1;}
+        Some(a)
+    }
+    pub fn advance(f:&mut Frame,z:u16,p:u8,k:u8)->Option<[u8;3]>{
+        let [a,b,c]=triplet(z)?;
+        let old=[get(f,a,p,k)?,get(f,b,p,k)?,get(f,c,p,k)?];
+        let next=balance(old)?;
+        // All three addresses and values have been validated before mutation.
+        set(f,a,p,k,next[0]);set(f,b,p,k,next[1]);set(f,c,p,k,next[2]);
+        Some(next)
+    }
+    #[test]fn elementa007_homeostasis(){
+        use crate::elementa_nested::{BYTES,CELLS,decode,index};
+        for a in 0u8..16{for b in 0u8..16{for c in 0u8..16{
+            let initial=[a,b,c];let mut x=initial;
+            for _ in 0..16{
+                let y=balance(x).unwrap();
+                assert_eq!(y.iter().map(|&v|v as u16).sum::<u16>(),initial.iter().map(|&v|v as u16).sum::<u16>());
+                assert!(y.iter().all(|&v|v<=15));
+                let e=|q:[u8;3]|q.iter().map(|&v|(v as u32).pow(2)).sum::<u32>();
+                let gap=x.iter().max().unwrap()-x.iter().min().unwrap();
+                assert!(if gap>1{e(y)<e(x)}else{y==x});
+                assert_eq!(balance(x),Some(y));
+                x=y;
+            }
+            assert!(x.iter().max().unwrap()-x.iter().min().unwrap()<=1);
+        }}}
+        for z in 1u16..=118{for p in 0u8..3{for k in 0u8..12{
+            let mut f=[0xA5;BYTES];let t=triplet(z).unwrap();
+            for (n,v) in t.into_iter().zip([15,6,0]){assert!(set(&mut f,n,p,k,v));}
+            let before=f;
+            assert_eq!(advance(&mut f,z,p,k),Some([14,6,1]));
+            for j in 0..CELLS{
+                let (n,pp,kk)=decode(j).unwrap();
+                if !t.contains(&n)||pp!=p||kk!=k{
+                    assert_eq!(get(&f,n,pp,kk),get(&before,n,pp,kk));
+                }
+            }
+            assert_eq!(get(&f,t[0],p,k),Some(14));
+            assert_eq!(get(&f,t[1],p,k),Some(6));
+            assert_eq!(get(&f,t[2],p,k),Some(1));
+            assert!(index(t[0],p,k).is_some());
+        }}}
+        let mut f=[0;BYTES];let before=f;
+        assert!(advance(&mut f,0,0,0).is_none());assert!(advance(&mut f,119,0,0).is_none());
+        assert!(advance(&mut f,1,3,0).is_none());assert!(advance(&mut f,1,0,12).is_none());
+        assert_eq!(f,before);assert!(balance([16,0,0]).is_none());
+    }
+}
