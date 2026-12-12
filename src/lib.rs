@@ -4963,3 +4963,35 @@ pub mod elementa_spectrum {
         assert!(color(0).is_none());assert!(color(119).is_none());
     }
 }
+
+
+// ELEMENTA-004: packed spectral registers with immutable root.
+pub mod elementa_nibbles {
+    pub const CELLS:usize=366;
+    pub const BYTES:usize=183;
+    pub type Frame=[u8;BYTES];
+    pub fn get(f:&Frame,n:u16)->Option<u8>{
+        if !(1..=366).contains(&n){return None}
+        let i=n as usize-1;
+        Some(if i%2==0{f[i/2]>>4}else{f[i/2]&15})
+    }
+    pub fn set(f:&mut Frame,n:u16,v:u8)->bool{
+        if !(1..=366).contains(&n)||v>15{return false}
+        let i=n as usize-1;
+        f[i/2]=if i%2==0{(f[i/2]&15)|(v<<4)}else{(f[i/2]&240)|v};
+        true
+    }
+    #[test]fn elementa004_packed(){
+        for n in 1u16..=366{for v in 0u8..16{
+            let mut f=[0xA5;BYTES];let before=f;
+            assert!(set(&mut f,n,v));
+            assert_eq!(get(&f,n),Some(v));
+            for j in 1u16..=366{if j!=n{assert_eq!(get(&f,j),get(&before,j));}}
+        }}
+        let mut f=[0;BYTES];let before=f;
+        assert!(!set(&mut f,0,1));assert!(!set(&mut f,367,1));assert!(!set(&mut f,358,16));
+        assert_eq!(f,before);assert_eq!(get(&f,0),None);assert_eq!(get(&f,367),None);
+        assert!(set(&mut f,1,10));assert!(set(&mut f,2,5));assert_eq!(f[0],0xA5);
+        assert!(set(&mut f,366,15));assert_eq!(f[182],15);
+    }
+}
