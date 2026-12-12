@@ -5466,3 +5466,80 @@ pub mod external_ultraviolet {
         let mut b=Budget::new(32);assert!(construct(Input::Calculate(i32::MAX,1),&mut b).is_none());assert_eq!(b.remaining(),32);
     }
 }
+
+
+// EXTERNAL-006: unified typed dispatcher for nine bounded native operations.
+pub mod external_pipeline {
+    use crate::{external_visible as v,external_infrared as ir,external_ultraviolet as uv};
+    use crate::external_knowledge::Budget;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Request{
+        Observe{bytes:[u8;32],len:u8},Classify(u16),Calculate(i32,i32),
+        Retrieve(usize),Compare(usize,usize),Validate(v::Receipt),
+        Construct(v::Input),Reflect(v::Receipt),Catalog
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Response{Receipt(v::Receipt),Difference(i64),Valid(bool),Candidate(v::Receipt),Assessment(uv::Assessment),Ordinal(usize)}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Error{Rejected,ClockFull,NoCandidate}
+    pub struct Engine{budget:Budget,archive:ir::Archive,candidate:Option<uv::Candidate>,tick:u16}
+    impl Engine{
+        pub fn new(units:u32)->Self{Self{budget:Budget::new(units),archive:ir::Archive::new(),candidate:None,tick:0}}
+        pub fn remaining(&self)->u32{self.budget.remaining()}
+        pub fn len(&self)->usize{self.archive.len()}
+        pub fn tick(&self)->u16{self.tick}
+        pub fn dispatch(&mut self,r:Request)->Result<Response,Error>{
+            if self.tick>=360{return Err(Error::ClockFull)}
+            let mut b=self.budget;
+            let out=match r{
+                Request::Observe{bytes,len}=>v::execute(v::Input::Observe{bytes,len},&mut b).map(Response::Receipt),
+                Request::Classify(n)=>v::execute(v::Input::Classify(n),&mut b).map(Response::Receipt),
+                Request::Calculate(x,y)=>v::execute(v::Input::Calculate(x,y),&mut b).map(Response::Receipt),
+                Request::Retrieve(i)=>self.archive.retrieve(i,&mut b).map(Response::Receipt),
+                Request::Compare(i,j)=>{
+                    let a=self.archive.retrieve(i,&mut b).ok_or(Error::Rejected)?;
+                    let c=self.archive.retrieve(j,&mut b).ok_or(Error::Rejected)?;
+                    ir::compare(&a,&c,&mut b).map(Response::Difference)
+                },
+                Request::Validate(r)=>ir::validate(&r,&mut b).map(Response::Valid),
+                Request::Construct(i)=>{
+                    let c=uv::construct(i,&mut b).ok_or(Error::Rejected)?;
+                    self.candidate=Some(c);Some(Response::Candidate(c.receipt()))
+                },
+                Request::Reflect(r)=>uv::reflect(&r,&mut b).map(Response::Assessment),
+                Request::Catalog=>{
+                    let c=self.candidate.as_ref().ok_or(Error::NoCandidate)?;
+                    let id=uv::catalog(c,&mut self.archive,&mut b).ok_or(Error::Rejected)?;
+                    self.candidate=None;Some(Response::Ordinal(id))
+                }
+            }.ok_or(Error::Rejected)?;
+            self.budget=b;self.tick+=1;Ok(out)
+        }
+    }
+    #[test]fn external006_pipeline(){
+        let mut e=Engine::new(32);
+        let mut bytes=[0;32];bytes[0]=7;
+        assert!(matches!(e.dispatch(Request::Observe{bytes,len:1}),Ok(Response::Receipt(_))));
+        assert!(matches!(e.dispatch(Request::Classify(358)),Ok(Response::Receipt(_))));
+        let r=match e.dispatch(Request::Calculate(3,4)).unwrap(){Response::Receipt(r)=>r,_=>panic!("wrong response")};
+        assert_eq!(e.dispatch(Request::Validate(r)),Ok(Response::Valid(true)));
+        assert_eq!(e.dispatch(Request::Construct(v::Input::Calculate(3,4))),Ok(Response::Candidate(r)));
+        assert!(matches!(e.dispatch(Request::Reflect(r)),Ok(Response::Assessment(uv::Assessment{consistent:true,..}))));
+        assert_eq!(e.dispatch(Request::Catalog),Ok(Response::Ordinal(0)));
+        assert_eq!(e.dispatch(Request::Retrieve(0)),Ok(Response::Receipt(r)));
+        assert_eq!(e.dispatch(Request::Compare(0,0)),Ok(Response::Difference(0)));
+        assert_eq!(e.tick(),9);assert_eq!(e.remaining(),21);assert_eq!(e.len(),1);
+        assert_eq!(e.dispatch(Request::Catalog),Err(Error::NoCandidate));
+        assert_eq!(e.dispatch(Request::Compare(0,1)),Err(Error::Rejected));
+        assert_eq!(e.dispatch(Request::Calculate(i32::MAX,1)),Err(Error::Rejected));
+        assert_eq!(e.remaining(),21);assert_eq!(e.tick(),9);assert_eq!(e.len(),1);
+        let mut e=Engine::new(360);
+        for _ in 0..360{assert!(e.dispatch(Request::Classify(0)).is_ok());}
+        assert_eq!(e.dispatch(Request::Classify(0)),Err(Error::ClockFull));
+        assert_eq!(e.tick(),360);assert_eq!(e.remaining(),0);
+        let mut e=Engine::new(1);
+        assert!(e.dispatch(Request::Construct(v::Input::Calculate(1,2))).is_ok());
+        assert_eq!(e.dispatch(Request::Catalog),Err(Error::Rejected));
+        assert_eq!(e.tick(),1);assert_eq!(e.len(),0);assert_eq!(e.remaining(),0);
+    }
+}
