@@ -4848,3 +4848,51 @@ pub mod alphabet_remainder {
         assert!(observe(&[16.0;CELLS]).is_none());
     }
 }
+
+
+// PB-208H: recursive residual reintegration with a bounded temporal cycle.
+pub mod alphabet_reintegration {
+    use crate::alphabet_propagation::{Field,step};
+    use crate::alphabet_remainder::{Observation,observe,reconstruct};
+    pub const CLOCK:u16=360;
+    pub struct Cycle {tick:u16,lambda:f64,state:Observation}
+    impl Cycle{
+        pub fn new(field:&Field,lambda:f64)->Option<Self>{
+            if !lambda.is_finite()||!(0.0..=0.25).contains(&lambda){return None}
+            Some(Self{tick:0,lambda,state:observe(field)?})
+        }
+        pub fn tick(&self)->u16{self.tick}
+        pub fn state(&self)->&Observation{&self.state}
+        pub fn field(&self)->Option<Field>{reconstruct(&self.state)}
+        pub fn advance(&mut self)->Option<()>{
+            if self.tick>=CLOCK{return None}
+            let next=observe(&step(&self.field()?,self.lambda)?)?;
+            self.state=next;self.tick+=1;Some(())
+        }
+    }
+    #[test]fn pb208h_recursive_reintegration(){
+        for origin in [0usize,7,8,103,207]{
+            for lambda in [0.0,0.125,0.25]{
+                let mut direct=[0.0;208];direct[origin]=15.0;
+                let mut cycle=Cycle::new(&direct,lambda).unwrap();
+                for t in 1..=CLOCK{
+                    direct=step(&direct,lambda).unwrap();
+                    cycle.advance().unwrap();
+                    let actual=cycle.field().unwrap();
+                    assert_eq!(cycle.tick(),t);
+                    for i in 0..208{assert!((actual[i]-direct[i]).abs()<=1e-12);}
+                    assert!((actual.iter().sum::<f64>()-15.0).abs()<1e-10);
+                }
+                let prior=cycle.state().clone();
+                assert!(cycle.advance().is_none());
+                assert_eq!(cycle.tick(),CLOCK);
+                assert_eq!(cycle.state(),&prior);
+            }
+        }
+        assert!(Cycle::new(&[0.0;208],-0.1).is_none());
+        assert!(Cycle::new(&[0.0;208],0.251).is_none());
+        assert!(Cycle::new(&[0.0;208],f64::NAN).is_none());
+        assert!(Cycle::new(&[16.0;208],0.125).is_none());
+        assert!(Cycle::new(&[f64::INFINITY;208],0.125).is_none());
+    }
+}
