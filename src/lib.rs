@@ -4798,3 +4798,53 @@ pub mod alphabet_propagation {
         assert!(step(&[16.0;CELLS],0.125).is_none());assert!(quantize(&[f64::NAN;CELLS]).is_none());
     }
 }
+
+
+// PB-208G: conservative quantization observation with signed residuals.
+pub mod alphabet_remainder {
+    use crate::alphabet_propagation::{Field,quantize};
+    use crate::alphabet_nibbles::{Frame,get};
+    pub const CELLS:usize=208;
+    pub const PAYLOAD:usize=1768;
+    #[derive(Clone,Debug,PartialEq)]
+    pub struct Observation{pub nibbles:Frame,pub remainder:Field}
+    pub fn observe(field:&Field)->Option<Observation>{
+        let nibbles=quantize(field)?;
+        let remainder=std::array::from_fn(|i|field[i]-get(&nibbles,i).unwrap() as f64);
+        Some(Observation{nibbles,remainder})
+    }
+    pub fn reconstruct(obs:&Observation)->Option<Field>{
+        let mut field=[0.0;CELLS];
+        for i in 0..CELLS{
+            let q=get(&obs.nibbles,i)? as f64;let r=obs.remainder[i];
+            if !r.is_finite()||!(-0.5..=0.5).contains(&r){return None}
+            let x=q+r;
+            if !(0.0..=15.0).contains(&x)||x.round()!=q{return None}
+            field[i]=x;
+        }Some(field)
+    }
+    #[test]fn pb208g_remainder(){
+        use crate::alphabet_propagation::step;
+        for i in 0..CELLS{for k in 0..=120{
+            let mut x=[0.0;CELLS];x[i]=k as f64/8.0;
+            let o=observe(&x).unwrap();
+            assert_eq!(reconstruct(&o),Some(x));
+            assert!(o.remainder.iter().all(|r|r.abs()<=0.5));
+            assert_eq!(get(&o.nibbles,i).unwrap() as f64,x[i].round());
+        }}
+        let mut x=[0.0;CELLS];x[0]=15.0;
+        for _ in 0..=360{
+            let o=observe(&x).unwrap();let y=reconstruct(&o).unwrap();
+            assert!(x.iter().zip(y.iter()).all(|(a,b)|(a-b).abs()<=1e-12));
+            let q=(0..CELLS).map(|i|get(&o.nibbles,i).unwrap() as f64).sum::<f64>();
+            assert!((q+o.remainder.iter().sum::<f64>()-15.0).abs()<1e-10);
+            x=step(&x,0.125).unwrap();
+        }
+        let mut o=observe(&[0.0;CELLS]).unwrap();
+        o.remainder[0]=f64::NAN;assert!(reconstruct(&o).is_none());
+        o.remainder[0]=-0.125;assert!(reconstruct(&o).is_none());
+        o.remainder[0]=0.5;assert!(reconstruct(&o).is_none());
+        o.remainder[0]=0.75;assert!(reconstruct(&o).is_none());
+        assert!(observe(&[16.0;CELLS]).is_none());
+    }
+}
