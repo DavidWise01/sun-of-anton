@@ -4896,3 +4896,37 @@ pub mod alphabet_reintegration {
         assert!(Cycle::new(&[f64::INFINITY;208],0.125).is_none());
     }
 }
+
+
+ // ELEMENTA-001: constitutional elemental addressing, not a nuclear simulation.
+ pub mod elementa {
+    pub const ROOT:u8=0;
+    pub const SYMBOLS:[&str;118]=["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd","Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg","Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds","Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"];
+    pub const PHASES:usize=3;
+    pub const PORTS:usize=12;
+    pub const CAPACITY:usize=118*PHASES*PORTS;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Address {pub atomic:u8,pub phase:u8,pub port:u8}
+    pub fn symbol(z:u8)->Option<&'static str>{SYMBOLS.get(z.checked_sub(1)? as usize).copied()}
+    pub fn encode(a:Address)->Option<usize>{
+        symbol(a.atomic)?;
+        if a.phase>=3||a.port>=12{return None}
+        Some((a.atomic as usize-1)*36+a.phase as usize*12+a.port as usize)
+    }
+    pub fn decode(i:usize)->Option<Address>{
+        if i>=CAPACITY{return None}
+        Some(Address{atomic:(i/36+1) as u8,phase:((i%36)/12) as u8,port:(i%12) as u8})
+    }
+    pub fn signed_square(x:i16,y:i16,z:i16)->[i64;3]{
+        [x,y,z].map(|v|{let n=v as i64;n*n*n.signum()})
+    }
+    #[test]fn elementa_addressing(){
+        assert_eq!(symbol(1),Some("H"));assert_eq!(symbol(82),Some("Pb"));assert_eq!(symbol(118),Some("Og"));
+        assert_eq!(SYMBOLS.iter().collect::<std::collections::BTreeSet<_>>().len(),118);
+        for i in 0..CAPACITY{let a=decode(i).unwrap();assert_eq!(encode(a),Some(i));assert!(symbol(a.atomic).is_some());}
+        assert!(symbol(0).is_none());assert!(symbol(119).is_none());assert!(decode(CAPACITY).is_none());
+        assert!(encode(Address{atomic:1,phase:3,port:0}).is_none());assert!(encode(Address{atomic:1,phase:0,port:12}).is_none());
+        assert_eq!(signed_square(-2,0,3),[-4,0,9]);
+        assert_eq!(signed_square(i16::MIN,0,i16::MAX),[-1073741824,0,1073676289]);
+    }
+}
