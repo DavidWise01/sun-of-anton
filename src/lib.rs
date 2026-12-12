@@ -5621,3 +5621,55 @@ pub mod mutation_interference {
         assert!(observe(&r,&mut e).is_none());assert_eq!(e.tick(),1);
     }
 }
+
+
+// INTERFERENCE-003: complete coherent quadratic with immutable unit reference.
+pub mod mutation_coherence {
+    use crate::mutation_interference::{Amplitude,Address};
+    pub const REFERENCE:usize=9;
+    pub type Field=[Amplitude;18];
+    #[derive(Clone,Debug,PartialEq,Eq)]
+    pub struct Receipt{
+        pub address:Address,pub field:Field,pub matrix:[i64;361],
+        pub sum:[i64;2],pub baseline:i64,pub cross:i64,pub intensity:i64,pub class:i8
+    }
+    pub fn evaluate(address:Address,field:Field)->Receipt{
+        let mut a=[Amplitude{re:1,im:0};19];
+        a[..9].copy_from_slice(&field[..9]);a[10..].copy_from_slice(&field[9..]);
+        let mut matrix=[0i64;361];let mut sum=[0i64;2];let mut baseline=0;let mut cross=0;
+        for i in 0..19{
+            sum[0]+=a[i].re as i64;sum[1]+=a[i].im as i64;
+            for j in 0..19{
+                let v=a[i].re as i64*a[j].re as i64+a[i].im as i64*a[j].im as i64;
+                matrix[i*19+j]=v;if i==j{baseline+=v}else{cross+=v}
+            }
+        }
+        Receipt{address,field,matrix,sum,baseline,cross,intensity:sum[0]*sum[0]+sum[1]*sum[1],class:cross.signum() as i8}
+    }
+    pub fn verify(r:&Receipt)->bool{evaluate(r.address,r.field)==*r}
+    pub fn observe(r:&Receipt,e:&mut crate::external_pipeline::Engine)->Option<crate::external_pipeline::Response>{
+        if !verify(r){return None}
+        e.dispatch(crate::external_pipeline::Request::Calculate(r.class as i32,0)).ok()
+    }
+    #[test]fn interference003_coherence(){
+        let address=Address::new(&[180]).unwrap();
+        let zero=Amplitude{re:0,im:0};let one=Amplitude{re:1,im:0};
+        let r=evaluate(address,[one;18]);assert_eq!(r.intensity,361);assert_eq!(r.baseline,19);assert_eq!(r.cross,342);
+        let mut f=[one;18];for x in &mut f[9..]{x.re=-1}
+        let r=evaluate(address,f);assert_eq!(r.intensity,1);assert_eq!(r.cross,-18);
+        let r=evaluate(address,[zero;18]);assert_eq!(r.intensity,1);assert_eq!(r.class,0);
+        for i in 0..18{for j in 0..i{for x in -2i16..=2{for y in -2i16..=2{
+            let mut f=[zero;18];f[i]=Amplitude{re:x,im:y};f[j]=Amplitude{re:y,im:-x};
+            let r=evaluate(address,f);assert!(verify(&r));assert_eq!(r.intensity,r.baseline+r.cross);
+            assert_eq!(r.matrix.iter().sum::<i64>(),r.intensity);assert_eq!(r.matrix[180],1);
+            for p in 0..19{for q in 0..p{assert_eq!(r.matrix[p*19+q],r.matrix[q*19+p]);}}
+        }}}}
+        let r=evaluate(address,[Amplitude{re:-32768,im:-32768};18]);
+        assert!(verify(&r));assert_eq!(r.intensity,r.baseline+r.cross);
+        for i in 0..361{let mut altered=r.clone();altered.matrix[i]^=1;assert!(!verify(&altered));}
+        let mut e=crate::external_pipeline::Engine::new(1);
+        let mut altered=r.clone();altered.cross+=1;
+        assert!(observe(&altered,&mut e).is_none());assert_eq!(e.remaining(),1);
+        assert!(observe(&r,&mut e).is_some());assert_eq!(e.remaining(),0);
+    }
+}
