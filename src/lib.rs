@@ -5184,3 +5184,71 @@ pub mod elementa_octagon {
         assert_eq!(observe([7,7,7]).unwrap().channels,[0,0,0,0,1,5,0,1]);
     }
 }
+
+
+// EXTERNAL-001: native, offline reference registry and bounded evidence review.
+// No imported scripts, network calls, model calls, or execution permissions.
+pub mod external_knowledge {
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Source {pub name:&'static str,pub readme_blob:&'static str,pub purpose:&'static str}
+    pub const SOURCES:[Source;5]=[
+        Source{name:"skills",readme_blob:"4171c2c9eba15bf2bdefb496d941ba359368438b",purpose:"capability descriptors"},
+        Source{name:"claude-cookbooks",readme_blob:"9db54e5c33568f3102cd5fec682314489bcfc9fd",purpose:"structured tools and evaluations"},
+        Source{name:"claude-quickstarts",readme_blob:"1dd7c26785152cb8098b08ad9fce2426ee84350b",purpose:"staged test-based review"},
+        Source{name:"courses",readme_blob:"4e87988fa1e31c72de0e139d032107c9861901b0",purpose:"learning and prompt evaluation"},
+        Source{name:"claude-code",readme_blob:"70754c523454ad5fd94e5ef910cc347cf69e6f6b",purpose:"development workflow reference"},
+    ];
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Stage{Discover,Prove,Correct,Review,Qualified}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Evidence{Discovery,FailingTest,PassingTest,IndependentReview}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Review{source:usize,stage:Stage}
+    impl Review{
+        pub fn new(source:usize)->Option<Self>{SOURCES.get(source)?;Some(Self{source,stage:Stage::Discover})}
+        pub fn source(&self)->&'static Source{&SOURCES[self.source]}
+        pub fn stage(&self)->Stage{self.stage}
+        // This is a typed workflow record, not proof that a supplied evidence label is true.
+        pub fn record(&mut self,e:Evidence)->bool{
+            use Stage::*;use Evidence::*;
+            let next=match (self.stage,e){
+                (Discover,Discovery)=>Prove,(Prove,FailingTest)=>Correct,
+                (Correct,PassingTest)=>Review,(Review,IndependentReview)=>Qualified,
+                _=>return false
+            };self.stage=next;true
+        }
+        pub fn external_execution_allowed(&self)->bool{false}
+    }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Budget{remaining:u32}
+    impl Budget{
+        pub fn new(limit:u32)->Self{Self{remaining:limit}}
+        pub fn remaining(&self)->u32{self.remaining}
+        pub fn charge(&mut self,cost:u32)->bool{
+            if cost==0{return false}
+            let Some(left)=self.remaining.checked_sub(cost)else{return false};
+            self.remaining=left;true
+        }
+    }
+    #[test]fn external001(){
+        use Stage::*;use Evidence::*;
+        for i in 0..5{
+            let mut r=Review::new(i).unwrap();
+            for (stage,expected,next) in [(Discover,Discovery,Prove),(Prove,FailingTest,Correct),(Correct,PassingTest,Review),(Review,IndependentReview,Qualified)]{
+                assert_eq!(r.stage(),stage);
+                for e in [Discovery,FailingTest,PassingTest,IndependentReview]{
+                    if e!=expected{let prior=r;assert!(!r.record(e));assert_eq!(r,prior);}
+                }
+                assert!(r.record(expected));assert_eq!(r.stage(),next);
+                assert!(!r.external_execution_allowed());
+            }
+            assert_eq!(r.source(),&SOURCES[i]);assert!(!r.record(Discovery));
+        }
+        assert!(Review::new(5).is_none());
+        for limit in 0..=32{for cost in 0..=33{
+            let mut b=Budget::new(limit);
+            assert_eq!(b.charge(cost),cost>0&&cost<=limit);
+            assert_eq!(b.remaining(),if cost>0&&cost<=limit{limit-cost}else{limit});
+        }}
+    }
+}
