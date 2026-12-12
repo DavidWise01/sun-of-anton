@@ -5147,3 +5147,40 @@ pub mod elementa_homeostasis {
         assert_eq!(f,before);assert!(balance([16,0,0]).is_none());
     }
 }
+
+
+// ELEMENTA-008: symbolic octagonal regulatory receipt, not physical QCD.
+pub mod elementa_octagon {
+    use crate::elementa_homeostasis::balance;
+    pub const ADDRESSES:[u16;8]=[359,360,361,362,363,364,365,366];
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Receipt{pub before:[u8;3],pub after:[u8;3],pub channels:[u8;8]}
+    pub fn observe(before:[u8;3])->Option<Receipt>{
+        let after=balance(before)?;
+        let gap=|a:[u8;3]|*a.iter().max().unwrap()-*a.iter().min().unwrap();
+        let total=before.iter().sum::<u8>();
+        let source=(0..3).find(|&i|before[i]>after[i]).map_or(0,|i|i as u8+1);
+        let sink=(0..3).find(|&i|before[i]<after[i]).map_or(0,|i|i as u8+1);
+        let channels=[gap(before),gap(after),source,sink,total>>4,total&15,
+            u8::from(before!=after),u8::from(after.iter().sum::<u8>()==total)];
+        Some(Receipt{before,after,channels})
+    }
+    pub fn verify(r:&Receipt)->bool{observe(r.before).as_ref()==Some(r)}
+    #[test]fn elementa008_octagon(){
+        for a in 0u8..16{for b in 0u8..16{for c in 0u8..16{
+            let r=observe([a,b,c]).unwrap();
+            assert!(verify(&r));
+            assert!(r.channels.iter().all(|&v|v<=15));
+            assert_eq!(r.channels[4]*16+r.channels[5],a+b+c);
+            assert_eq!(r.channels[7],1);
+            assert_eq!(r.channels[6],u8::from(r.before!=r.after));
+            for i in 0..8{for bit in 0..4{
+                let mut altered=r;altered.channels[i]^=1<<bit;
+                assert!(!verify(&altered));
+            }}
+        }}}
+        assert!(observe([16,0,0]).is_none());
+        assert_eq!(observe([15,6,0]).unwrap().channels,[15,13,1,3,1,5,1,1]);
+        assert_eq!(observe([7,7,7]).unwrap().channels,[0,0,0,0,1,5,0,1]);
+    }
+}
