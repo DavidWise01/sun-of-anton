@@ -4752,3 +4752,49 @@ pub mod alphabet_excitation {
         }
     }
 }
+
+
+// PB-208F: conservative explicit scalar diffusion, separate from the fluid benchmark.
+pub mod alphabet_propagation {
+    use crate::alphabet_excitation::{neighbors,CELLS};
+    pub type Field=[f64;CELLS];
+    pub fn step(old:&Field,lambda:f64)->Option<Field>{
+        if !lambda.is_finite()||!(0.0..=0.25).contains(&lambda)||old.iter().any(|&v|!v.is_finite()||v<0.0||v>15.0){return None}
+        let next=std::array::from_fn(|i|{
+            let ns=neighbors(i).unwrap();
+            (1.0-4.0*lambda)*old[i]+lambda*ns.iter().map(|&j|old[j]).sum::<f64>()
+        });
+        Some(next)
+    }
+    pub fn quantize(field:&Field)->Option<crate::alphabet_nibbles::Frame>{
+        let mut out=[0;crate::alphabet_nibbles::BYTES];
+        for (i,&v) in field.iter().enumerate(){
+            if !v.is_finite()||!(0.0..=15.0).contains(&v){return None}
+            if !crate::alphabet_nibbles::set(&mut out,i,v.round() as u8){return None}
+        }Some(out)
+    }
+    #[test]fn pb208f_conservative_propagation(){
+        for i in 0..CELLS{for v in 0u8..16{for lambda in [0.0,0.125,0.25]{
+            let mut old=[0.0;CELLS];old[i]=v as f64;
+            let next=step(&old,lambda).unwrap();
+            assert_eq!(next.iter().sum::<f64>(),v as f64);
+            let ns=neighbors(i).unwrap();
+            for j in 0..CELLS{
+                let expected=if j==i{(1.0-4.0*lambda)*v as f64}else if ns.contains(&j){lambda*v as f64}else{0.0};
+                assert_eq!(next[j],expected);
+            }
+        }}}
+        let mut x=[0.0;CELLS];x[0]=15.0;
+        for _ in 0..360{
+            let prev=x.iter().copied().fold(0.0,f64::max);
+            x=step(&x,0.125).unwrap();
+            assert!((x.iter().sum::<f64>()-15.0).abs()<1e-10);
+            assert!(x.iter().all(|v|*v>=0.0&&*v<=prev));
+            assert!(quantize(&x).is_some());
+        }
+        assert_eq!(step(&[7.0;CELLS],0.125),Some([7.0;CELLS]));
+        assert!(step(&x,-0.01).is_none());assert!(step(&x,0.251).is_none());assert!(step(&x,f64::NAN).is_none());
+        assert!(step(&[f64::INFINITY;CELLS],0.125).is_none());assert!(step(&[-1.0;CELLS],0.125).is_none());
+        assert!(step(&[16.0;CELLS],0.125).is_none());assert!(quantize(&[f64::NAN;CELLS]).is_none());
+    }
+}
