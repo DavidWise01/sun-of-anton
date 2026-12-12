@@ -4995,3 +4995,55 @@ pub mod elementa_nibbles {
         assert!(set(&mut f,366,15));assert_eq!(f[182],15);
     }
 }
+
+
+// ELEMENTA-005: visible brace, infrared box, ultraviolet toroid.
+pub mod elementa_nested {
+    pub const CELLS:usize=366*3*12;
+    pub const BYTES:usize=CELLS/2;
+    pub type Frame=[u8;BYTES];
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Layer{Root,Brace,Box,Toroid,Gate,Shared,Qcd}
+    pub fn layer(n:u16)->Option<Layer>{
+        use Layer::*;
+        Some(match n{0=>Root,1..=118=>Brace,119|239=>Gate,120..=238=>Toroid,240..=357=>Box,358=>Shared,359..=366=>Qcd,_=>return None})
+    }
+    pub fn index(n:u16,phase:u8,port:u8)->Option<usize>{
+        if !(1..=366).contains(&n)||phase>=3||port>=12{return None}
+        Some((n as usize-1)*36+phase as usize*12+port as usize)
+    }
+    pub fn decode(i:usize)->Option<(u16,u8,u8)>{
+        if i>=CELLS{return None}
+        Some(((i/36+1) as u16,((i%36)/12) as u8,(i%12) as u8))
+    }
+    pub fn get(f:&Frame,n:u16,p:u8,k:u8)->Option<u8>{
+        let i=index(n,p,k)?;
+        Some(if i%2==0{f[i/2]>>4}else{f[i/2]&15})
+    }
+    pub fn set(f:&mut Frame,n:u16,p:u8,k:u8,v:u8)->bool{
+        let Some(i)=index(n,p,k)else{return false};
+        if v>15{return false}
+        f[i/2]=if i%2==0{(f[i/2]&15)|(v<<4)}else{(f[i/2]&240)|v};true
+    }
+    #[test]fn elementa005_nested(){
+        let mut f=[0xA5;BYTES];
+        for i in 0..CELLS{
+            let (n,p,k)=decode(i).unwrap();
+            assert_eq!(index(n,p,k),Some(i));
+            let (nn,pp,kk)=decode(i^1).unwrap();
+            let sibling=get(&f,nn,pp,kk);
+            for v in 0u8..16{
+                assert!(set(&mut f,n,p,k,v));
+                assert_eq!(get(&f,n,p,k),Some(v));
+                assert_eq!(get(&f,nn,pp,kk),sibling);
+            }
+        }
+        assert_eq!(layer(1),Some(Layer::Brace));assert_eq!(layer(240),Some(Layer::Box));
+        assert_eq!(layer(120),Some(Layer::Toroid));assert_eq!(layer(358),Some(Layer::Shared));
+        assert_eq!(layer(0),Some(Layer::Root));assert_eq!(layer(366),Some(Layer::Qcd));
+        let before=f;
+        assert!(!set(&mut f,0,0,0,1));assert!(!set(&mut f,367,0,0,1));
+        assert!(!set(&mut f,1,3,0,1));assert!(!set(&mut f,1,0,12,1));assert!(!set(&mut f,1,0,0,16));
+        assert_eq!(f,before);assert!(decode(CELLS).is_none());
+    }
+}
