@@ -5252,3 +5252,45 @@ pub mod external_knowledge {
         }}
     }
 }
+
+
+// EXTERNAL-002: native skill descriptors and independent packed skill-state frame.
+pub mod external_skill_factory {
+    pub const CELLS:usize=9*3*12;
+    pub const BYTES:usize=CELLS/2;
+    pub type Frame=[u8;BYTES];
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Layer{Visible,Infrared,Ultraviolet}
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Skill{pub id:u8,pub name:&'static str,pub layer:Layer,pub version:u16,pub input:&'static str,pub output:&'static str,pub ceiling:u32}
+    use Layer::*;
+    pub const SKILLS:[Skill;9]=[
+        Skill{id:1,name:"observe",layer:Visible,version:1,input:"bounded bytes",output:"inventory",ceiling:32},
+        Skill{id:2,name:"classify",layer:Visible,version:1,input:"inventory",output:"category",ceiling:32},
+        Skill{id:3,name:"calculate",layer:Visible,version:1,input:"bounded integers",output:"checked integer",ceiling:32},
+        Skill{id:4,name:"retrieve",layer:Infrared,version:1,input:"record identity",output:"record or absence",ceiling:32},
+        Skill{id:5,name:"compare",layer:Infrared,version:1,input:"two observations",output:"difference",ceiling:32},
+        Skill{id:6,name:"validate",layer:Infrared,version:1,input:"contract and candidate",output:"validation result",ceiling:32},
+        Skill{id:7,name:"construct",layer:Ultraviolet,version:1,input:"qualified specification",output:"candidate artifact",ceiling:32},
+        Skill{id:8,name:"reflect",layer:Ultraviolet,version:1,input:"result and evidence",output:"assessment",ceiling:32},
+        Skill{id:9,name:"catalog",layer:Ultraviolet,version:1,input:"qualified receipt",output:"record candidate",ceiling:32},
+    ];
+    pub fn skill(id:u8)->Option<&'static Skill>{SKILLS.get(id.checked_sub(1)? as usize)}
+    pub fn index(id:u8,p:u8,k:u8)->Option<usize>{skill(id)?;if p>=3||k>=12{return None}Some((id as usize-1)*36+p as usize*12+k as usize)}
+    pub fn decode(i:usize)->Option<(u8,u8,u8)>{if i>=CELLS{return None}Some(((i/36+1) as u8,((i%36)/12) as u8,(i%12) as u8))}
+    pub fn get(f:&Frame,id:u8,p:u8,k:u8)->Option<u8>{let i=index(id,p,k)?;Some(if i%2==0{f[i/2]>>4}else{f[i/2]&15})}
+    pub fn set(f:&mut Frame,id:u8,p:u8,k:u8,v:u8)->bool{let Some(i)=index(id,p,k)else{return false};if v>15{return false}f[i/2]=if i%2==0{(f[i/2]&15)|(v<<4)}else{(f[i/2]&240)|v};true}
+    // Descriptors and state do not grant authority to execute tools.
+    pub fn external_execution_allowed(_:u8)->bool{false}
+    #[test]fn external002_factory(){
+        for id in 1u8..=9{let s=skill(id).unwrap();assert_eq!(s.id,id);assert_eq!(s.layer,[Visible,Infrared,Ultraviolet][(id as usize-1)/3]);assert!(!external_execution_allowed(id));}
+        for i in 0..CELLS{let (id,p,k)=decode(i).unwrap();assert_eq!(index(id,p,k),Some(i));
+            for v in 0u8..16{let mut f=[0xA5;BYTES];let before=f;assert!(set(&mut f,id,p,k,v));assert_eq!(get(&f,id,p,k),Some(v));
+                for j in 0..CELLS{if j!=i{let (a,b,c)=decode(j).unwrap();assert_eq!(get(&f,a,b,c),get(&before,a,b,c));}}
+            }
+        }
+        let mut f=[0;BYTES];let before=f;
+        for (id,p,k,v) in [(0,0,0,1),(10,0,0,1),(1,3,0,1),(1,0,12,1),(1,0,0,16)]{assert!(!set(&mut f,id,p,k,v));assert_eq!(f,before);}
+        assert!(decode(CELLS).is_none());assert!(skill(255).is_none());
+    }
+}
