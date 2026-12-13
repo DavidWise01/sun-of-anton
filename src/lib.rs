@@ -5951,3 +5951,47 @@ pub mod mutation_hermitian {
          assert_eq!(Int256::new(false,[0,0,0,1u64<<63]),None);
      }
  }
+
+
+ // QC-029: canonical little-endian two's complement interchange.
+ pub mod unified_arithmetic {
+     use super::checked_product::Int256;
+     fn negate(mut a:[u64;4])->[u64;4]{
+         let mut carry=true;
+         for x in &mut a{let (v,c)=(!*x).overflowing_add(carry as u64);*x=v;carry=c;}
+         a
+     }
+     pub fn encode(x:Int256)->[u64;4]{let (n,m)=x.parts();if n{negate(m)}else{m}}
+     pub fn decode(a:[u64;4])->Int256{
+         let n=a[3]>>63!=0;Int256::new(n,if n{negate(a)}else{a}).expect("all signed encodings representable")
+     }
+     pub fn checked_add(a:Int256,b:Int256)->Option<Int256>{
+         let x=encode(a);let y=encode(b);let mut z=[0;4];let mut carry=0u128;
+         for i in 0..4{let t=x[i] as u128+y[i] as u128+carry;z[i]=t as u64;carry=t>>64;}
+         if ((x[3]^y[3])>>63)==0 && ((x[3]^z[3])>>63)!=0{return None}
+         Some(decode(z))
+     }
+     pub fn to_bytes(x:Int256)->[u8;32]{
+         let mut out=[0;32];for (i,w) in encode(x).iter().enumerate(){out[i*8..i*8+8].copy_from_slice(&w.to_le_bytes());}out
+     }
+     pub fn from_bytes(b:[u8;32])->Int256{
+         decode(std::array::from_fn(|i|u64::from_le_bytes(b[i*8..i*8+8].try_into().unwrap())))
+     }
+     #[test] fn combined(){
+         for a in -128i64..=128{for b in -128i64..=128{
+             let make=|x:i64|Int256::new(x<0,[x.unsigned_abs(),0,0,0]).unwrap();
+             let x=make(a);let y=make(b);
+             assert_eq!(from_bytes(to_bytes(x)),x);
+             assert_eq!(checked_add(x,y),Some(make(a+b)));
+             assert_eq!(x.checked_mul(y),Some(make(a*b)));
+         }}
+     }
+     #[test] fn limits(){
+         let min=decode([0,0,0,1<<63]);let max=decode([u64::MAX,u64::MAX,u64::MAX,u64::MAX>>1]);
+         let one=decode([1,0,0,0]);let minus=decode([u64::MAX;4]);
+         assert_eq!(checked_add(max,one),None);assert_eq!(checked_add(min,minus),None);
+         assert_eq!(checked_add(min,max),Some(minus));
+         assert_eq!(from_bytes(to_bytes(min)),min);assert_eq!(from_bytes(to_bytes(max)),max);
+         assert_eq!(checked_add(min,min),None);
+     }
+ }
