@@ -1,0 +1,23 @@
+{
+  "generation": "120R",
+  "restored_dependency": "rsi113.py",
+  "git_blob": "8f5575ad73bedefd04f3366128ec79d8f40f8c16",
+  "reproduced": {
+    "comparisons": 107,
+    "retention_assertions": 15,
+    "read_only_assertions": 1,
+    "results": {
+      "HOLD_CORRUPT": 1,
+      "HOLD_NO_PIN": 1,
+      "HOLD_SUFFIX": 46,
+      "MATCH": 12,
+      "REJECT_FORK": 1,
+      "REJECT_PIN": 1,
+      "REJECT_ROLLBACK": 45
+    }
+  },
+  "regression": "TIMEOUT",
+  "command_timeout_ms": 200000,
+  "new_integration_assertions": 0,
+  "integration": "HOLD"
+}
