@@ -5780,3 +5780,45 @@ pub mod mutation_hermitian {
          }
      }
  }
+
+
+ // QUANTUM CHROME-015: deterministic bounded phase exchange on a 9 x 24 torus.
+ pub mod chrome_resonance {
+     pub const CHANNELS:[&str;9]=["R","B","G","O","P","Y","WT","BK","GY"];
+     pub const N:usize=216;
+     pub type Field=[[f64;2];N];
+     pub fn norm(a:&Field)->f64{a.iter().map(|z|z[0]*z[0]+z[1]*z[1]).sum()}
+     pub fn exchange(a:&mut Field,i:usize,j:usize)->Result<(), &'static str>{
+         if i>=N||j>=N||i==j{return Err("HOLD: pair")}
+         let x=a[i];let y=a[j];
+         if x.iter().chain(y.iter()).any(|v|!v.is_finite()||v.abs()>32.0){return Err("HOLD: amplitude")}
+         let d=(x[0]-y[0]).hypot(x[1]-y[1]);
+         let theta=0.125*d/(1.0+d);
+         let (s,c)=theta.sin_cos();
+         a[i]=[c*x[0]-s*y[1],c*x[1]+s*y[0]];
+         a[j]=[c*y[0]-s*x[1],c*y[1]+s*x[0]];
+         Ok(())
+     }
+     pub fn pulse(a:&mut Field)->Result<(), &'static str>{
+         let before=norm(a);
+         if !before.is_finite()||before>1.000000001{return Err("HOLD: norm")}
+         let mut b=*a;
+         for c in 0..9{for t in 0..24{
+             let i=c*24+t;
+             exchange(&mut b,i,c*24+(t+1)%24)?;
+             exchange(&mut b,i,((c+1)%9)*24+t)?;
+         }}
+         if (norm(&b)-before).abs()>1e-12{return Err("HOLD: conservation")}
+         *a=b;Ok(())
+     }
+     #[test] fn resonance_replay(){
+         let mut a=[[0.;2];N];a[0]=[1.,0.];let mut b=a;
+         for _ in 0..360{pulse(&mut a).unwrap();pulse(&mut b).unwrap();assert_eq!(a,b);assert!((norm(&a)-1.).abs()<1e-10);}
+         assert!(a.iter().filter(|z|z[0].hypot(z[1])>1e-12).count()>1);
+     }
+     #[test] fn rejected_state_unchanged(){
+         let mut a=[[0.;2];N];a[0]=[2.,0.];let b=a;
+         assert!(pulse(&mut a).is_err());assert_eq!(a,b);
+         assert!(exchange(&mut a,0,0).is_err());assert_eq!(a,b);
+     }
+ }
