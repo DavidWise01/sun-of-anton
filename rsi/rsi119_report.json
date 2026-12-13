@@ -1,0 +1,1 @@
+{"checks": 81, "counts": {"no_stderr": 18, "observation": 9, "post_exit_inventory": 18, "preflight": 9, "process_exit": 18, "verified_recovery": 9}}
