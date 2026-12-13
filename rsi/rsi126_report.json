@@ -1,0 +1,1 @@
+{"checks": 22, "read_only_assertions": 1, "results": {"HOLD_DATABASE_BEHIND": 3, "HOLD_NO_PIN": 1, "HOLD_SUFFIX": 3, "MATCH": 4, "REJECT_BINDING": 1, "REJECT_PIN": 1, "REJECT_ROLLBACK": 1, "RETAINED": 7}}
