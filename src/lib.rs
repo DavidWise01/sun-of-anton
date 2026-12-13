@@ -5822,3 +5822,35 @@ pub mod mutation_hermitian {
          assert!(exchange(&mut a,0,0).is_err());assert_eq!(a,b);
      }
  }
+
+
+ // QC-019: normalized equilateral identity geometry. Twice-cost in bit-length units.
+ pub mod arithmetic_metabolism {
+     #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+     pub enum Decision { Observe, Stop, Unknown }
+     // Mask bits identify i, id, sid; dimension must be a nonzero power of two.
+     pub fn twice_wire_cost(mask:u8,dimension:u64)->Option<u64>{
+         if mask==0 || mask>7 || !dimension.is_power_of_two(){return None}
+         let factor=match mask.count_ones(){1=>0,2=>2,3=>3,_=>return None};
+         Some(factor*u64::from(dimension.trailing_zeros()))
+     }
+     // Utility credits are separate from geometry; no implicit conversion.
+     pub fn decide(gain_bits:Option<u64>,value_per_bit:u64,price:u64,budget:u64)->Decision{
+         match gain_bits{None=>Decision::Unknown,Some(g)=>if price<=budget && u128::from(g)*u128::from(value_per_bit)>u128::from(price){Decision::Observe}else{Decision::Stop}}
+     }
+     #[test] fn geometry(){
+         for k in 0..64{for mask in 1u8..=7{
+             let expected=match mask.count_ones(){1=>0,2=>2*k,_=>3*k};
+             assert_eq!(twice_wire_cost(mask,1u64<<k),Some(expected));
+         }}
+         assert_eq!(twice_wire_cost(0,2),None);assert_eq!(twice_wire_cost(8,2),None);
+         assert_eq!(twice_wire_cost(7,0),None);assert_eq!(twice_wire_cost(7,3),None);
+     }
+     #[test] fn decisions(){
+         assert_eq!(decide(None,1,0,1),Decision::Unknown);
+         assert_eq!(decide(Some(1),100,35,100),Decision::Observe);
+         assert_eq!(decide(Some(1),100,100,100),Decision::Stop);
+         assert_eq!(decide(Some(1),100,35,34),Decision::Stop);
+         assert_eq!(decide(Some(u64::MAX),u64::MAX,0,0),Decision::Observe);
+     }
+ }
