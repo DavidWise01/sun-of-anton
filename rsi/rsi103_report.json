@@ -1,0 +1,1 @@
+{"cases": {"bad_signature": "REJECT", "changed_enrollment": "REJECT_CHANGED", "different_valid_proposal": "REJECT_CHANGED", "missing_pin": "HOLD", "missing_token": "HOLD", "unchanged": "MATCH", "wrong_custodian": "REJECT"}, "checks": 9}
