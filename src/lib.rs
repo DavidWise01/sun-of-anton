@@ -5721,3 +5721,62 @@ pub mod mutation_hermitian {
         assert!(observe(&r,&mut e).is_some());assert_eq!(e.remaining(),0);
     }
 }
+
+
+ // QUANTUM-CHROME-007: ADAM (whole), ATOM (cell), ANTON (metabolism).
+ pub mod quantum_chrome {
+     pub const CAPACITY:usize=4096;
+     pub const COLORS:[&str;9]=["R","B","G","O","P","Y","WT","BK","GY"];
+     pub const BUDGET:u64=4096;
+     #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+     pub struct Atom { pub address:u16,pub color:u8,pub phase:u32,pub energy:u64,pub evidence:[u8;32] }
+     #[derive(Clone,Debug,PartialEq,Eq)]
+     pub struct Adam { root:[u8;32], cells:Vec<Atom>, reserve:u64, spent:u64, tick:u64 }
+     impl Adam {
+         pub fn new(root:[u8;32])->Self{Self{root,cells:Vec::with_capacity(CAPACITY),reserve:BUDGET,spent:0,tick:0}}
+         pub fn root(&self)->[u8;32]{self.root}
+         pub fn cells(&self)->&[Atom]{&self.cells}
+         pub fn tick(&self)->u64{self.tick}
+         pub fn reserve(&self)->u64{self.reserve}
+         pub fn spent(&self)->u64{self.spent}
+         pub fn conserved(&self)->bool{self.reserve+self.spent+self.cells.iter().map(|c|c.energy).sum::<u64>()==BUDGET}
+         // One deterministic transition per supplied observation; no external tuning.
+         // Exhaustion refuses further admission without mutating the state.
+         pub fn pulse(&mut self,evidence:[u8;32])->Result<(),&'static str>{
+             if self.reserve==0 || self.cells.len()==CAPACITY{return Err("HOLD: cellular budget")}
+             let next=self.tick.checked_add(1).ok_or("HOLD: tick")?;
+             let n=self.cells.len();
+             let color=(n%9) as u8;
+             let phase=((next%360)*3600) as u32;
+             // Retire the prior active token into spent accounting; retain its evidence.
+             if let Some(prior)=self.cells.last_mut(){self.spent+=prior.energy;prior.energy=0;}
+             self.cells.push(Atom{address:n as u16,color,phase,energy:1,evidence});
+             self.reserve-=1;self.tick=next;
+             debug_assert!(self.conserved());Ok(())
+         }
+         pub fn metabolic_phase(&self)->u8{((self.tick%24)/8) as u8}
+         pub fn neon(&self)->usize{self.cells.iter().filter(|c|c.energy!=0).count()}
+     }
+     #[cfg(test)]
+     mod tests {
+         use super::*;
+         #[test] fn bounded_replay(){
+             let mut a=Adam::new([7;32]);let mut b=a.clone();
+             for n in 0..CAPACITY{
+                 let mut e=[0;32];e[..8].copy_from_slice(&(n as u64).to_be_bytes());
+                 assert_eq!(a.pulse(e),Ok(()));assert_eq!(b.pulse(e),Ok(()));
+                 assert!(a.conserved());assert_eq!(a.root(),[7;32]);
+                 assert_eq!(a.neon(),1);assert_eq!(a.cells()[n].evidence,e);
+                 assert_eq!(a.cells()[n].address,n as u16);
+             }
+             assert_eq!(a,b);let prior=a.clone();
+             assert!(a.pulse([9;32]).is_err());assert_eq!(a,prior);
+             assert_eq!(a.reserve(),0);assert_eq!(a.spent(),4095);
+         }
+         #[test] fn existing_kernel_receipt_bridge(){
+             let mut anton=crate::Anton::default();let mut adam=Adam::new(anton.head());
+             for _ in 0..crate::CAPACITY{let receipt=anton.step().unwrap();adam.pulse(receipt).unwrap();assert_eq!(adam.cells().last().unwrap().evidence,anton.head());}
+             assert_eq!(adam.tick(),anton.cycles() as u64);assert!(adam.conserved());
+         }
+     }
+ }
