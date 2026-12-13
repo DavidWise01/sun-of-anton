@@ -1,0 +1,1 @@
+{"cases": {"bad_evidence": -1, "bad_signature": -1, "duplicate_keys": -1, "missing_database": 0, "missing_pin": 0, "missing_proposal": 0, "missing_witness": 0, "valid": 1, "wrong_custodian": -1, "wrong_domain": -1, "wrong_ordinal": -1, "wrong_predecessor": -1}, "checks": 13, "read_only": true}
