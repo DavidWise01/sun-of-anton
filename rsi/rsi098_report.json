@@ -1,0 +1,1 @@
+{"checks": 19, "results": {"(1, 0)": 1, "(2, 1)": 1, "(3, 2)": 1, "98": 3, "ACK_COMMITTED": 3, "ACK_RECOVERED": 3, "CONSUMED": 3, "HOLD_ACK_HISTORY": 1, "REJECT_INTENT": 3}}
