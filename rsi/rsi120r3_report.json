@@ -1,0 +1,40 @@
+{
+  "generation": "120R3",
+  "basic_subprocess": "PASS",
+  "dependency_import": "PASS",
+  "sqlite_transaction": "PASS",
+  "eight_second_suite": "TIMEOUT",
+  "instrumented_regression": {
+    "checks": 81,
+    "counts": {
+      "observation": 9,
+      "preflight": 9,
+      "process_exit": 18,
+      "no_stderr": 18,
+      "post_exit_inventory": 18,
+      "verified_recovery": 9
+    },
+    "child_seconds": [
+      1.57,
+      1.13,
+      1.35,
+      1.22,
+      1.28,
+      1.5,
+      1.08,
+      0.96,
+      1.09,
+      1.13,
+      0.97,
+      1.25,
+      0.88,
+      0.98,
+      0.9,
+      1.31,
+      1.09,
+      1.22
+    ]
+  },
+  "original_timeout_cause": "UNCONFIRMED",
+  "new_integration_assertions": 0
+}
