@@ -1,0 +1,1 @@
+{"comparisons": 107, "read_only_assertions": 1, "results": {"HOLD_CORRUPT": 1, "HOLD_NO_PIN": 1, "HOLD_SUFFIX": 46, "MATCH": 12, "REJECT_FORK": 1, "REJECT_PIN": 1, "REJECT_ROLLBACK": 45}, "retention_assertions": 15}
