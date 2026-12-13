@@ -5902,3 +5902,52 @@ pub mod mutation_hermitian {
          assert_eq!(evaluate(2,1,&[],&[(0,2)]),None);
      }
  }
+
+
+ // QC-028: signed magnitude, checked 256-bit multiplication.
+ pub mod checked_product {
+     #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+     pub struct Int256 { negative:bool, magnitude:[u64;4] }
+     impl Int256 {
+         pub fn new(negative:bool,magnitude:[u64;4])->Option<Self>{
+             let top=magnitude[3];
+             if top>(1u64<<63) || (top==(1u64<<63)&&(!negative||magnitude[..3].iter().any(|&x|x!=0))){return None}
+             Some(Self{negative:negative&&magnitude.iter().any(|&x|x!=0),magnitude})
+         }
+         pub fn parts(self)->(bool,[u64;4]){(self.negative,self.magnitude)}
+         pub fn checked_mul(self,rhs:Self)->Option<Self>{
+             let mut z=[0u64;8];
+             for i in 0..4{
+                 let mut carry=0u128;
+                 for j in 0..4{
+                     let t=u128::from(self.magnitude[i])*u128::from(rhs.magnitude[j])+u128::from(z[i+j])+carry;
+                     z[i+j]=t as u64;carry=t>>64;
+                 }
+                 z[i+4]=carry as u64;
+             }
+             if z[4..].iter().any(|&x|x!=0){return None}
+             Self::new(self.negative!=rhs.negative,[z[0],z[1],z[2],z[3]])
+         }
+     }
+     #[test] fn small_products(){
+         for a in -128i64..=128{for b in -128i64..=128{
+             let x=Int256::new(a<0,[a.unsigned_abs(),0,0,0]).unwrap();
+             let y=Int256::new(b<0,[b.unsigned_abs(),0,0,0]).unwrap();
+             let p=a*b;
+             assert_eq!(x.checked_mul(y).unwrap().parts(),(p<0,[p.unsigned_abs(),0,0,0]));
+         }}
+     }
+     #[test] fn capacity(){
+         let one=Int256::new(false,[1,0,0,0]).unwrap();
+         let minus_one=Int256::new(true,[1,0,0,0]).unwrap();
+         let min=Int256::new(true,[0,0,0,1u64<<63]).unwrap();
+         assert_eq!(min.checked_mul(one),Some(min));
+         assert_eq!(min.checked_mul(minus_one),None);
+         let x=Int256::new(false,[0,1,0,0]).unwrap();
+         assert_eq!(x.checked_mul(x).unwrap().parts(),(false,[0,0,1,0]));
+         let factor=Int256::new(false,[512,0,0,0]).unwrap();
+         let mut v=one;for _ in 0..16{v=v.checked_mul(factor).unwrap();}
+         assert_eq!(v.parts(),(false,[0,0,1<<16,0]));
+         assert_eq!(Int256::new(false,[0,0,0,1u64<<63]),None);
+     }
+ }
