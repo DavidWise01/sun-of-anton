@@ -1,0 +1,14 @@
+{
+  "generation": "120R2",
+  "regression": "TIMEOUT_REPRODUCED",
+  "diagnostic": "faulthandler",
+  "stack": [
+    "rsi119.py:17",
+    "subprocess.run",
+    "communicate",
+    "_communicate",
+    "selector.select"
+  ],
+  "root_cause": "UNRESOLVED",
+  "new_integration_assertions": 0
+}
