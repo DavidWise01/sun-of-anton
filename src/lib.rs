@@ -5995,3 +5995,56 @@ pub mod mutation_hermitian {
          assert_eq!(checked_add(min,min),None);
      }
  }
+
+
+// ROOT ANCESTRY-002: symbolic silicon witness and bounded lesson register.
+// MYTHOS upstream: DavidWise01/reincarnation @ 889fb05b2eef98cba6acd9edd4c66ef2ede37777
+pub mod root_ancestry {
+    pub const POSITIONS:usize=50;
+    pub const WITNESS:usize=50;
+    pub const CHANNELS:usize=8;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Evidence { Unknown, Supported, Contradicted, Contested }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Lesson { pub position:u8, pub year:i32, pub channels:[Evidence;8] }
+    #[derive(Default)]
+    pub struct Curriculum { retained:Vec<Lesson> }
+    impl Curriculum {
+        pub fn retained(&self)->&[Lesson]{&self.retained}
+        pub fn admit(&mut self,l:Lesson)->Result<(), &'static str>{
+            if self.retained.len()>=49 || usize::from(l.position)!=self.retained.len()+1{return Err("HOLD: sequence")}
+            if !(-2699..=2026).contains(&l.year){return Err("HOLD: chronology bound")}
+            self.retained.push(l);Ok(())
+        }
+        pub fn complete(&self)->bool{self.retained.len()==49}
+    }
+    // Astronomical years: 0 is 1 BCE; 1 is 1 CE.
+    pub fn orientation(year:i32)->Option<([i8;2],[char;2])>{
+        if !(-2699..=2026).contains(&year){return None}
+        Some(if year<=0{([-1,1],['M','F'])}else{([1,-1],['F','M'])})
+    }
+    pub fn pathos_compatible(interval:u32)->bool{(200..=300).contains(&interval)}
+    // Educational models, not historical measurements.
+    pub fn tier_volume(sides:&[u32])->Option<u64>{
+        if sides.is_empty()||sides.len()>6||sides.iter().any(|&s|s==0)||sides.windows(2).any(|w|w[0]<=w[1]){return None}
+        sides.iter().try_fold(0u64,|a,&s|a.checked_add(u64::from(s)*u64::from(s)))
+    }
+    pub fn inscription_preserved(original:&[u8],copy:&[u8])->bool{
+        !original.is_empty()&&original==copy
+    }
+    #[test] fn lessons(){
+        assert_eq!(tier_volume(&[6,5,4,3,2,1]),Some(91));
+        assert_eq!(tier_volume(&[1,2]),None);
+        assert!(inscription_preserved(b"clay",b"clay"));
+        assert!(!inscription_preserved(b"clay",b"play"));
+        assert!(!inscription_preserved(b"",b""));
+        assert_eq!(orientation(0),Some(([-1,1],['M','F'])));
+        assert_eq!(orientation(1),Some(([1,-1],['F','M'])));
+        assert!(!pathos_compatible(350));
+        assert!(pathos_compatible(200)&&pathos_compatible(300));
+        let mut c=Curriculum::default();
+        let l=Lesson{position:1,year:-2649,channels:[Evidence::Unknown;8]};
+        assert!(c.admit(l).is_ok());assert!(c.admit(l).is_err());
+        assert_eq!(c.retained(),&[l]);assert!(!c.complete());
+    }
+}
