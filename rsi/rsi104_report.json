@@ -1,0 +1,1 @@
+{"cases": {"admit": "ADMITTED", "bad_signature": "REJECT", "changed_valid": "REJECT_CHANGED", "missing_pin": "HOLD", "missing_token": "HOLD_TOKEN", "replay": "HOLD_ARCHIVE"}, "checks": 9}
