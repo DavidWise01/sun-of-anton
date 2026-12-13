@@ -1,0 +1,1 @@
+{"executed_edge_checks": 1571319, "seconds": 32.032, "signed_rows": 1024, "small_oracle_cases": 54, "sqlite_controls": 162, "weighted_four_cycle_coverage": 819810528768, "weighted_four_moved_coverage": 1229715793152}
