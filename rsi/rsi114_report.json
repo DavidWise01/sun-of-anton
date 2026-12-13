@@ -1,0 +1,1 @@
+{"checks": 106, "results": {"HOLD_NO_PIN": 1, "HOLD_SUFFIX": 45, "MATCH": 10, "REJECT_CUSTODIAN": 1, "REJECT_FORK": 1, "REJECT_FORMAT": 1, "REJECT_ROLLBACK": 45, "REJECT_SIGNATURE": 2}, "retention_assertions": 10}
