@@ -5854,3 +5854,51 @@ pub mod mutation_hermitian {
          assert_eq!(decide(Some(u64::MAX),u64::MAX,0,0),Decision::Observe);
      }
  }
+
+
+ // QC-025: bounded unweighted equality networks, inspired by shared-index
+ // tensors in OpenAI Arithmetic Tensor Geometry (December 2026).
+ // This finite identity does not establish the upstream spectral theorem.
+ pub mod equality_network {
+     fn root(p:&[usize;16],mut i:usize)->usize{
+         while p[i]!=i{i=p[i];} i
+     }
+     pub fn evaluate(d:u64,n:usize,edges:&[(usize,usize)],boundary:&[(usize,u64)])->Option<u128>{
+         if !(1..=64).contains(&d)||!(1..=16).contains(&n)||edges.len()>256||boundary.len()>16{return None}
+         if edges.iter().any(|&(a,b)|a>=n||b>=n)||boundary.iter().any(|&(i,v)|i>=n||v>=d){return None}
+         let mut p:[usize;16]=std::array::from_fn(|i|i);
+         for &(a,b) in edges{let x=root(&p,a);let y=root(&p,b);p[x]=y;}
+         let mut fixed=[None;16];
+         for &(i,v) in boundary{let j=root(&p,i);if let Some(old)=fixed[j]{if old!=v{return Some(0)}} fixed[j]=Some(v);}
+         let mut result=1u128;
+         for i in 0..n{if p[i]==i&&fixed[i].is_none(){result=result.checked_mul(u128::from(d))?;}}
+         Some(result)
+     }
+     #[test] fn exhaustive(){
+         for n in 1usize..=4{
+             let pairs:Vec<_>=(0..n).flat_map(|i|(i+1..n).map(move|j|(i,j))).collect();
+             for mask in 0usize..(1<<pairs.len()){
+                 let edges:Vec<_>=pairs.iter().enumerate().filter_map(|(i,&e)|if mask&(1<<i)!=0{Some(e)}else{None}).collect();
+                 for d in 1u64..=4{
+                     for mut code in 0..(d+1).pow(n as u32){
+                         let mut b=Vec::new();for i in 0..n{let v=code%(d+1);code/=d+1;if v>0{b.push((i,v-1));}}
+                         let mut expected=0u128;
+                         for mut a in 0..d.pow(n as u32){
+                             let mut x=[0u64;4];for i in 0..n{x[i]=a%d;a/=d;}
+                             if edges.iter().all(|&(i,j)|x[i]==x[j])&&b.iter().all(|&(i,v)|x[i]==v){expected+=1;}
+                         }
+                         assert_eq!(evaluate(d,n,&edges,&b),Some(expected));
+                     }
+                 }
+             }
+         }
+     }
+     #[test] fn bounds(){
+         assert_eq!(evaluate(64,16,&[],&[]),Some(64u128.pow(16)));
+         assert_eq!(evaluate(2,2,&[(0,1)],&[(0,0),(1,1)]),Some(0));
+         assert_eq!(evaluate(2,2,&[(0,2)],&[]),None);
+         assert_eq!(evaluate(0,1,&[],&[]),None);
+         assert_eq!(evaluate(2,17,&[],&[]),None);
+         assert_eq!(evaluate(2,1,&[],&[(0,2)]),None);
+     }
+ }
