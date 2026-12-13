@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RSI 120R3</title><style>body{background:#08080c;color:#eee8da;font:17px system-ui;max-width:850px;margin:auto;padding:24px}a,h1{color:#bc80ff}pre{white-space:pre-wrap}</style><h1>RSI 120R3 · Child Process Isolation</h1><p>Root 0 · Seed 1 · SELF 42 · Collective 169 · Clock 360</p><p>Instrumented RSI119 regression reproduced 81 assertions. Eight-second suite timed out. Original intermittent timeout cause remains unconfirmed. No new integration credit.</p><pre>{
+  "generation": "120R3",
+  "basic_subprocess": "PASS",
+  "dependency_import": "PASS",
+  "sqlite_transaction": "PASS",
+  "eight_second_suite": "TIMEOUT",
+  "instrumented_regression": {
+    "checks": 81,
+    "counts": {
+      "observation": 9,
+      "preflight": 9,
+      "process_exit": 18,
+      "no_stderr": 18,
+      "post_exit_inventory": 18,
+      "verified_recovery": 9
+    },
+    "child_seconds": [
+      1.57,
+      1.13,
+      1.35,
+      1.22,
+      1.28,
+      1.5,
+      1.08,
+      0.96,
+      1.09,
+      1.13,
+      0.97,
+      1.25,
+      0.88,
+      0.98,
+      0.9,
+      1.31,
+      1.09,
+      1.22
+    ]
+  },
+  "original_timeout_cause": "UNCONFIRMED",
+  "new_integration_assertions": 0
+}
+</pre><p><a href="rsi120r3_report.json">Diagnostic report</a> · <a href="rsi120r2.html">Previous diagnostic</a></p></html>
