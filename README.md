@@ -471,3 +471,10 @@ SPARK is a standalone browser companion inspired by the supplied Gemini Canvas s
 SPARK now has a typed Rust bridge: `SystemObservation` exposes a read-only R20 snapshot; `ProposalRequest` separates common-pool and equal-dividend proposals; `prepare_proposal` returns a draft only and cannot settle funds. The browser builds reference JSON payloads but does not invoke Rust/WASM. Human authorization, eligibility law, appeals and settlement remain external. The Pages workflow now inventories all root-level HTML/JSON chambers and the SPARK browser tests are part of qualification.
 
 [SPARK interface](spark.html) · [Rust bridge](src/spark_bridge.rs) · [Qualification boundary](SPARK-002-QUALIFICATION.md)
+
+
+## SPARK-003 — Governance review journal
+
+SPARK includes an append-only review queue for advancing, returning, declining or deferring proposal drafts. Rust receipts chain decisions with SHA-256, reject repeat decisions and preserve corrections as new proposal commitments. Review is not legal approval or settlement authorization. The browser journal is in-memory only; durable custody is not yet implemented.
+
+[SPARK governance qualification](SPARK-003-QUALIFICATION.md) · [Rust review ledger](src/governance_review.rs)
