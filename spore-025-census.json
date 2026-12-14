@@ -1,0 +1,36 @@
+{
+  "phase": "SPORE-025 · Resource circulation",
+  "scope": "80 admitted founder-pair/contact-site junctions × 5 symbolic resource lanes",
+  "junctions": 80,
+  "resource_kinds": [
+    "water",
+    "carbon",
+    "nitrogen",
+    "phosphorus",
+    "trace minerals"
+  ],
+  "transfer_opportunities": 400,
+  "accepted_transfers": 400,
+  "denied_mutations": 0,
+  "per_transfer_amount": 1,
+  "initial_balance_per_founder_per_kind": 100,
+  "protected_reserve_per_founder_per_kind": 10,
+  "capacity_per_founder_per_kind": 200,
+  "initial_total_per_resource_kind": 500,
+  "final_total_per_resource_kind": 500,
+  "founder_identity": "unchanged",
+  "network_topology": "unchanged; transfers require a matching admitted junction",
+  "authorization": "bilateral consent required per transfer",
+  "failure_gates": [
+    "missing junction",
+    "same or invalid founder",
+    "missing consent",
+    "zero amount",
+    "insufficient balance",
+    "reserve breach",
+    "recipient capacity",
+    "overflow",
+    "invalid initial account bounds"
+  ],
+  "native_rust_execution": "unverified"
+}
