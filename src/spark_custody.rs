@@ -14,7 +14,7 @@ pub mod persistent {
     };
 
     pub const LIMIT: usize = 1024;
-    pub const RECEIPT_SIZE: usize = 217;
+    pub const RECEIPT_SIZE: usize = 218;
     const DOMAIN: &[u8; 8] = b"SPARK004";
     pub type Receipt = [u8; RECEIPT_SIZE];
 
