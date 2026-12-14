@@ -6419,3 +6419,50 @@ pub mod spore_014 {
         assert!(exchange(&g,Transfer{from:0,to:1,amount:1,consent:[true;2]}).is_none());
     }
 }
+
+pub mod spore_015 {
+    //! Five-node undirected topology; edges do not imply authorization.
+    use super::spore_014::{Garden,Transfer,exchange};
+    pub const EDGES:[(usize,usize);10]=[(0,1),(0,2),(0,3),(0,4),(1,2),(1,3),(1,4),(2,3),(2,4),(3,4)];
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Network(u16);
+    impl Network {
+        pub fn new(mask:u16)->Option<Self>{if mask<1024{Some(Self(mask))}else{None}}
+        pub fn linked(self,a:usize,b:usize)->bool{
+            EDGES.iter().enumerate().any(|(i,&(x,y))|self.0&(1<<i)!=0&&((a==x&&b==y)||(a==y&&b==x)))
+        }
+        pub fn reach(self,start:usize)->Option<u8>{
+            if start>=5{return None}
+            let mut seen=1u8<<start;
+            loop {
+                let old=seen;
+                for &(a,b) in &EDGES {
+                    if self.linked(a,b)&&((seen&(1<<a)!=0)||(seen&(1<<b)!=0)){seen|=(1<<a)|(1<<b);}
+                }
+                if seen==old{return Some(seen)}
+            }
+        }
+        pub fn components(self)->u8{
+            let mut seen=0u8;let mut count=0;
+            for i in 0..5{if seen&(1<<i)==0{seen|=self.reach(i).unwrap();count+=1;}}
+            count
+        }
+        pub fn transfer(self,g:&Garden,t:Transfer)->Option<Garden>{
+            if !self.linked(t.from,t.to){return None}
+            exchange(g,t)
+        }
+    }
+    #[test] fn topology_census(){
+        let mut counts=[0usize;5];
+        for m in 0..1024{
+            let n=Network::new(m).unwrap();
+            counts[usize::from(n.components()-1)]+=1;
+            for i in 0..5{for j in 0..5{
+                assert_eq!(n.linked(i,j),n.linked(j,i));
+                assert_eq!(n.reach(i).unwrap()&(1<<j)!=0,n.reach(j).unwrap()&(1<<i)!=0);
+            }}
+        }
+        assert_eq!(counts,[728,230,55,10,1]);
+        assert!(Network::new(1024).is_none());
+    }
+}
