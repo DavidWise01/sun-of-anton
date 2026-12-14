@@ -1,0 +1,47 @@
+{
+  "schema": "soa.spore.006",
+  "parent": "c3814905008822bb345f6584cdcf56a469420c9c",
+  "stage": 4,
+  "name": "Multicellularity",
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "infra": [
+    "cellular boundary",
+    "energy acquisition",
+    "metabolism",
+    "genetic information",
+    "protein synthesis",
+    "replication",
+    "environmental interaction",
+    "heritable variation"
+  ],
+  "functions": [
+    "adhesion",
+    "communication",
+    "coordination",
+    "specialization"
+  ],
+  "examples": [
+    "volvocine algae",
+    "animals",
+    "plants",
+    "fungi"
+  ],
+  "boundary": "Multicellularity evolved repeatedly, including before eukaryogenesis in microbial lineages. Stage IV represents complex collective organization, not the first multicellular life, a literal spore or evidence of an extinction event.",
+  "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC7289717/",
+    "https://pubmed.ncbi.nlm.nih.gov/38600528/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK621464/"
+  ],
+  "model": {
+    "records": 4,
+    "logicalChannels": 168,
+    "visible": 96,
+    "ultra": 40,
+    "infra": 32
+  }
+}
