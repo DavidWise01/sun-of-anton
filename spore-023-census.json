@@ -1,0 +1,24 @@
+{
+  "phase": "SPORE-023 · Branching and age inheritance",
+  "scope": "five independent founder layers; eight optional branch events per layer; every binary event mask",
+  "scenarios": 1280,
+  "branch_opportunities_per_network": 8,
+  "binary_masks_per_network": 256,
+  "selected_extension_events_over_all_scenarios": 5120,
+  "aggregate_node_observations": 11520,
+  "aggregate_segment_observations": 10240,
+  "aggregate_branch_point_observations": 3200,
+  "mandatory_trunk_segments_per_scenario": 4,
+  "loops_created_by_branch_extension": 0,
+  "anastomosis_test": "one same-layer loop; node count unchanged; cycle count +1",
+  "age_order": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cross_layer_fusion": "disabled",
+  "failed_assertions_expected": 0,
+  "native_rust_execution": "unverified"
+}
