@@ -1,4 +1,4 @@
-name: Root qualification and Pages
+name: Root qualification and Pages # Includes SPARK-004 and SPARK-005R1 custody contracts
 on:
   push:
     branches: [main]
