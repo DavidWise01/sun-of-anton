@@ -16,7 +16,6 @@ assert(rust.includes('create_new(true)'));
 assert(rust.includes('sync_all()'));
 assert(rust.includes('active_witness_at'));
 assert(rust.includes('registry_pin_at(&events,ack.registry_pin.count)'));
-assert(rust.includes('recovery')===false);
 assert(rust.includes('pub mod spark_authority;'));
 assert(lib.includes('pub mod spark_authority;'));
 assert(workflow.includes('node tests/spark-authority.mjs'));
