@@ -22,5 +22,7 @@
     "invalid account rejection",
     "equal-demand fairness"
   ],
-  "native_rust_execution": "unverified"
+  "native_rust_execution": "unverified",
+  "corrective_guard": "inner allocation loop breaks immediately when shared pool reaches zero",
+  "qualification_note": "Exhaustive deterministic JavaScript re-evaluation after correction"
 }

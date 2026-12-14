@@ -19,6 +19,7 @@ pub fn allocate(accounts:[Account;NETWORKS],kind:ResourceKind,demands:[u16;NETWO
  loop{
   let mut progress=false;
   for step in 0..NETWORKS{
+   if remaining==0{break}
    let i=(usize::from(first_priority)+step)%NETWORKS;
    if grants[i]>=demands[i]||remaining==0{continue}
    let headroom=next[i].capacities[k].checked_sub(next[i].balances[k]).ok_or("HOLD: capacity invariant")?;
