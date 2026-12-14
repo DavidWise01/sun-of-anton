@@ -478,3 +478,10 @@ SPARK now has a typed Rust bridge: `SystemObservation` exposes a read-only R20 s
 SPARK includes an append-only review queue for advancing, returning, declining or deferring proposal drafts. Rust receipts chain decisions with SHA-256, reject repeat decisions and preserve corrections as new proposal commitments. Review is not legal approval or settlement authorization. The browser journal is in-memory only; durable custody is not yet implemented.
 
 [SPARK governance qualification](SPARK-003-QUALIFICATION.md) · [Rust review ledger](src/governance_review.rs)
+
+
+## SPARK-004 — Persistent signed governance custody
+
+Native Rust module `src/spark_custody.rs` stores fixed-format Ed25519-signed review receipts in a trusted single-writer Unix directory. It provides one-use challenge consumption, sequence/hash-chain verification, create-only files, file/directory sync, exact readback, externally retained high-water pins and bounded recovery of one complete orphan challenge marker. The reviewer key proves signature possession, not legal reviewer role; external pin retention, key governance and independent custody remain separate. The browser journal is still in-memory only.
+
+[SPARK-004 custody specification](SPARK-004-QUALIFICATION.md) · [Native implementation](src/spark_custody.rs) · [SPARK interface](spark.html)
