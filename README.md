@@ -457,3 +457,10 @@ The new `src/dividend_registry.rs` constructs observation-only equal-dividend ba
 
 
 [HEGEMON-UBI-005 qualification boundary](HEGEMON-UBI-005-QUALIFICATION.md)
+
+
+## SPARK // ELI5 — human-facing interface
+
+SPARK is a standalone browser companion inspired by the supplied Gemini Canvas screenshot. It provides an explainable local idea canvas, six-step tour, three brain missions, What-If teaching scenarios, sticker/recipe/nametag toys and local Web Audio tones. It uses no external inference service, is not Gemini source code, and is not a Rust/WASM runtime binding. It cannot mutate the historical ledger or execute payments.
+
+[Open SPARK](spark.html)
