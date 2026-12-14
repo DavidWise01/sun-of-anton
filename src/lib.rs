@@ -6517,3 +6517,6 @@ pub mod spark_custody;
 
 
 pub mod homeostasis;
+
+
+pub mod spark_authority;
