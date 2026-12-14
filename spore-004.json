@@ -1,0 +1,40 @@
+{
+  "schema": "soa.spore.004",
+  "parent": "889be40b8e000d0590ca910d6c6dc648dd1b2386",
+  "stage": 2,
+  "root": "LUCA",
+  "branches": [
+    {
+      "id": 1,
+      "name": "Bacteria",
+      "orientation": "receive",
+      "membrane": "typically ester-linked fatty acids"
+    },
+    {
+      "id": 2,
+      "name": "Archaea",
+      "orientation": "express",
+      "membrane": "typically ether-linked isoprenoids"
+    }
+  ],
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "infra": [
+    "cellular boundary",
+    "energy acquisition",
+    "metabolism",
+    "genetic information",
+    "protein synthesis",
+    "replication",
+    "environmental interaction",
+    "heritable variation"
+  ],
+  "extinction": "not inferred",
+  "sex": "not assigned",
+  "boundary": "Two branches are symbolic model slots, not literal spores or sexes. LUCA is retained as ancestor, not a third living branch. Membrane exceptions exist; exact divergence date uncertain.",
+  "source": "https://www.ncbi.nlm.nih.gov/books/NBK621464/"
+}
