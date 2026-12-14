@@ -217,7 +217,7 @@ pub mod persistent {
         #[test]
         fn signed_key_enrollment_revocation_and_reopen(){
             let dir=base();let authority=SigningKey::from_bytes(&[80;32]);let reviewer=SigningKey::from_bytes(&[81;32]);let witness=SigningKey::from_bytes(&[82;32]);
-            let p0=observe_registry(&dir,&authority.verifying_key()).unwrap();let p1=append_key_event(&dir,p0,Action::Enroll,Role::Reviewer,&reviewer.verifying_key(),10,&authority).unwrap();
+            let p0=observe_registry(&dir,&authority.verifying_key()).unwrap().pin;let p1=append_key_event(&dir,p0,Action::Enroll,Role::Reviewer,&reviewer.verifying_key(),10,&authority).unwrap();
             let p2=append_key_event(&dir,p1,Action::Enroll,Role::Witness,&witness.verifying_key(),20,&authority).unwrap();
             let snap=observe_registry(&dir,&authority.verifying_key()).unwrap();assert_eq!(snap.pin,p2);assert!(snap.active_reviewers.contains(reviewer.verifying_key().as_bytes()));assert!(snap.active_witnesses.contains(witness.verifying_key().as_bytes()));
             let p3=append_key_event(&dir,p2,Action::Revoke,Role::Reviewer,&reviewer.verifying_key(),30,&authority).unwrap();
@@ -227,7 +227,7 @@ pub mod persistent {
         #[test]
         fn rejects_duplicate_enrollment_repeated_revocation_and_bad_tick(){
             let dir=base();let a=SigningKey::from_bytes(&[83;32]);let k=SigningKey::from_bytes(&[84;32]);
-            let p=observe_registry(&dir,&a.verifying_key()).unwrap();let p=append_key_event(&dir,p,Action::Enroll,Role::Reviewer,&k.verifying_key(),1,&a).unwrap();
+            let p=observe_registry(&dir,&a.verifying_key()).unwrap().pin;let p=append_key_event(&dir,p,Action::Enroll,Role::Reviewer,&k.verifying_key(),1,&a).unwrap();
             assert!(append_key_event(&dir,p,Action::Enroll,Role::Reviewer,&k.verifying_key(),2,&a).is_err());
             assert!(append_key_event(&dir,p,Action::Revoke,Role::Reviewer,&SigningKey::from_bytes(&[85;32]).verifying_key(),2,&a).is_err());
             assert!(append_key_event(&dir,p,Action::Revoke,Role::Reviewer,&k.verifying_key(),1,&a).is_err());
