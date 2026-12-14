@@ -82,6 +82,7 @@ pub enum ProposalRequest<'a> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProposalDraft {
     CommonPool(utility_ledger::PoolProposal),
     EqualDividend(dividend_registry::DividendBatch),
