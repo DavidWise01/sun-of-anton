@@ -1,0 +1,16 @@
+{
+  "phase": "SPORE-024 · Cross-network anastomosis",
+  "model": "five independent mycelial layers plus separate junction ledger",
+  "founder_pairs_unordered": 10,
+  "contact_sites_per_pair": 8,
+  "unique_junction_proposals": 80,
+  "directed_pair_site_attempts": 160,
+  "accepted_unique_junctions": 80,
+  "reversed_duplicate_attempts_rejected": 80,
+  "consent": "both founder identities must consent",
+  "endpoint_rule": "both networks must already contain the selected contact-site node",
+  "identity": "founder IDs and per-network node/segment stores remain unchanged",
+  "cross_network_fusion": "relationship recorded in separate ledger only; no automatic node merge",
+  "expected_test_assertions": 0,
+  "native_rust_execution": "unverified"
+}
