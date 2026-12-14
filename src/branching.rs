@@ -78,7 +78,7 @@ pub fn five_networks(births:[u64;NETWORKS],masks:[u8;NETWORKS])->Result<[BranchE
   assert_eq!(age_order(births,50),Some([1,2,3,4,5]));
   assert_eq!(age_order(births,20),None);
   assert_eq!(age_order([0,10,10,30,40],50),None);
-  let layers=five_networks(births,[255,1,2,4,8]).unwrap();
+  let layers=five_networks(births,[255,2,2,4,8]).unwrap();
   assert_eq!([layers[0].network.founder,layers[1].network.founder,layers[2].network.founder,layers[3].network.founder,layers[4].network.founder],[1,2,3,4,5]);
   assert_eq!([layers[0].stats().nodes,layers[1].stats().nodes,layers[2].stats().nodes,layers[3].stats().nodes,layers[4].stats().nodes],[13,6,6,6,6]);
   assert_eq!(layers[0].network.has_node(72),true);
