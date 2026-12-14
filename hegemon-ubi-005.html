@@ -18,7 +18,7 @@ const $=id=>document.getElementById(id);
 function fail(msg){$("result").textContent="HOLD: "+msg}
 $("build").addEventListener("click",async()=>{
  try{
-  if(!crypto?.subtle){fail("Web Crypto SHA-256 is unavailable in this browser context");return}
+  if(!window.crypto||!window.crypto.subtle){fail("Web Crypto SHA-256 is unavailable in this browser context");return}
   const lines=$("tags").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   if(!lines.length){fail("empty eligibility registry");return}
   if(lines.length>100000){fail("registry exceeds 100,000 entries");return}
@@ -36,9 +36,11 @@ $("build").addEventListener("click",async()=>{
   if(total>ceiling){fail("distribution exceeds human authorization ceiling");return}
   const closing=pool-total;
   if(closing<reserve){fail("protected reserve invariant");return}
-  const enc=new TextEncoder(),parts=[enc.encode("ANTON/UBI/DIVIDEND-BATCH/1"),enc.encode(auth.length.toString()),enc.encode(auth),enc.encode(sorted.length.toString()),enc.encode(per.toString()),enc.encode(total.toString()),enc.encode(pool.toString()),enc.encode(reserve.toString()),...sorted.map(s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16)))];
+  const enc=new TextEncoder(),authBytes=enc.encode(auth);
+  const u64=value=>{const out=new Uint8Array(8),view=new DataView(out.buffer);view.setBigUint64(0,BigInt(value),false);return out};
+  const parts=[enc.encode("ANTON/UBI/DIVIDEND-BATCH/1"),u64(authBytes.length),authBytes,u64(sorted.length),u64(per),u64(total),u64(pool),u64(reserve),...sorted.map(s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16)))];
   const size=parts.reduce((n,p)=>n+p.length,0),bytes=new Uint8Array(size);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.length}
-  const digest=await crypto.subtle.digest("SHA-256",bytes),hex=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  const digest=await window.crypto.subtle.digest("SHA-256",bytes),hex=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
   $("result").textContent=JSON.stringify({status:"OBSERVATION_ONLY_PROPOSAL",authorization_id:auth,eligible_beneficiaries:sorted.length,equal_amount_per_person:per,total_proposed_distribution:total,opening_pool_balance:pool,protected_reserve:reserve,closing_pool_balance:closing,unallocated_remainder:spendable-total,allocation_commitment_sha256:hex,settlement_executed:false},null,2)
  }catch(e){fail("proposal construction error: "+e.message)}
 });
