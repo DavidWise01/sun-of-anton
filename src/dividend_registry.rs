@@ -2,6 +2,9 @@
 //! Pseudonymous tags are opaque 32-byte tokens; no names or payment credentials.
 //! Human eligibility assertions are inputs, not verified by this computation.
 //! This module produces a proposal/commitment only and never performs settlement.
+//! Canonical commitment encoding is shared byte-for-byte with the browser chamber:
+//! domain bytes, u64-BE auth byte length, auth UTF-8 bytes, five u64-BE fields,
+//! then lexicographically sorted opaque tags.
 
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
