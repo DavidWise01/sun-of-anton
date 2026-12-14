@@ -9,6 +9,8 @@ assert(rust.includes('pub const RECEIPT_SIZE: usize = 218'));
 assert(rust.includes('pub fn append('));
 assert(rust.includes('pub fn observe('));
 assert(rust.includes('pub fn recover('));
+assert(rust.includes('recovery_rejects_orphan_for_already_reviewed_proposal'));
+assert(rust.includes('existing[16..48] == proposal'));
 assert(rust.includes('create_new(true)'));
 assert(rust.includes('sync_all()'));
 assert(rust.includes('verify_strict'));
