@@ -136,8 +136,14 @@ mod tests {
     }
 
     #[test]
-    fn invalid_population_and_overflow_are_rejected() {
+    fn invalid_population_is_rejected_and_max_budget_is_bounded() {
         assert!(quote_equal_dividend(Budget { available_units: 10, reserve_floor_units: 0 }, 0, 1).is_err());
-        assert!(quote_equal_dividend(Budget { available_units: u64::MAX, reserve_floor_units: 0 }, u64::MAX, 2).is_err());
+        let q = quote_equal_dividend(
+            Budget { available_units: u64::MAX, reserve_floor_units: 0 },
+            u64::MAX, 2,
+        ).unwrap();
+        assert_eq!(q.per_person_units, 1);
+        assert_eq!(q.distributed_units, u64::MAX);
+        assert_eq!(q.retained_units, 0);
     }
 }
