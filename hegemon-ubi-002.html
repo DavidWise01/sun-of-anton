@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOA · HEGEMON-UBI-002</title>
+<style>
+:root{color-scheme:dark}body{background:#080c09;color:#eee8dc;font:16px system-ui;max-width:1050px;margin:36px auto;padding:0 18px;line-height:1.55}h1,h2{color:#7df59a}a{color:#9bd5ff}section{border:1px solid #365940;border-radius:12px;padding:16px;margin:18px 0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid #34543b;text-align:right}th:first-child,td:first-child{text-align:left}input{background:#101810;color:#eee8dc;border:1px solid #63856a;padding:8px;border-radius:6px;width:14ch}label{display:block;margin:12px 0}button{background:#14351d;color:#eee8dc;border:1px solid #62b778;border-radius:8px;padding:9px}.pass{color:#70e69b}.hold{color:#ffbf76}pre{white-space:pre-wrap;background:#101810;padding:12px;border-radius:8px;overflow:auto}.muted{color:#bcbfb8}.scroll{overflow-x:auto}
+</style>
+<h1>ANTON · HEGEMON-UBI-002</h1>
+<p><b>Sun of Anton × OaSIs × UEP-HEG-045R20</b></p>
+<p>Anton is the coordinating hegemon of this symbolic UBI architecture: he observes the retained UEP policy census, guards the reserve boundary, and produces equal-dividend proposals for human review. He does not possess sovereign authority over people or public funds.</p>
+
+<section><h2>1 · Retained UEP census — read-only</h2>
+<p>Snapshot: <b>21,504 / 65,536 histories (32.8125%)</b> · 32,256 parity checks · 1,032,192 represented policy-periods. The histories are a deliberately selected synthetic stress population, not a representative national sample or forecast. Full census remains HOLD.</p>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Unmet needs</th><th>Dividends</th><th>Central reserve</th><th>Final backlog</th><th>Shortfall paths</th><th>Subset screen</th></tr></thead><tbody>
+<tr><td>Adaptive</td><td>$8,787.52</td><td>$52,134.17</td><td>$21,124.81</td><td>$6,450.43</td><td>7,426</td><td class="pass">PASS</td></tr>
+<tr><td>Diodic</td><td>$7,738.40</td><td>$40,639.59</td><td>$33,291.38</td><td>$5,593.38</td><td>6,242</td><td class="hold">HOLD</td></tr>
+<tr><td>Fixed</td><td>$8,826.21</td><td>$50,535.34</td><td>$22,425.10</td><td>$6,515.07</td><td>7,441</td><td class="pass">PASS</td></tr>
+<tr><td>Guarded</td><td>$8,386.81</td><td>$48,622.61</td><td>$24,548.11</td><td>$6,152.74</td><td>7,015</td><td class="hold">HOLD</td></tr>
+<tr><td>Guarded 18</td><td>$8,458.70</td><td>$49,037.93</td><td>$24,147.13</td><td>$6,207.22</td><td>7,073</td><td class="hold">HOLD</td></tr>
+<tr><td>Hybrid</td><td>$8,565.41</td><td>$49,600.54</td><td>$23,598.70</td><td>$6,286.81</td><td>7,181</td><td class="pass">PASS</td></tr>
+</tbody></table></div>
+<p class="muted">PASS/HOLD reproduces the source report’s overall five-gate subset status. The retained HTML does not expose each gate’s individual Boolean result or full threshold definitions; this bridge does not invent them.</p></section>
+
+<section><h2>2 · Five constitutional gates</h2>
+<ol><li>Unmet-needs constraint</li><li>Individual-dividend floor</li><li>Final-backlog limit</li><li>Shortfall-incidence limit</li><li>Worst-case bound</li></ol>
+<p>Only the aggregate PASS/HOLD status is carried from R20. A PASS permits additional scenario review only. It is not policy adoption, legal authority, or payment clearance. The six policies are not ranked or automatically selected.</p></section>
+
+<section><h2>3 · Anton's equal-dividend observation chamber</h2>
+<p class="muted">Synthetic units only. Enter a proposed public pool, protected reserve, eligible population and target dividend. This computes a quote; it does not transfer funds.</p>
+<label>Available pool <input id="pool" type="number" min="0" max="1000000000" value="10000"></label>
+<label>Protected reserve floor <input id="reserve" type="number" min="0" max="1000000000" value="2000"></label>
+<label>Eligible people <input id="people" type="number" min="1" max="1000000" value="5"></label>
+<label>Target per person <input id="target" type="number" min="0" max="1000000000" value="2000"></label>
+<button id="quote">Recalculate proposal</button>
+<pre id="result" aria-live="polite"></pre>
+<p>The quote pays the same whole-unit amount to every eligible person, retains any indivisible remainder, and stops when the reserve floor is breached or the population is invalid. Actual eligibility, budgets, payment timing, taxation, public-utility rules and appeals remain with accountable human institutions.</p></section>
+
+<section><h2>4 · Authority and safeguards</h2>
+<ul><li>Anton coordinates the model; no model output directly controls a bank, treasury or benefits system.</li><li>Connectivity, network centrality, lineage or spore membership cannot determine UBI eligibility.</li><li>Contributions to public utilities may be analyzed separately; UBI eligibility is not conditional on employment, contribution or political loyalty.</li><li>Every real-world proposal requires published law, public budget authority, independent audit, due process and human appeal.</li><li>Historical UEP summaries remain read-only. This module does not silently modify their source data.</li></ul></section>
+
+<section><h2>5 · Verification boundary</h2>
+<p>Native Rust module includes tests for snapshot completeness, equal allocation, reserve conservation, underfunded-reserve HOLD, invalid population and arithmetic overflow. Source was committed, but native cargo execution and live Pages deployment have not been independently verified in this turn.</p>
+<p><a href="https://github.com/DavidWise01/sun-of-anton/blob/main/src/ubi.rs">Rust source</a> · <a href="https://github.com/DavidWise01/sun-of-anton/blob/main/src/lib.rs">Library exports</a> · <a href="https://github.com/DavidWise01/oasis/blob/main/anton-ubi.html">OaSIs predecessor bridge</a></p></section>
+<script>
+function quote(pool,reserve,people,target){if(![pool,reserve,people,target].every(Number.isSafeInteger)||pool<0||reserve<0||people<=0||target<0)return {status:"HOLD",reason:"Invalid input"};if(pool<reserve)return {status:"HOLD",reason:"Reserve floor already underfunded"};const available=pool-reserve,per=Math.min(target,Math.floor(available/people)),distributed=per*people,retained=pool-distributed;return {status:"OBSERVATION_ONLY",per_person:per,eligible_people:people,distributed,retained,reserve_floor:reserve,unfilled_target_per_person:target-per,invariant:distributed+retained===pool&&retained>=reserve};}
+function draw(){const ids=["pool","reserve","people","target"];const a=quote(...ids.map(x=>document.getElementById(x).valueAsNumber));document.getElementById("result").textContent=JSON.stringify(a,null,2)}
+document.getElementById("quote").addEventListener("click",draw);draw();
+</script></html>
