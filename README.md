@@ -423,3 +423,10 @@ Linux `incremental::guarded::Guard` uses nonblocking exclusive flock on a stable
 ## MEMRISTOR-010 — Sixfold actual process interruption
 
 The incremental append path now has private boundary callbacks; the public append uses a no-op callback. Linux test subprocesses exit with code 71 after synchronized lock, stage, hard link, readback, stage removal and lock removal. The parent checks exit status, reacquires the guard and verifies the original first record. Boundary 1 reconciles the predecessor without inventing a second record, 2–4 recover the exact second record, 5 reconciles the published successor, 6 verifies clean completion. All successor cases compare complete reconstructed snapshots and original delta bytes. These are controlled process exits when executed by CI, not power-loss or arbitrary SIGKILL qualification. Independent authorization, external-head atomicity and hostile path substitution remain outside the contract. Existing spherical renderer and historical formats remain unchanged. Hosted qualification pending.
+
+
+## HEGEMON-UBI-002 — Universal provision bridge
+
+Anton coordinates the observation-only UBI model. The Rust module consumes the retained UEP-HEG-045R20 aggregate snapshot, carries forward its six policy metrics and aggregate five-gate PASS/HOLD status, and implements an equal-dividend quote with a protected reserve floor. It does not authorize payments, select public policy, or infer real-world eligibility. The retained 21,504 / 65,536 histories are a deliberately selected synthetic stress population, not a representative national sample.
+
+[HEGEMON-UBI-002 observation chamber](https://davidwise01.github.io/sun-of-anton/hegemon-ubi-002.html) · [Rust module](src/ubi.rs)
