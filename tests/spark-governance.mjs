@@ -17,7 +17,7 @@ assert(rust.includes('pub fn append('));
 assert(rust.includes('pub fn verify(&self)'));
 assert(rust.includes('proposal already has a review receipt'));
 assert(rust.includes('settlement_authorized: false'));
-assert(rust.includes('pub mod governance_review;'));
+assert(lib.includes('pub mod governance_review;'));
 assert(lib.includes('pub mod governance_review;'));
 assert(workflow.includes('node tests/spark-governance.mjs'));
 assert(workflow.includes('node tests/spark_bridge.mjs'));
