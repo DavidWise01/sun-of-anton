@@ -35,6 +35,9 @@ impl ResourceBook{
   if r.amount==0{return Err("HOLD: zero transfer")}
   if r.consent!=[true,true]{return Err("HOLD: bilateral transfer consent required")}
   let (lo,hi)=if r.from<r.to{(r.from,r.to)}else{(r.to,r.from)};
+  let source=networks.iter().find(|n|n.founder==r.from).ok_or("HOLD: donor network absent")?;
+  let target=networks.iter().find(|n|n.founder==r.to).ok_or("HOLD: recipient network absent")?;
+  if !source.has_node(r.site)||!target.has_node(r.site){return Err("HOLD: live junction endpoint absent")}
   if !junctions.records().iter().any(|j|j.founder_a==lo&&j.founder_b==hi&&j.site==r.site){return Err("HOLD: admitted junction absent")}
   let fi=usize::from(r.from-1);let ti=usize::from(r.to-1);let k=r.kind as usize;
   let donor=self.accounts[fi];let recipient=self.accounts[ti];
