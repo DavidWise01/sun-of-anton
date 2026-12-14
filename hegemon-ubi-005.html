@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ANTON · HEGEMON-UBI-005</title>
+<style>:root{color-scheme:dark}body{background:#080c09;color:#eee8dc;font:16px system-ui;max-width:1000px;margin:36px auto;padding:0 18px;line-height:1.55}h1,h2{color:#7df59a}a{color:#9bd5ff}section{border:1px solid #365940;border-radius:12px;padding:16px;margin:18px 0}label{display:block;margin:10px 0}input,textarea{box-sizing:border-box;background:#101810;color:#eee8dc;border:1px solid #63856a;padding:9px;border-radius:6px;width:100%;max-width:600px}button{background:#14351d;color:#eee8dc;border:1px solid #62b778;border-radius:8px;padding:10px}.pass{color:#70e69b}.hold{color:#ffbf76}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101810;padding:12px;border-radius:8px}.muted{color:#bcbfb8}</style>
+<h1>ANTON · HEGEMON-UBI-005</h1>
+<p><b>Universal dividend allocation · Pseudonymous registry · Individual sovereignty</b></p>
+<section><h2>1 · Allocation constitution</h2><ul><li>Eligibility is supplied as a separate human/institutional attestation; this tool does not decide legal eligibility.</li><li>Each beneficiary is represented by an opaque 32-byte (64 hexadecimal character) pseudonymous tag. Do not paste names, addresses, account numbers or payment credentials.</li><li>Duplicate tags are rejected. Every accepted record receives the same whole-unit proposal.</li><li>Amounts are bounded by the pool after protecting the reserve and by the human authorization ceiling.</li><li>Only aggregate counts, equal amount, totals and a SHA-256 commitment are displayed. Input tags are not echoed into the results.</li><li>No funds are transferred and no registry is uploaded or stored by this page.</li></ul></section>
+<section><h2>2 · Pseudonymous eligibility registry</h2><p class="muted">Paste one 64-character hex tag per line. These must be opaque tokens issued by a separate trusted eligibility process. This interface assumes each submitted tag has a positive human eligibility attestation; it cannot verify that attestation or determine who qualifies.</p><label>Opaque beneficiary tags<textarea id="tags" rows="7" placeholder="64 hexadecimal characters per line"></textarea></label>
+<label>Available common-pool balance <input id="pool" type="number" min="0" max="1000000000000" value="100000"></label>
+<label>Protected common-pool reserve <input id="reserve" type="number" min="0" max="1000000000000" value="20000"></label>
+<label>Target dividend per eligible person <input id="target" type="number" min="0" max="1000000000000" value="1000"></label>
+<label>Human authorization record ID <input id="auth" type="text" value="PUBLIC-UBI-BOARD-005"></label>
+<label>Maximum authorized total distribution <input id="ceiling" type="number" min="0" max="1000000000000" value="80000"></label>
+<label><input id="approved" type="checkbox" style="width:auto"> Human approval has been recorded separately</label>
+<button id="build">Build equal-dividend proposal</button><pre id="result" aria-live="polite">HOLD: waiting for a complete registry and authorization</pre></section>
+<section><h2>3 · Constitutional output</h2><p>The batch commitment binds the sorted opaque beneficiary tags, authorization reference, count, equal amount, pool balance and reserve. Reordering identical registry entries does not change the commitment; changing the eligible population does. This is an integrity commitment, not proof of identity, eligibility, legal authority or actual payment.</p></section>
+<section><h2>4 · Authority boundary</h2><p>Anton coordinates the proposal. Human institutions remain responsible for eligibility law, privacy, inclusion, appeals, appropriation, audits and payment execution. A person's network connectivity, employment, utility usage, provider or political affiliation cannot be used as a proxy for UBI eligibility.</p><p><a href="https://github.com/DavidWise01/sun-of-anton/blob/main/src/dividend_registry.rs">Native Rust implementation</a> · <a href="hegemon-ubi-004.html">HEGEMON-UBI-004 common pool</a> · <a href="https://davidwise01.github.io/oasis/ubi-005.html">OaSIs bridge</a></p></section>
+<script>
+const $=id=>document.getElementById(id);
+function fail(msg){$("result").textContent="HOLD: "+msg}
+$("build").addEventListener("click",async()=>{
+ try{
+  if(!crypto?.subtle){fail("Web Crypto SHA-256 is unavailable in this browser context");return}
+  const lines=$("tags").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){fail("empty eligibility registry");return}
+  if(lines.length>100000){fail("registry exceeds 100,000 entries");return}
+  if(lines.some(s=>!/^[0-9a-fA-F]{64}$/.test(s))){fail("each pseudonymous tag must be exactly 64 hexadecimal characters");return}
+  const sorted=lines.map(s=>s.toLowerCase()).sort();
+  if(sorted.some((s,i)=>i>0&&s===sorted[i-1])){fail("duplicate beneficiary tag");return}
+  if(sorted.some(s=>/^0{64}$/.test(s))){fail("empty pseudonymous tag");return}
+  const vals=["pool","reserve","target","ceiling"].map(id=>$ (id).valueAsNumber);
+  if(!vals.every(Number.isSafeInteger)||vals.some(x=>x<0)){fail("amounts must be nonnegative safe integers");return}
+  const [pool,reserve,target,ceiling]=vals,auth=$("auth").value.trim();
+  if(!auth||!$("approved").checked){fail("human authorization record missing");return}
+  if(pool<reserve){fail("protected reserve already underfunded");return}
+  const spendable=pool-reserve,per=Math.min(target,Math.floor(spendable/sorted.length)),total=per*sorted.length;
+  if(!Number.isSafeInteger(total)){fail("distribution arithmetic overflow");return}
+  if(total>ceiling){fail("distribution exceeds human authorization ceiling");return}
+  const closing=pool-total;
+  if(closing<reserve){fail("protected reserve invariant");return}
+  const enc=new TextEncoder(),parts=[enc.encode("ANTON/UBI/DIVIDEND-BATCH/1"),enc.encode(auth.length.toString()),enc.encode(auth),enc.encode(sorted.length.toString()),enc.encode(per.toString()),enc.encode(total.toString()),enc.encode(pool.toString()),enc.encode(reserve.toString()),...sorted.map(s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16)))];
+  const size=parts.reduce((n,p)=>n+p.length,0),bytes=new Uint8Array(size);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.length}
+  const digest=await crypto.subtle.digest("SHA-256",bytes),hex=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  $("result").textContent=JSON.stringify({status:"OBSERVATION_ONLY_PROPOSAL",authorization_id:auth,eligible_beneficiaries:sorted.length,equal_amount_per_person:per,total_proposed_distribution:total,opening_pool_balance:pool,protected_reserve:reserve,closing_pool_balance:closing,unallocated_remainder:spendable-total,allocation_commitment_sha256:hex,settlement_executed:false},null,2)
+ }catch(e){fail("proposal construction error: "+e.message)}
+});
+</script></html>
