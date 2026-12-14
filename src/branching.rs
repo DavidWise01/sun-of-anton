@@ -66,7 +66,7 @@ pub fn five_networks(births:[u64;NETWORKS],masks:[u8;NETWORKS])->Result<[BranchE
     if ordinal>0{assert!(r.events[ordinal-1].tick<event.tick);}
     assert!(r.network.has_segment(event.from,event.to));
    }
-   let expected=(0..3).filter(|&i|mask&(3<<(2*i))!=0).count()+usize::from(mask&0xc0==0xc0);
+   let expected=(0..3).filter(|&i|mask&(3<<(2*i))!=0).count()+if mask&0xc0==0xc0{1}else{0};
    assert_eq!(s.branch_points,expected as u16);
    scenarios+=1;branch_events+=selected;nodes+=s.nodes as usize;segments+=s.segments as usize;branch_points+=s.branch_points as usize;
   }}
@@ -79,8 +79,8 @@ pub fn five_networks(births:[u64;NETWORKS],masks:[u8;NETWORKS])->Result<[BranchE
   assert_eq!(age_order(births,20),None);
   assert_eq!(age_order([0,10,10,30,40],50),None);
   let layers=five_networks(births,[255,1,2,4,8]).unwrap();
-  assert_eq!(layers.map(|n|n.network.founder),[1,2,3,4,5]);
-  assert_eq!(layers.map(|n|n.stats().nodes),[13,6,6,6,6]);
+  assert_eq!([layers[0].network.founder,layers[1].network.founder,layers[2].network.founder,layers[3].network.founder,layers[4].network.founder],[1,2,3,4,5]);
+  assert_eq!([layers[0].stats().nodes,layers[1].stats().nodes,layers[2].stats().nodes,layers[3].stats().nodes,layers[4].stats().nodes],[13,6,6,6,6]);
   assert_eq!(layers[0].network.has_node(72),true);
   assert_eq!(layers[1].network.has_node(72),false);
   assert_eq!(layers[0].events.len(),8);assert_eq!(layers[1].events.len(),1);
