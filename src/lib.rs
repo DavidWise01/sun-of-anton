@@ -6281,3 +6281,32 @@ pub mod spore_010 {
         assert_eq!(l.records(),&[p,c]);
     }
 }
+
+pub mod spore_011 {
+    //! Bounded expression variation, not biological genetics or code mutation.
+    use super::qcd_gyroscope_023::TOTAL;
+    use super::spore_010::Record;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Expression { pub record:Record, pub channels:[bool;TOTAL] }
+    pub fn propose(parent:&Expression, child:Record, address:usize)->Result<Expression,&'static str>{
+        if address>=24{return Err("protected or invalid address")}
+        if parent.record.id==0 || child.id==0 || child.id==parent.record.id
+            || !(1..=5).contains(&child.lineage) || child.lineage!=parent.record.lineage
+            || child.parent!=Some(parent.record.id) || child.tick<=parent.record.tick
+            || !parent.record.expressed || child.expressed{return Err("inheritance")}
+        let mut channels=parent.channels;
+        channels[address]=!channels[address];
+        Ok(Expression{record:child,channels})
+    }
+    #[test] fn address_census(){
+        let p=Expression{record:Record{id:1,parent:None,lineage:1,tick:0,expressed:true},channels:[false;TOTAL]};
+        let c=Record{id:2,parent:Some(1),lineage:1,tick:360,expressed:false};
+        for i in 0..=TOTAL{
+            match propose(&p,c,i){
+                Ok(x)=>{assert!(i<24);assert_eq!(x.channels.iter().filter(|&&v|v).count(),1);assert!(x.channels[i]);assert_eq!(x.record,c);}
+                Err(_)=>assert!(i>=24)
+            }
+            assert_eq!(p.channels,[false;TOTAL]);
+        }
+    }
+}
