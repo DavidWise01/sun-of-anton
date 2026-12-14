@@ -318,9 +318,19 @@ mod pool_circulation_tests {
     use super::*;
 
     fn receipt(sector: &'static str, transfer: u64) -> UtilityReceipt {
-        let mut p = super::tests::base();
-        p.sector = sector;
-        p.proposed_ubi_surplus_transfer = transfer;
+        let p = UtilityPeriod {
+            sector,
+            opening_operating_cash: 500,
+            public_appropriations: 300,
+            earned_revenue: 250,
+            operating_costs: 400,
+            opening_restricted_reserve: 600,
+            reserve_release: 50,
+            reserve_deposit: 100,
+            operating_cash_floor: 200,
+            restricted_reserve_floor: 500,
+            proposed_ubi_surplus_transfer: transfer,
+        };
         reconcile_utility(p).unwrap()
     }
 
