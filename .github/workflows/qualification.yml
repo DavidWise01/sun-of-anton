@@ -44,9 +44,11 @@ jobs:
       - run: python3 tests/test_soa_mirror_custody.py
       - run: cargo run --example checkpoint
       - run: node tests/parity.mjs
+      - run: node tests/spark_bridge.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-transactions.mjs
+      - run: node tests/spark-ui.mjs
   publish:
     needs: qualify
     runs-on: ubuntu-latest
@@ -62,14 +64,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp index.html _site/
-          for page in nemesis-*.html memristor-*.html; do
-            test -f "$page"
+          for page in *.html *.json; do
+            [ -f "$page" ] || continue
+            test -s "$page"
             cp "$page" _site/
             cmp "$page" "_site/$page"
           done
           for n in 001 002 003 004 005 006; do
             test -s "_site/nemesis-$n.html"
+          done
+          for page in spark.html hegemon-ubi-002.html hegemon-ubi-003.html hegemon-ubi-004.html hegemon-ubi-005.html spore-020.html; do
+            test -s "_site/$page"
           done
           cmp index.html _site/index.html
           find _site -maxdepth 1 -type f -printf '%f\n' | sort
