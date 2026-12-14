@@ -19,7 +19,14 @@ pub fn observe(mask:u16,a:usize,b:usize,c:usize)->Option<TripleLoss>{
 pub enum Class { Triple, Double, Single, Fragile, Disconnected }
 pub fn classify(mask:u16)->Option<Class>{
     if Network::new(mask)?.components()!=1{return Some(Class::Disconnected);}
-    if spore_017::classify(mask)?!=spore_017::Class::Double{return Some(Class::Fragile);}
+    // Preserve the predecessor's complete resilience tier. A graph that
+    // survives single-edge loss but not every pair remains Single, not Fragile.
+    match spore_017::classify(mask)? {
+        spore_017::Class::Single => return Some(Class::Single),
+        spore_017::Class::Fragile => return Some(Class::Fragile),
+        spore_017::Class::Disconnected => return Some(Class::Disconnected),
+        spore_017::Class::Double => {}
+    }
     for a in 0..10{for b in a+1..10{for c in b+1..10{
         if observe(mask,a,b,c)?.after!=1{return Some(Class::Double);}
     }}}
