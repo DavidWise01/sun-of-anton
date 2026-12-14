@@ -313,6 +313,7 @@ pub mod persistent {
     }
 
     pub fn recover(root: &Path, retained: Pin, trusted: &VerifyingKey) -> io::Result<Pin> {
+        if retained.count > LIMIT { return Err(invalid()); }
         ensure_store(root)?;
         let receipts = scan_receipts(root, trusted)?;
         if receipts.len() < retained.count || receipts.len() > retained.count + 1 {
