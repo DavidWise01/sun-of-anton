@@ -99,7 +99,7 @@ pub mod persistent {
     pub fn observe_registry(root:&Path,authority:&VerifyingKey)->io::Result<RegistrySnapshot>{
         let events=read_events(root,authority)?;let mut active=BTreeMap::<(Role,[u8;32]),bool>::new();
         for (_,e) in &events{active.insert((e.role,e.key),e.action==Action::Enroll);}
-        let collect=|role|active.iter().filter_map(|((r,k),yes)|if *r==role&&*yes{Some(*k)}else{None}).collect();
+        let collect=|role:Role|->Vec<[u8;32]>{active.iter().filter_map(|((r,k),yes)|if *r==role&&*yes{Some(*k)}else{None}).collect()};
         let pin=Pin{count:events.len(),head:events.last().map(|(b,_)|digest(b)).unwrap_or([0;32])};
         Ok(RegistrySnapshot{pin,active_reviewers:collect(Role::Reviewer),active_witnesses:collect(Role::Witness),active_retainers:collect(Role::Retainer)})
     }
@@ -117,8 +117,18 @@ pub mod persistent {
         let next=observe_registry(root,&vk)?;if next.pin.count!=expected.count+1{return Err(invalid())}Ok(next.pin)
     }
 
-    fn active_witness_at(events:&[([u8;KEY_EVENT_SIZE],Event)],key:&[u8;32],tick:u64)->bool{
-        let mut active=false;for (_,e) in events{if e.tick>tick{break}if e.role==Role::Witness&&&e.key==key{active=e.action==Action::Enroll}}active
+    fn registry_pin_at(events:&[([u8;KEY_EVENT_SIZE],Event)],count:usize)->Option<Pin>{
+        if count>events.len(){return None}
+        Some(Pin{count,head:if count==0{[0;32]}else{digest(&events[count-1].0)}})
+    }
+    fn active_witness_at(events:&[([u8;KEY_EVENT_SIZE],Event)],count:usize,key:&[u8;32],tick:u64)->bool{
+        if count>events.len(){return false}
+        let mut active=false;
+        for (_,e) in events.iter().take(count){
+            if e.tick>tick{break}
+            if e.role==Role::Witness && &e.key==key { active=e.action==Action::Enroll; }
+        }
+        active
     }
 
     #[derive(Clone,Debug,PartialEq,Eq)]
@@ -150,7 +160,9 @@ pub mod persistent {
             let ack=parse_ack(b);if ack.review_tick<=tick||ack.challenge==[0;32]||ack.custody_pin.count>LIMIT||ack.registry_pin.count>LIMIT||!challenges.insert(ack.challenge){return Err(invalid())}
             let tie=ack.custody_pin.head; if !custody_pins.insert((ack.witness_key,tie)){return Err(invalid())}
             let key=VerifyingKey::from_bytes(&ack.witness_key).map_err(|_|invalid())?;
-            if !active_witness_at(&events,&ack.witness_key,ack.review_tick){return Err(invalid())}
+            if registry_pin_at(&events,ack.registry_pin.count)!=Some(ack.registry_pin)
+                || !active_witness_at(&events,ack.registry_pin.count,&ack.witness_key,ack.review_tick)
+            {return Err(invalid())}
             let signature=Signature::from_bytes(b[200..].try_into().unwrap());if key.verify_strict(&b[..200],&signature).is_err(){return Err(invalid())}
             // Every sequence record must have an exact challenge marker.
             let marker=challenge_path(root,&ack.challenge);if fs::read(marker)?!=b{return Err(invalid())}
@@ -259,8 +271,10 @@ pub mod persistent {
         #[test]
         fn rejects_authority_mutation_and_capacity_overflow_pin(){
             let dir=base();let a=SigningKey::from_bytes(&[94;32]);let b=SigningKey::from_bytes(&[95;32]);let p=observe_registry(&dir,&a.verifying_key()).unwrap().pin;
-            assert!(observe_registry(&dir,&b.verifying_key()).is_err());
-            assert!(append_key_event(&dir,Pin{count:LIMIT+1,head:[0;32]},Action::Enroll,Role::Reviewer,&b.verifying_key(),1,&a).is_err());
+            let p=append_key_event(&dir,p,Action::Enroll,Role::Reviewer,&b.verifying_key(),1,&a).unwrap();
+            assert!(observe_registry(&dir,&SigningKey::from_bytes(&[96;32]).verifying_key()).is_err());
+            assert!(append_key_event(&dir,Pin{count:LIMIT+1,head:[0;32]},Action::Enroll,Role::Reviewer,&SigningKey::from_bytes(&[97;32]).verifying_key(),2,&a).is_err());
+            assert_eq!(observe_registry(&dir,&a.verifying_key()).unwrap().pin,p);
             fs::remove_dir_all(dir).unwrap();
         }
     }
