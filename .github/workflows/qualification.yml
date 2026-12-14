@@ -47,6 +47,7 @@ jobs:
       - run: node tests/spark_bridge.mjs
       - run: node tests/spark-governance.mjs
       - run: node tests/spark-custody.mjs
+      - run: node tests/spark-authority.mjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-transactions.mjs
