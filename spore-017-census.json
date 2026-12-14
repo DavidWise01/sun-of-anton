@@ -1,0 +1,37 @@
+{
+  "scope": "five labeled nodes; unordered distinct potential edge pairs; read-only",
+  "algorithms": [
+    "JavaScript union-find",
+    "JavaScript flood-fill"
+  ],
+  "trials": 46080,
+  "mismatches": 0,
+  "actual_removed_histogram": [
+    11520,
+    23040,
+    11520
+  ],
+  "initially_connected_histogram": [
+    5730,
+    16800,
+    10230
+  ],
+  "surviving_connected_histogram": [
+    5730,
+    11460,
+    5730
+  ],
+  "component_increase_histogram": [
+    31725,
+    13080,
+    1275
+  ],
+  "classes": {
+    "double": 26,
+    "single_only": 227,
+    "fragile": 475,
+    "disconnected": 296
+  },
+  "pair_cuts_without_bridges": 690,
+  "native_rust_execution": "unverified"
+}

@@ -6469,3 +6469,6 @@ pub mod spore_015 {
 
 
 pub mod spore_016;
+
+
+pub mod spore_017;
