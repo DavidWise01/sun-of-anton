@@ -1,0 +1,47 @@
+{
+  "scope": "five labeled nodes; all 1024 simple undirected topologies; unordered quadruples of distinct potential edges; absent-edge controls included",
+  "trial_count": 215040,
+  "failed_comparisons": 0,
+  "class_counts": {
+    "triple_resilient_only": 1,
+    "double_resilient_only": 25,
+    "single_resilient_only": 227,
+    "fragile_connected": 475,
+    "initially_disconnected": 296
+  },
+  "actual_removed_edge_histogram": [
+    13440,
+    53760,
+    80640,
+    53760,
+    13440
+  ],
+  "initially_connected_trials_by_actual_removals": [
+    3190,
+    26860,
+    60720,
+    48980,
+    13130
+  ],
+  "surviving_connected_trials_by_actual_removals": [
+    3190,
+    12760,
+    19140,
+    12760,
+    3190
+  ],
+  "component_increase_histogram": [
+    72530,
+    98375,
+    39045,
+    4965,
+    125
+  ],
+  "complete_graph_four_loss": {
+    "trials": 210,
+    "remain_connected": 205,
+    "disconnect": 5
+  },
+  "four_edge_resilient_topologies": 0,
+  "native_rust_execution": "unverified"
+}
