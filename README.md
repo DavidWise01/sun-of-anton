@@ -496,3 +496,5 @@ SPARK-004 current source checkpoint (2026-12-14): fixed-format Ed25519 custody r
 Native `src/spark_authority.rs` implements a root-authority-signed append-only lifecycle registry for reviewer, witness and retainer keys, plus a separate signed witness-acknowledgement log binding SPARK-004 custody pins and the key-registry high-water. Two distinct enrolled witness keys can satisfy a requested witness count, but distinct keys do not prove distinct operators or custody domains. The external custody pin and root authority remain independently governed. Static contract: `tests/spark-authority.mjs`.
 
 [SPARK-005R1 qualification](SPARK-005R1-QUALIFICATION.md) · [Native implementation](src/spark_authority.rs) · [SPARK interface](spark.html)
+
+SPARK-005R1 test-call correction: registry tests now pass the `RegistrySnapshot.pin` value to `append_key_event`; the previous Cargo run stopped at two mismatched test arguments before executing any SPARK-005 tests. Fresh native qualification is required.
