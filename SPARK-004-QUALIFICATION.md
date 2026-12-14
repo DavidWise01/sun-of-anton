@@ -31,4 +31,4 @@ Challenge consumption is written first. A complete orphan challenge marker can b
 - Unix filesystem durability depends on the host filesystem and trusted single-writer directory assumption. No distributed or multi-writer atomicity is claimed.
 
 ## Tests implemented
-Five Rust tests cover signed persistent append/reopen, replay and wrong-key denial, signature/marker tampering, recovery of a complete orphan challenge marker, and external pin/rollback rejection. The full repository Cargo and Pages qualification workflow must pass before SPARK-004 is considered qualified.
+Six Rust tests cover signed persistent append/reopen, replay and wrong-key denial, signature/marker tampering, recovery of a complete orphan challenge marker, external pin/rollback rejection, and duplicate-proposal rejection during interrupted recovery. The full repository Cargo and Pages qualification workflow must pass before SPARK-004 is considered qualified.
