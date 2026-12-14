@@ -29,8 +29,8 @@ assert(lib.includes('pub mod spark_bridge;'));
 
 assert(workflow.includes('node tests/spark_bridge.mjs'));
 assert(workflow.includes('node tests/spark-ui.mjs'));
-assert(workflow.includes('cp "$page" "_site/"'));
+assert(workflow.includes('cp "$page" _site/'));
 for (const page of ['spark.html','hegemon-ubi-002.html','hegemon-ubi-003.html','hegemon-ubi-004.html','hegemon-ubi-005.html','spore-020.html']) {
-  assert(spark.includes(page) || page!=='spark.html');
+  assert(workflow.includes(page), 'Pages artifact must include '+page);
 }
 console.log('SPARK-002 static contract: PASS');
