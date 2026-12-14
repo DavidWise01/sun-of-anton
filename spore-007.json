@@ -1,0 +1,36 @@
+{
+  "schema": "soa.spore.007",
+  "parent": "9cc7b84eeca9ef36e054e1338fd66a9349bb12b2",
+  "stage": 5,
+  "name": "Reproductive differentiation",
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "stages": [
+    "LUCA",
+    "Divergence",
+    "LECA",
+    "Collective",
+    "Differentiation"
+  ],
+  "orientations": [
+    "M",
+    "F"
+  ],
+  "model": {
+    "records": 5,
+    "logicalChannels": 210,
+    "visible": 120,
+    "ultra": 50,
+    "infra": 40,
+    "globalTypeAddresses": 10
+  },
+  "qualification": {
+    "survivorSubsets": 32
+  },
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10024982/",
+  "boundary": "Anisogamy evolved repeatedly. Earlier stages are not assigned biological sexes. Ten types are symbolic addresses, not a biological taxonomy or proof of five surviving spores. No extinction inferred."
+}
