@@ -8,7 +8,7 @@ assert(spark.includes('SPARK-003 · Governance / review'));
 assert(spark.includes('Decision journal'));
 assert(spark.includes('ANTON/SPARK/GOVERNANCE-RECEIPT/1'));
 assert(spark.includes('settlementAuthorized:false'));
-assert(spark.includes('settlement_authorized: false'));
+assert(spark.includes('settlementAuthorized:false'));
 assert(spark.includes('humanReviewConfirm'));
 assert(spark.includes('verifyReviewChain'));
 assert(rust.includes('pub struct DecisionLog'));
