@@ -6048,3 +6048,44 @@ pub mod root_ancestry {
         assert_eq!(c.retained(),&[l]);assert!(!c.complete());
     }
 }
+
+pub mod qcd_gyroscope_020 {
+    //! Symbolic software regulator, not a physical QCD simulation.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Evidence { Unknown, Supported, Contradicted, Contested }
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Decision { Hold, Reject, Admit }
+    pub const CHANNELS: [i8; 8] = [-4,-3,-2,-1,1,2,3,4];
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct Receipt { pub origin: u64, pub octet: [Evidence;8], pub shadow_mask: u8, pub decision: Decision }
+    pub fn evaluate(origin:u64, octet:[Evidence;8])->Receipt {
+        let mut shadow_mask=0u8;
+        for (i,e) in octet.iter().enumerate() {
+            if *e != Evidence::Supported { shadow_mask |= 1u8 << i; }
+        }
+        let decision=if octet.contains(&Evidence::Contradicted) { Decision::Reject }
+            else if origin==0 || shadow_mask!=0 { Decision::Hold }
+            else { Decision::Admit };
+        Receipt { origin, octet, shadow_mask, decision }
+    }
+    pub fn reflect(octet:[Evidence;8])->[Evidence;8] {
+        let mut result=octet; result.reverse(); result
+    }
+    #[test] fn exhaustive_octet() {
+        use Evidence::*;
+        let alphabet=[Unknown,Supported,Contradicted,Contested];
+        let mut counts=[0usize;3];
+        for n in 0usize..65536 {
+            let mut a=[Unknown;8];
+            for i in 0..8 { a[i]=alphabet[(n>>(2*i))&3]; }
+            let r=evaluate(1,a);
+            assert_eq!(r.octet,a);
+            assert_eq!(reflect(reflect(a)),a);
+            assert_eq!(evaluate(1,reflect(a)).shadow_mask,r.shadow_mask.reverse_bits());
+            assert_eq!(evaluate(1,reflect(a)).decision,r.decision);
+            match r.decision { Decision::Hold=>counts[0]+=1, Decision::Reject=>counts[1]+=1, Decision::Admit=>counts[2]+=1 }
+        }
+        assert_eq!(counts,[6560,58975,1]);
+        assert_eq!(evaluate(0,[Supported;8]).decision,Decision::Hold);
+    }
+}
