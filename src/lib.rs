@@ -6128,3 +6128,78 @@ pub mod qcd_gyroscope_021 {
         }
     }
 }
+
+pub mod qcd_gyroscope_023 {
+    //! 42 distinct logical addresses. Root zero is a reference, not a slot.
+    use super::qcd_gyroscope_020::{Evidence,Receipt,evaluate};
+    pub const VISIBLE:usize=24;
+    pub const ULTRA:usize=10;
+    pub const INFRA:usize=8;
+    pub const TOTAL:usize=VISIBLE+ULTRA+INFRA;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Orientation([u8;3]);
+    impl Orientation {
+        pub fn new(p:[u8;3])->Option<Self> {
+            if p.iter().all(|&v|v<8){Some(Self(p))}else{None}
+        }
+        pub fn rotate(self,delta:[i32;3])->Self {
+            Self(core::array::from_fn(|i|((i32::from(self.0[i])+delta[i].rem_euclid(8))%8) as u8))
+        }
+        pub fn address(self,slot:usize)->Option<usize>{
+            if slot>=TOTAL{return None}
+            if slot>=VISIBLE{return Some(slot)}
+            let plane=slot/8;
+            Some(plane*8+(slot%8+usize::from(self.0[plane]))%8)
+        }
+        pub fn inverse(self)->Self {Self(self.0.map(|p|(8-p)%8))}
+        pub fn view<T:Copy>(self,canonical:&[T;TOTAL])->[T;TOTAL]{
+            core::array::from_fn(|i|canonical[self.inverse().address(i).unwrap()])
+        }
+    }
+    // Ultra singlet and shadow are derived, not caller-assigned evidence.
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Snapshot {
+        pub visible:[[Evidence;8];3],
+        pub infra:[Evidence;8],
+        pub ultra:Receipt,
+    }
+    pub fn observe(origin:u64,visible:[[Evidence;8];3],infra:[Evidence;8])->Snapshot {
+        let octet=core::array::from_fn(|i|{
+            let e=[visible[0][i],visible[1][i],visible[2][i],infra[i]];
+            if e.contains(&Evidence::Contradicted){Evidence::Contradicted}
+            else if e.contains(&Evidence::Contested){Evidence::Contested}
+            else if e.contains(&Evidence::Unknown){Evidence::Unknown}
+            else{Evidence::Supported}
+        });
+        Snapshot{visible,infra,ultra:evaluate(origin,octet)}
+    }
+    #[test] fn address_census(){
+        let original:[usize;TOTAL]=core::array::from_fn(|i|i);
+        for a in 0..8 {for b in 0..8 {for c in 0..8 {
+            let p=Orientation::new([a,b,c]).unwrap();
+            let mut seen=[false;TOTAL];
+            for i in 0..TOTAL {
+                let j=p.address(i).unwrap();
+                assert!(!seen[j]);seen[j]=true;
+                assert_eq!(p.inverse().address(j),Some(i));
+                if i>=VISIBLE{assert_eq!(i,j);}
+            }
+            assert!(seen.iter().all(|&x|x));
+            assert_eq!(p.inverse().view(&p.view(&original)),original);
+        }}}
+        assert!(Orientation::new([8,0,0]).is_none());
+        assert_eq!(Orientation::new([0;3]).unwrap().address(TOTAL),None);
+    }
+    #[test] fn evidence_gate(){
+        use super::qcd_gyroscope_020::Decision;
+        let values=[Evidence::Unknown,Evidence::Supported,Evidence::Contradicted,Evidence::Contested];
+        for n in 0usize..256 {
+            let e:[Evidence;4]=core::array::from_fn(|i|values[(n>>(2*i))&3]);
+            let s=observe(1,[[e[0];8],[e[1];8],[e[2];8]],[e[3];8]);
+            let expected=if e.contains(&Evidence::Contradicted){Decision::Reject}
+                else if e.iter().all(|&x|x==Evidence::Supported){Decision::Admit}
+                else{Decision::Hold};
+            assert_eq!(s.ultra.decision,expected);
+        }
+    }
+}
