@@ -1,0 +1,35 @@
+{
+  "schema": "soa.spore.005",
+  "parent": "32b7d79d10bd31682499cab521659326898c7454",
+  "stage": 3,
+  "name": "LECA",
+  "event": "eukaryogenesis",
+  "estimatedEmergenceGa": [
+    1.8,
+    2.7
+  ],
+  "ancestry": [
+    "archaeal-related host lineage",
+    "alphaproteobacterial mitochondrial ancestor"
+  ],
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "infra": [
+    "cellular boundary",
+    "energy acquisition",
+    "metabolism",
+    "genetic information",
+    "protein synthesis",
+    "replication",
+    "environmental interaction",
+    "heritable variation"
+  ],
+  "extinction": "not inferred",
+  "sex": "not assigned",
+  "source": "https://www.nature.com/articles/s41586-024-07677-6",
+  "boundary": "Stage count is symbolic, not a count of independent biological domains or literal spores. Timing and order of intermediate events uncertain."
+}
