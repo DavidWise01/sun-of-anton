@@ -433,3 +433,10 @@ Anton coordinates the observation-only UBI model. The Rust module consumes the r
 
 
 HEGEMON-UBI-002 implementation boundary: Rust tests include exact equal-allocation conservation, reserve-floor HOLD, invalid population rejection, and the maximum `u64` pool boundary. These are source tests; no payout or autonomous policy-selection capability is present.
+
+
+## HEGEMON-UBI-003 — Public utility accounting
+
+Nine public-utility service sectors receive separate period ledgers. For any publicly tax-funded service stream, the funded portion is tracked as a public-utility accountability scope regardless of provider ownership. The Rust ledger enforces a consolidated sources-equal-uses identity, separate restricted reserves, an operating cash floor, and a cap on proposed UBI surplus transfers. These transfers are proposals only; no payment integration or autonomous settlement exists.
+
+[HEGEMON-UBI-003 chamber](hegemon-ubi-003.html) · [Rust ledger](src/utility_ledger.rs)
