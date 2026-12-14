@@ -6380,3 +6380,42 @@ pub mod spore_013 {
         assert!(allocate([true;5],[1;5],5,5).is_none());
     }
 }
+
+pub mod spore_014 {
+    //! Explicit, bounded resource exchange between symbolic lineages.
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Garden { pub alive:[bool;5], pub balance:[u16;5], pub reserve:[u16;5] }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Transfer { pub from:usize, pub to:usize, pub amount:u16, pub consent:[bool;2] }
+    pub fn exchange(g:&Garden,t:Transfer)->Option<Garden>{
+        if t.from>=5 || t.to>=5 || t.from==t.to || t.amount==0 || t.consent!=[true;2] {return None}
+        if !g.alive[t.from] || !g.alive[t.to] {return None}
+        if (0..5).any(|i|g.balance[i]<g.reserve[i]) {return None}
+        let debit=g.balance[t.from].checked_sub(t.amount)?;
+        if debit<g.reserve[t.from]{return None}
+        let credit=g.balance[t.to].checked_add(t.amount)?;
+        let mut next=*g;
+        next.balance[t.from]=debit;next.balance[t.to]=credit;
+        Some(next)
+    }
+    #[test] fn bounded_exchange(){
+        for from in 0..5 {for to in 0..5 {for mask in 0u8..32 {
+            for donor in 0..=4 {for receiver in 0..=4 {for reserve in 0..=donor {
+                for amount in 0..=5 {for consent in 0u8..4 {
+                    let mut g=Garden{alive:core::array::from_fn(|i|mask&(1<<i)!=0),balance:[0;5],reserve:[0;5]};
+                    g.balance[to]=receiver;g.balance[from]=donor;g.reserve[from]=reserve;
+                    let t=Transfer{from,to,amount,consent:[consent&1!=0,consent&2!=0]};
+                    let expected=from!=to && amount>0 && consent==3 && g.alive[from] && g.alive[to] && amount<=donor-reserve;
+                    let next=exchange(&g,t);
+                    assert_eq!(next.is_some(),expected);
+                    if let Some(n)=next {
+                        assert_eq!(n.balance.iter().map(|&v|u32::from(v)).sum::<u32>(),g.balance.iter().map(|&v|u32::from(v)).sum::<u32>());
+                        assert_eq!(n.alive,g.alive);assert_eq!(n.reserve,g.reserve);
+                    }
+                }}
+            }}}
+        }}}
+        let g=Garden{alive:[true;5],balance:[1,u16::MAX,0,0,0],reserve:[0;5]};
+        assert!(exchange(&g,Transfer{from:0,to:1,amount:1,consent:[true;2]}).is_none());
+    }
+}
