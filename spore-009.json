@@ -1,0 +1,28 @@
+{
+  "schema": "soa.spore.009",
+  "parent": "67395bd9b9593c86740f4918ea6c0ead3205aefe",
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "sectors": [
+    "Dormancy",
+    "Observation",
+    "Resource qualification",
+    "Germination",
+    "Differentiation",
+    "Expression and conservation"
+  ],
+  "ticksPerSector": 60,
+  "rule": "expressed = survivor & environment & resource; dormant = survivor & ~expressed",
+  "qualification": {
+    "configurations": 32768,
+    "checks": 98304,
+    "expressedSlots": 20480,
+    "dormantSlots": 61440,
+    "absentSlots": 81920
+  },
+  "boundary": "Symbolic finite model; Boolean conditions are not measured biology. No reproduction or actual extinction prediction."
+}
