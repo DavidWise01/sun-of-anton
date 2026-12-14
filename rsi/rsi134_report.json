@@ -1,0 +1,1 @@
+{"checks": 18, "counts": {"authentic": 3, "changed_receipt": 3, "changed_signature": 3, "truncation": 3, "wrong_domain": 3, "wrong_key": 3}, "prior_regression": {"checks": 54, "counts": {"anchor": 3, "field_rejection": 33, "incomplete": 3, "issued": 3, "noncanonical": 3, "observation": 3, "unchanged": 3, "verified": 3}}}
