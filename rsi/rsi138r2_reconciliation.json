@@ -1,0 +1,13 @@
+{
+  "schema": "RSI138R2",
+  "source_blob": "776da14065bc607e17f6f511063be3e3631704df",
+  "report_blob": "9b5207261af33d6e5c97fc295b691f46e323dd9f",
+  "html_blob": "734560567b2970208c6b2fe32717d5a121d8d9f4",
+  "local_blob_matches": 2,
+  "remote_artifacts_present": 3,
+  "prior_assertions": 27,
+  "new_execution_credit": 0,
+  "historical_overwrites": 0,
+  "pages": "HOLD",
+  "restoration": false
+}
