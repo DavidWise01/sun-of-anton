@@ -1,0 +1,29 @@
+{
+  "schema": "soa.spore.002",
+  "hypothesis": true,
+  "root": 0,
+  "currentSurvivingLineages": 5,
+  "orientations": [
+    "M",
+    "F"
+  ],
+  "domains": [
+    "ETHOS",
+    "PATHOS",
+    "LOGOS",
+    "MYTHOS",
+    "LIFE"
+  ],
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "reset": "Clear expressed population in symbolic extinction event; retain explicitly selected surviving lineages and historical record.",
+  "boundary": "Five surviving spores and binary orientations are fictional model assumptions, not established biological taxonomy or extinction history. Biological sex and reproduction are more diverse.",
+  "test": {
+    "survivorSubsets": 32,
+    "passed": 32
+  }
+}
