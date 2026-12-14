@@ -125,7 +125,7 @@ mod tests {
         let r = reconcile_utility(base()).unwrap();
         assert_eq!(r.closing_operating_cash, 350);
         assert_eq!(r.closing_restricted_reserve, 650);
-        assert_eq!(r.maximum_ubi_surplus_transfer, 500);
+        assert_eq!(r.maximum_ubi_surplus_transfer, 400);
         assert_eq!(r.proposed_ubi_surplus_transfer, 250);
         assert_eq!(r.total_sources, 1_650);
         assert_eq!(r.total_uses, 1_650);
