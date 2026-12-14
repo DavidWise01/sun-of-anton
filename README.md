@@ -430,3 +430,6 @@ The incremental append path now has private boundary callbacks; the public appen
 Anton coordinates the observation-only UBI model. The Rust module consumes the retained UEP-HEG-045R20 aggregate snapshot, carries forward its six policy metrics and aggregate five-gate PASS/HOLD status, and implements an equal-dividend quote with a protected reserve floor. It does not authorize payments, select public policy, or infer real-world eligibility. The retained 21,504 / 65,536 histories are a deliberately selected synthetic stress population, not a representative national sample.
 
 [HEGEMON-UBI-002 observation chamber](https://davidwise01.github.io/sun-of-anton/hegemon-ubi-002.html) · [Rust module](src/ubi.rs)
+
+
+HEGEMON-UBI-002 implementation boundary: Rust tests include exact equal-allocation conservation, reserve-floor HOLD, invalid population rejection, and the maximum `u64` pool boundary. These are source tests; no payout or autonomous policy-selection capability is present.
