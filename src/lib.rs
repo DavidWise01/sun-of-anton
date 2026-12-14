@@ -6310,3 +6310,42 @@ pub mod spore_011 {
         }
     }
 }
+
+pub mod spore_012 {
+    //! Bounded symbolic environmental comparison, not biological fitness.
+    use super::spore_010::Record;
+    use super::spore_011::{Expression,propose};
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub enum Decision { Reject, Neutral, Qualify }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Environment { pub target:[bool;24], pub weights:[u8;24] }
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Evaluation { pub candidate:Expression, pub before:u16, pub after:u16, pub decision:Decision }
+    pub fn score(e:&Expression,env:&Environment)->u16 {
+        (0..24).map(|i|if e.channels[i]==env.target[i]{u16::from(env.weights[i])}else{0}).sum()
+    }
+    pub fn evaluate(parent:&Expression,child:Record,address:usize,env:&Environment)->Result<Evaluation,&'static str>{
+        let candidate=propose(parent,child,address)?;
+        let before=score(parent,env);let after=score(&candidate,env);
+        let decision=match after.cmp(&before){
+            core::cmp::Ordering::Less=>Decision::Reject,
+            core::cmp::Ordering::Equal=>Decision::Neutral,
+            core::cmp::Ordering::Greater=>Decision::Qualify,
+        };
+        Ok(Evaluation{candidate,before,after,decision})
+    }
+    #[test] fn local_environment_census(){
+        for address in 0..24 {
+            for bit in [false,true] {for target in [false,true] {for weight in 0u8..=255 {
+                let p=Expression{record:Record{id:1,parent:None,lineage:1,tick:0,expressed:true},channels:[bit;42]};
+                let c=Record{id:2,parent:Some(1),lineage:1,tick:360,expressed:false};
+                let env=Environment{target:[target;24],weights:[weight;24]};
+                let e=evaluate(&p,c,address,&env).unwrap();
+                let delta=if bit==target{-i32::from(weight)}else{i32::from(weight)};
+                assert_eq!(i32::from(e.after)-i32::from(e.before),delta);
+                assert_eq!(e.candidate.channels[24..],p.channels[24..]);
+                assert_eq!(e.decision,if delta<0{Decision::Reject}else if delta==0{Decision::Neutral}else{Decision::Qualify});
+            }}}
+        }
+    }
+}
