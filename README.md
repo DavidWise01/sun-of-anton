@@ -447,3 +447,10 @@ Nine public-utility service sectors receive separate period ledgers. For any pub
 The read-only pool proposal builder aggregates already-reconciled, unique utility receipts; enforces each receipt's own maximum surplus; requires a supplied human authorization record and aggregate ceiling; protects the common-pool reserve; and checks sources equal uses. The human-approval fields are assertions, not cryptographic identity/authentication. No payment or treasury settlement is executed.
 
 [HEGEMON-UBI-004 chamber](hegemon-ubi-004.html) · [Rust implementation](src/utility_ledger.rs)
+
+
+## HEGEMON-UBI-005 — Pseudonymous dividend registry
+
+The new `src/dividend_registry.rs` constructs observation-only equal-dividend batches from opaque 32-byte pseudonymous beneficiary tags and externally supplied affirmative eligibility attestations. It rejects duplicate or zero tags, missing human authorization, underfunded protected reserves and distributions beyond the authorization ceiling. It emits a population-sensitive SHA-256 commitment without returning individual tags. No personally identifying details or payment credentials are requested; no payment is executed.
+
+[HEGEMON-UBI-005 chamber](hegemon-ubi-005.html) · [Rust implementation](src/dividend_registry.rs)
