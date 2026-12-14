@@ -6203,3 +6203,45 @@ pub mod qcd_gyroscope_023 {
         }
     }
 }
+
+pub mod qcd_gyroscope_024 {
+    //! Discrete observation clock. No wall-clock or autonomous execution.
+    use super::qcd_gyroscope_023::{Orientation,TOTAL};
+    pub const PERIOD:u64=360;
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Clock { elapsed:u64 }
+    impl Clock {
+        pub fn new(elapsed:u64)->Self{Self{elapsed}}
+        pub fn elapsed(self)->u64{self.elapsed}
+        pub fn tick(self)->u16{(self.elapsed%PERIOD) as u16}
+        pub fn revolution(self)->u64{self.elapsed/PERIOD}
+        pub fn advance(self,steps:u64)->Option<Self>{self.elapsed.checked_add(steps).map(Self::new)}
+        pub fn orientation(self)->Orientation {
+            let t=u64::from(self.tick());
+            Orientation::new([((t/45)%8) as u8,((2*t/45)%8) as u8,((3*t/45)%8) as u8]).unwrap()
+        }
+        pub fn observe<T:Copy>(self,canonical:&[T;TOTAL])->[T;TOTAL]{
+            self.orientation().view(canonical)
+        }
+    }
+    #[test] fn complete_cycle(){
+        let a:[usize;TOTAL]=core::array::from_fn(|i|i);
+        for t in 0..PERIOD {
+            let c=Clock::new(t);let p=c.orientation();let v=c.observe(&a);
+            let next=c.advance(PERIOD).unwrap();
+            assert_eq!(next.tick(),c.tick());
+            assert_eq!(next.revolution(),c.revolution()+1);
+            assert_eq!(next.orientation(),p);
+            assert_eq!(next.observe(&a),v);
+            assert_eq!(p.inverse().view(&v),a);
+            for i in 0..TOTAL {
+                let j=p.address(i).unwrap();
+                assert_eq!(v[j],a[i]);
+                assert_eq!(p.inverse().address(j),Some(i));
+            }
+        }
+        assert_eq!(Clock::new(359).advance(1).unwrap(),Clock::new(360));
+        assert!(Clock::new(u64::MAX).advance(1).is_none());
+        assert_eq!(Clock::new(0).advance(0),Some(Clock::new(0)));
+    }
+}
