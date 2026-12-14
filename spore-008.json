@@ -1,0 +1,51 @@
+{
+  "schema": "soa.spore.008",
+  "parent": "8a383d4ec7c7f724f077fddaff0598fa1efef39d",
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "events": [
+    {
+      "name": "End-Ordovician",
+      "ma": 444,
+      "cause": "Cooling, glaciation and sea-level change"
+    },
+    {
+      "name": "Late Devonian",
+      "ma": 372,
+      "cause": "Multiple environmental disturbances; causes debated"
+    },
+    {
+      "name": "End-Permian",
+      "ma": 252,
+      "cause": "Siberian volcanism and associated environmental changes"
+    },
+    {
+      "name": "End-Triassic",
+      "ma": 201,
+      "cause": "Large-scale volcanism and climate disruption"
+    },
+    {
+      "name": "End-Cretaceous",
+      "ma": 66,
+      "cause": "Chicxulub asteroid impact"
+    }
+  ],
+  "source": "https://www.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm",
+  "rules": {
+    "expressedReset": 0,
+    "survival": "survivor mask must be a subset of prior mask",
+    "history": "retain predecessor",
+    "regeneration": "potential type addresses only; actual reproductive viability not inferred"
+  },
+  "qualification": {
+    "candidateTransitions": 1024,
+    "accepted": 243,
+    "rejected": 781,
+    "checks": 1267
+  },
+  "boundary": "Historical events are not mapped to five symbolic spores. No known mass extinction eliminated all life. Model is not empirical extinction prediction."
+}
