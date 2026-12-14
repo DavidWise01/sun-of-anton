@@ -1,0 +1,1 @@
+{"checks": 42, "counts": {"HOLD_INCOMPLETE": 3, "HOLD_PIN": 3, "REJECT_PIN": 3, "VERIFIED": 6, "preserved": 3, "producer_exited": 3, "producer_stderr": 3, "reference": 3, "verifier_exit": 15}}
