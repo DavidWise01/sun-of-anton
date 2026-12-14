@@ -464,3 +464,10 @@ The new `src/dividend_registry.rs` constructs observation-only equal-dividend ba
 SPARK is a standalone browser companion inspired by the supplied Gemini Canvas screenshot. It provides an explainable local idea canvas, six-step tour, three brain missions, What-If teaching scenarios, sticker/recipe/nametag toys and local Web Audio tones. It uses no external inference service, is not Gemini source code, and is not a Rust/WASM runtime binding. It cannot mutate the historical ledger or execute payments.
 
 [Open SPARK](spark.html)
+
+
+## SPARK-002 — Typed human interface boundary
+
+SPARK now has a typed Rust bridge: `SystemObservation` exposes a read-only R20 snapshot; `ProposalRequest` separates common-pool and equal-dividend proposals; `prepare_proposal` returns a draft only and cannot settle funds. The browser builds reference JSON payloads but does not invoke Rust/WASM. Human authorization, eligibility law, appeals and settlement remain external. The Pages workflow now inventories all root-level HTML/JSON chambers and the SPARK browser tests are part of qualification.
+
+[SPARK interface](spark.html) · [Rust bridge](src/spark_bridge.rs) · [Qualification boundary](SPARK-002-QUALIFICATION.md)
