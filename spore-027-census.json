@@ -1,0 +1,37 @@
+{
+  "phase": "SPORE-027 · Adaptive homeostasis",
+  "claimant_observations": 6000,
+  "allocation_cases": 1200,
+  "founders": 5,
+  "resources": [
+    "water",
+    "carbon",
+    "nitrogen",
+    "phosphorus",
+    "trace minerals"
+  ],
+  "scenarios_per_environment_resource": 80,
+  "environments": {
+    "abundance": {
+      "pool": "60..90",
+      "demand": "half of bounded base demand"
+    },
+    "scarcity": {
+      "pool": "0..10",
+      "demand": "base demand plus 20"
+    },
+    "recovery": {
+      "pool": "30..50",
+      "demand": "deficit to target balance 100"
+    }
+  },
+  "priority": "rotating deterministic cursor independent of age",
+  "invariants": [
+    "conservation",
+    "protected reserve floor 10",
+    "capacity ceiling 200",
+    "grants do not exceed demand",
+    "recovery does not reduce any account balance"
+  ],
+  "native_rust_execution": "unverified"
+}
