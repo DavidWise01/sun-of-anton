@@ -440,3 +440,10 @@ HEGEMON-UBI-002 implementation boundary: Rust tests include exact equal-allocati
 Nine public-utility service sectors receive separate period ledgers. For any publicly tax-funded service stream, the funded portion is tracked as a public-utility accountability scope regardless of provider ownership. The Rust ledger enforces a consolidated sources-equal-uses identity, separate restricted reserves, an operating cash floor, and a cap on proposed UBI surplus transfers. These transfers are proposals only; no payment integration or autonomous settlement exists.
 
 [HEGEMON-UBI-003 chamber](hegemon-ubi-003.html) · [Rust ledger](src/utility_ledger.rs)
+
+
+## HEGEMON-UBI-004 — Human-authorized surplus circulation
+
+The read-only pool proposal builder aggregates already-reconciled, unique utility receipts; enforces each receipt's own maximum surplus; requires a supplied human authorization record and aggregate ceiling; protects the common-pool reserve; and checks sources equal uses. The human-approval fields are assertions, not cryptographic identity/authentication. No payment or treasury settlement is executed.
+
+[HEGEMON-UBI-004 chamber](hegemon-ubi-004.html) · [Rust implementation](src/utility_ledger.rs)
