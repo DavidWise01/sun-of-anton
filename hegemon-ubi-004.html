@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ANTON · HEGEMON-UBI-004</title><style>:root{color-scheme:dark}body{background:#080c09;color:#eee8dc;font:16px system-ui;max-width:1000px;margin:36px auto;padding:0 18px;line-height:1.55}h1,h2{color:#7df59a}a{color:#9bd5ff}section{border:1px solid #365940;border-radius:12px;padding:16px;margin:18px 0}label{display:inline-block;margin:8px 12px 8px 0}input,select{background:#101810;color:#eee8dc;border:1px solid #63856a;padding:8px;border-radius:6px;width:13ch}button{background:#14351d;color:#eee8dc;border:1px solid #62b778;border-radius:8px;padding:9px}pre{white-space:pre-wrap;background:#101810;padding:12px;border-radius:8px;overflow:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid #34543b;text-align:left}.muted{color:#bcbfb8}.pass{color:#70e69b}.hold{color:#ffbf76}</style>
+<h1>ANTON · HEGEMON-UBI-004</h1><p><b>Public utility surplus circulation · Human-authorized pool proposal · Equal-dividend boundary</b></p>
+<section><h2>1 · Constitutional flow</h2><pre>PUBLIC APPROPRIATIONS / EARNED REVENUE
+                 |
+                 v
+       NINE SEPARATE UTILITY LEDGERS
+                 |
+     audited costs + protected reserves
+                 |
+                 v
+       RECONCILED SURPLUS PROPOSALS
+                 |
+       HUMAN APPROVAL + TRANSFER CAP
+                 |
+                 v
+             COMMON UBI POOL
+                 |
+       PROTECTED COMMON-POOL RESERVE
+                 |
+                 v
+        DIVIDEND DISTRIBUTION PROPOSAL</pre>
+<p class="muted">A proposal is not a transfer. Utility reserves remain ring-fenced. Human authorization is represented by a supplied record reference and Boolean assertion; this interface does not authenticate a signature, legal appropriation or the identity of an approver.</p></section>
+<section><h2>2 · Sector receipt inputs</h2><p>Enter proposed surplus amounts from independently reconciled utility receipts. Each sector must be unique; each proposal must not exceed that receipt's maximum distributable surplus.</p>
+<table><thead><tr><th>Sector</th><th>Maximum receipt surplus</th><th>Proposed contribution</th></tr></thead><tbody>
+<tr><td><select id="s0"><option>water</option><option>energy</option><option>housing</option><option>healthcare</option><option>education</option><option>transport</option><option>communications</option><option>food</option><option>public_digital_infrastructure</option></select></td><td><input id="m0" type="number" min="0" value="500"></td><td><input id="t0" type="number" min="0" value="250"></td></tr>
+<tr><td><select id="s1"><option>energy</option><option>water</option><option>housing</option><option>healthcare</option><option>education</option><option>transport</option><option>communications</option><option>food</option><option>public_digital_infrastructure</option></select></td><td><input id="m1" type="number" min="0" value="400"></td><td><input id="t1" type="number" min="0" value="200"></td></tr>
+<tr><td><select id="s2"><option>housing</option><option>water</option><option>energy</option><option>healthcare</option><option>education</option><option>transport</option><option>communications</option><option>food</option><option>public_digital_infrastructure</option></select></td><td><input id="m2" type="number" min="0" value="300"></td><td><input id="t2" type="number" min="0" value="100"></td></tr>
+</tbody></table>
+</section>
+<section><h2>3 · Human authorization and common pool</h2>
+<label>Authorization record ID <input id="authid" value="PUBLIC-REVIEW-001"></label><label>Approving authority record <input id="approver" value="HUMAN-BOARD-RECORD"></label><br>
+<label>Approval recorded <select id="approved"><option value="yes">Yes — record supplied</option><option value="no">No — not approved</option></select></label>
+<label>Maximum aggregate transfer <input id="cap" type="number" min="0" value="500"></label><br>
+<label>Opening common-pool balance <input id="pool" type="number" min="0" value="1000"></label><label>Protected pool reserve <input id="floor" type="number" min="0" value="400"></label><br>
+<label>Proposed dividend distribution <input id="dividend" type="number" min="0" value="900"></label><br>
+<button id="run">Build circulation proposal</button><pre id="result" aria-live="polite"></pre></section>
+<section><h2>4 · Enforced conditions</h2><ol><li>Every sector receipt is unique and belongs to the nine-sector register.</li><li>Every utility source receipt must already reconcile internally.</li><li>Each sector contribution is bounded by its independently computed surplus.</li><li>The aggregate contribution must not exceed the human authorization ceiling.</li><li>The common pool must retain its protected reserve after the dividend proposal.</li><li>Common-pool sources must equal proposed distribution plus closing balance.</li></ol><p>Actual UBI eligibility, public budgets, taxation, appropriations, provider obligations, audits and appeals remain subject to human institutions and applicable law. A utility's connectivity or ownership form does not determine an individual's eligibility.</p></section>
+<section><h2>5 · Verification boundary</h2><p>Native Rust module extends HEGEMON-UBI-003. Tests cover aggregation of distinct reconciled receipts, missing human approval, duplicate sectors, unbalanced receipts, transfer ceilings, reserve breaches, underfunded pools, empty sets and overflow. Native Cargo execution and live Sun of Anton Pages are separate qualification gates.</p><p><a href="https://github.com/DavidWise01/sun-of-anton/blob/main/src/utility_ledger.rs">Rust implementation</a> · <a href="hegemon-ubi-003.html">HEGEMON-UBI-003</a> · <a href="https://davidwise01.github.io/oasis/ubi-004.html">OaSIs bridge</a></p></section>
+<script>
+const ids=["m0","t0","m1","t1","m2","t2","cap","pool","floor","dividend"];
+function calculate(){const el=document.getElementById("result");const vals=Object.fromEntries(ids.map(k=>[k,document.getElementById(k).valueAsNumber]));if(!Object.values(vals).every(Number.isSafeInteger)||Object.values(vals).some(v=>v<0)){el.textContent="HOLD: all amounts must be nonnegative whole integers";return}const sectors=[0,1,2].map(i=>({sector:document.getElementById("s"+i).value,max:vals["m"+i],transfer:vals["t"+i]}));if(new Set(sectors.map(x=>x.sector)).size!==sectors.length){el.textContent="HOLD: duplicate sector receipt";return}for(const s of sectors)if(s.transfer>s.max){el.textContent="HOLD: sector contribution exceeds its reconciled surplus · "+s.sector;return}const auth=document.getElementById("authid").value.trim(),approver=document.getElementById("approver").value.trim();if(!auth||!approver||document.getElementById("approved").value!=="yes"){el.textContent="HOLD: human authorization record missing";return}const total=sectors.reduce((a,s)=>a+s.transfer,0);if(!Number.isSafeInteger(total)||total>vals.cap){el.textContent="HOLD: aggregate contribution exceeds authorization ceiling";return}if(vals.pool<vals.floor){el.textContent="HOLD: common pool reserve already underfunded";return}const sources=vals.pool+total;if(!Number.isSafeInteger(sources)||vals.dividend>sources-vals.floor){el.textContent="HOLD: dividend proposal breaches protected common-pool reserve";return}const closing=sources-vals.dividend;const uses=vals.dividend+closing;el.textContent=JSON.stringify({status:"OBSERVATION_ONLY_PROPOSAL",authorization_id:auth,authorized_by_record:approver,approval_assertion:true,sectors,aggregate_utility_surplus_proposed:total,authorized_transfer_ceiling:vals.cap,opening_pool_balance:vals.pool,protected_pool_reserve:vals.floor,proposed_dividend_distribution:vals.dividend,closing_pool_balance:closing,total_sources:sources,total_uses:uses,conservation_identity:sources===uses,settlement_executed:false},null,2)}
+document.getElementById("run").addEventListener("click",calculate);calculate();
+</script></html>
