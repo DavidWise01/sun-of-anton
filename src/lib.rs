@@ -6245,3 +6245,39 @@ pub mod qcd_gyroscope_024 {
         assert_eq!(Clock::new(0).advance(0),Some(Clock::new(0)));
     }
 }
+
+pub mod spore_010 {
+    //! Bounded symbolic inheritance ledger; no autonomous reproduction.
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Record { pub id:u64, pub parent:Option<u64>, pub lineage:u8, pub tick:u64, pub expressed:bool }
+    #[derive(Default)]
+    pub struct Ledger { records:Vec<Record> }
+    impl Ledger {
+        pub fn records(&self)->&[Record]{&self.records}
+        pub fn admit(&mut self,r:Record)->Result<(), &'static str>{
+            if self.records.len()>=1024{return Err("capacity")}
+            if r.id==0 || !(1..=5).contains(&r.lineage){return Err("identity")}
+            if self.records.iter().any(|x|x.id==r.id){return Err("duplicate")}
+            if self.records.last().map_or(false,|x|x.tick>r.tick){return Err("time")}
+            match r.parent {
+                None=>{if self.records.iter().any(|x|x.lineage==r.lineage){return Err("founder already present")}},
+                Some(id)=>{
+                    let p=self.records.iter().find(|x|x.id==id).ok_or("missing parent")?;
+                    if !p.expressed || p.lineage!=r.lineage || p.tick>=r.tick{return Err("inheritance")}
+                }
+            }
+            self.records.push(r);Ok(())
+        }
+    }
+    #[test] fn inheritance(){
+        let mut l=Ledger::default();
+        let p=Record{id:1,parent:None,lineage:1,tick:0,expressed:true};
+        assert!(l.admit(p).is_ok());
+        let c=Record{id:2,parent:Some(1),lineage:1,tick:360,expressed:false};
+        assert!(l.admit(c).is_ok());
+        assert!(l.admit(c).is_err());
+        assert!(l.admit(Record{id:3,parent:Some(2),tick:720,..c}).is_err());
+        assert!(l.admit(Record{id:3,lineage:2,..c}).is_err());
+        assert_eq!(l.records(),&[p,c]);
+    }
+}
