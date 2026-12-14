@@ -6349,3 +6349,34 @@ pub mod spore_012 {
         }
     }
 }
+
+pub mod spore_013 {
+    //! Symbolic finite resource qualification; no autonomous reproduction.
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Allocation { pub grants:[u16;5], pub dormant:[bool;5], pub remaining:u16 }
+    pub fn allocate(survival:[bool;5], demand:[u16;5], budget:u16, phase:u8)->Option<Allocation>{
+        if phase>=5{return None}
+        let mut a=Allocation{grants:[0;5],dormant:[false;5],remaining:budget};
+        for k in 0..5 {
+            let i=(usize::from(phase)+k)%5;
+            if survival[i] && demand[i]>0 && demand[i]<=a.remaining {
+                a.grants[i]=demand[i];a.remaining-=demand[i];
+            }
+            a.dormant[i]=survival[i] && a.grants[i]==0;
+        }
+        Some(a)
+    }
+    #[test] fn bounded_resource_census(){
+        for mask in 0u8..32 {for n in 0usize..243 {for budget in 0..=10 {for phase in 0..5 {
+            let s=core::array::from_fn(|i|mask&(1<<i)!=0);
+            let d=core::array::from_fn(|i|((n/3usize.pow(i as u32))%3+1) as u16);
+            let a=allocate(s,d,budget,phase).unwrap();
+            assert_eq!(a.grants.iter().sum::<u16>()+a.remaining,budget);
+            for i in 0..5 {
+                assert!(a.grants[i]==0 || (s[i] && a.grants[i]==d[i]));
+                assert_eq!(a.dormant[i],s[i]&&a.grants[i]==0);
+            }
+        }}}}
+        assert!(allocate([true;5],[1;5],5,5).is_none());
+    }
+}
