@@ -489,3 +489,10 @@ Native Rust module `src/spark_custody.rs` stores fixed-format Ed25519-signed rev
 SPARK-004 current checkpoint: persistent signed custody source, six native tests, static custody contract, root/Canvas links and qualification specification are committed and read back. The new custody code has not yet passed its own post-change Cargo/Pages workflow; prior run 924 cleared the baseline Cargo suite and pre-custody static checks but was still executing browser tests when inspected.
 
 SPARK-004 current source checkpoint (2026-12-14): fixed-format Ed25519 custody receipts (218 bytes), one-use create-only challenge markers, monotonic sequence/ticks, SHA-256 predecessor chain, exact readback and sync, external high-water pin verification, and bounded interrupted-write recovery are implemented in `src/spark_custody.rs`. Six native tests and `tests/spark-custody.mjs` are included. Run 924 cleared Cargo/native/Python/parity/SPARK static steps but failed in the earlier browser test checkout; the current browser test now explicitly loads the observation snapshot. The final SPARK-004 source still needs a fresh full run before qualification.
+
+
+## SPARK-005R1 — Reviewer key succession and witness acknowledgements
+
+Native `src/spark_authority.rs` implements a root-authority-signed append-only lifecycle registry for reviewer, witness and retainer keys, plus a separate signed witness-acknowledgement log binding SPARK-004 custody pins and the key-registry high-water. Two distinct enrolled witness keys can satisfy a requested witness count, but distinct keys do not prove distinct operators or custody domains. The external custody pin and root authority remain independently governed. Static contract: `tests/spark-authority.mjs`.
+
+[SPARK-005R1 qualification](SPARK-005R1-QUALIFICATION.md) · [Native implementation](src/spark_authority.rs) · [SPARK interface](spark.html)
