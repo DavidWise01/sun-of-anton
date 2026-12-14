@@ -6089,3 +6089,42 @@ pub mod qcd_gyroscope_020 {
         assert_eq!(evaluate(0,[Supported;8]).decision,Decision::Hold);
     }
 }
+
+pub mod qcd_gyroscope_021 {
+    use super::qcd_gyroscope_020::{Evidence,Receipt,evaluate,CHANNELS};
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct Frame { origin:u64, canonical:[Evidence;8], phase:u8 }
+    impl Frame {
+        pub fn new(origin:u64,canonical:[Evidence;8])->Self { Self{origin,canonical,phase:0} }
+        pub fn phase(&self)->u8 { self.phase }
+        pub fn rotate(&self,steps:i32)->Self {
+            Self{phase:(i32::from(self.phase)+steps.rem_euclid(8)).rem_euclid(8) as u8,..*self}
+        }
+        pub fn reflect(&self)->Self {Self{phase:(8-self.phase)%8,..*self}}
+        pub fn view(&self)->[(i8,Evidence);8] {
+            core::array::from_fn(|i| {let j=(i+8-usize::from(self.phase))%8;(CHANNELS[j],self.canonical[j])})
+        }
+        pub fn receipt(&self)->Receipt {evaluate(self.origin,self.canonical)}
+        pub fn shadow_view(&self)->u8 {self.receipt().shadow_mask.rotate_left(u32::from(self.phase))}
+    }
+    #[test] fn phase_census() {
+        let alphabet=[Evidence::Unknown,Evidence::Supported,Evidence::Contradicted,Evidence::Contested];
+        for n in 0usize..65536 {
+            let a=core::array::from_fn(|i|alphabet[(n>>(2*i))&3]);
+            let f=Frame::new(1,a);
+            assert_eq!(f.rotate(8),f);
+            for p in 0..8 {
+                let g=f.rotate(p);
+                assert_eq!(g.rotate(-p),f);
+                assert_eq!(g.receipt(),f.receipt());
+                assert_eq!(g.shadow_view().rotate_right(p as u32),f.shadow_view());
+                assert_eq!(g.reflect().reflect(),g);
+                assert_eq!(g.reflect().rotate(1).reflect(),g.rotate(-1));
+                for (i,(tag,e)) in g.view().iter().enumerate() {
+                    let j=(i+8-p as usize)%8;
+                    assert_eq!((*tag,*e),(CHANNELS[j],a[j]));
+                }
+            }
+        }
+    }
+}
