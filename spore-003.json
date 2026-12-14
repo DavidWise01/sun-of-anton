@@ -1,0 +1,35 @@
+{
+  "schema": "soa.spore.003",
+  "parent": "4690157b576eb5e686658af7bd8ae9e85fdb97be",
+  "root": "prebiotic chemistry",
+  "spore": 1,
+  "name": "LUCA",
+  "estimatedAgeGa": 4.2,
+  "estimatedRangeGa": [
+    4.09,
+    4.33
+  ],
+  "source": "https://doi.org/10.1038/s41559-024-02461-1",
+  "architecture": {
+    "visible": 24,
+    "ultra": 10,
+    "infra": 8,
+    "total": 42
+  },
+  "infra": [
+    "cellular boundary",
+    "energy acquisition",
+    "metabolism",
+    "genetic information",
+    "protein synthesis",
+    "replication",
+    "environmental interaction",
+    "heritable variation"
+  ],
+  "orientations": [
+    "receive",
+    "express"
+  ],
+  "biologicalSex": "not assigned",
+  "boundary": "LUCA is the reconstructed common ancestor of extant cellular life, not necessarily first life or literal spore. Five-spore sequence and channel mapping are symbolic hypotheses; later lineages unassigned."
+}
