@@ -431,6 +431,7 @@ pub mod persistent {
             let (p1, _) = append(&dir, p0, [1;32], [51;32], Decision::Advance, 1, 10, &key).unwrap();
             assert!(recover(&dir, p0, &key.verifying_key()).is_ok());
             assert!(recover(&dir, Pin{count:0,head:[9;32]}, &key.verifying_key()).is_err());
+            assert!(recover(&dir, Pin{count:LIMIT + 1,head:[0;32]}, &key.verifying_key()).is_err());
             assert_eq!(observe(&dir, Some(&key.verifying_key())).unwrap(), p1);
             fs::remove_dir_all(dir).unwrap();
         }
