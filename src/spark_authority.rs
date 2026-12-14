@@ -165,7 +165,7 @@ pub mod persistent {
             {return Err(invalid())}
             let signature=Signature::from_bytes(b[200..].try_into().unwrap());if key.verify_strict(&b[..200],&signature).is_err(){return Err(invalid())}
             // Every sequence record must have an exact challenge marker.
-            let marker=challenge_path(root,&ack.challenge);if fs::read(marker)?!=b{return Err(invalid())}
+            let marker=challenge_path(root,&ack.challenge);if fs::read(marker)?.as_slice()!=b.as_slice(){return Err(invalid())}
             tick=ack.review_tick;prev=digest(&b);out.push(ack);
         }
         // No unpaired challenge marker is accepted; interrupted writes require explicit recovery later.
