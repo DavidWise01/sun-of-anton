@@ -1,0 +1,41 @@
+{
+  "phase": "SPORE-022 · Mycelial Genesis",
+  "model": "five independent identity-preserving mycelial layers",
+  "grid": "13x13 bounded orthogonal lattice per layer",
+  "founders": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "birth_ticks": [
+    0,
+    10,
+    20,
+    30,
+    40
+  ],
+  "age_order_at_tick_40": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "initial_nodes": 5,
+  "initial_segments": 0,
+  "inter_network_fusion": "disabled; requires explicit future junction protocol",
+  "extension_rule": "add one orthogonally adjacent new cell to the same layer",
+  "anastomosis_rule": "connect two existing orthogonally adjacent cells in the same layer; may create a loop",
+  "cross_layer_identity": "preserved",
+  "native_rust_execution": "unverified",
+  "test_cases": [
+    "five founder identities and age ordering",
+    "unique birth and root constraints",
+    "bounded adjacency",
+    "branch point accounting",
+    "within-layer loop formation",
+    "layer isolation"
+  ]
+}
