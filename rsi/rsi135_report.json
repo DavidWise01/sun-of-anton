@@ -1,0 +1,1 @@
+{"checks": 75, "counts": {"anchor": 3, "changed_signature": 3, "custodian_role": 3, "incomplete": 3, "issued": 3, "missing_key": 3, "missing_pin": 3, "observation": 3, "observer_role": 3, "signed_contradiction": 33, "truncated": 3, "unchanged": 3, "verified": 3, "wrong_domain": 3, "wrong_key": 3}}
