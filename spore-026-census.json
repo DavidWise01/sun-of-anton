@@ -1,0 +1,26 @@
+{
+  "phase": "SPORE-026 · Distributed resource homeostasis",
+  "model": "age-neutral cyclic one-unit allocation from a common symbolic reserve",
+  "founders": 5,
+  "resource_channels": 5,
+  "demand_scenarios_per_founder_resource": 80,
+  "claimant_observations": 2000,
+  "allocation_scenarios": 400,
+  "initial_founder_balance_per_resource": 100,
+  "protected_reserve_per_founder_resource": 10,
+  "capacity_per_founder_resource": 200,
+  "priority": "rotating cursor unrelated to founder age",
+  "allocation": "one-unit cyclic distribution until demand, pool, or recipient capacity is exhausted",
+  "checks": [
+    "conservation",
+    "demand cap",
+    "reserve floor",
+    "capacity ceiling",
+    "shortage handling",
+    "empty-pool handling",
+    "invalid cursor rejection",
+    "invalid account rejection",
+    "equal-demand fairness"
+  ],
+  "native_rust_execution": "unverified"
+}
