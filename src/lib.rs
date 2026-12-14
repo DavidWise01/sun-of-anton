@@ -6487,3 +6487,6 @@ pub mod spore_019;
 
 
 pub mod spore_020;
+
+
+pub mod dividend_registry;
