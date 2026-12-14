@@ -1,0 +1,39 @@
+{
+  "scope": "five labeled nodes; every topology; unordered triple of distinct potential edges; read-only",
+  "trial_count": 122880,
+  "failed_comparisons": 0,
+  "classes": {
+    "triple_resilient": 1,
+    "double_only": 25,
+    "single_only": 227,
+    "fragile": 475,
+    "disconnected": 296
+  },
+  "actual_removed_edges_by_trial": [
+    15360,
+    46080,
+    46080,
+    15360
+  ],
+  "initially_connected_trials_by_actual_removals": [
+    5660,
+    28860,
+    38340,
+    14500
+  ],
+  "surviving_connected_trials_by_actual_removals": [
+    5660,
+    16980,
+    16980,
+    5660
+  ],
+  "component_increase_histogram": [
+    62920,
+    48530,
+    10820,
+    610
+  ],
+  "active_all_three": 15360,
+  "absent_edge_controls": 107520,
+  "native_rust_execution": "unverified"
+}

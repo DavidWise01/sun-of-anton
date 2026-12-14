@@ -6472,3 +6472,6 @@ pub mod spore_016;
 
 
 pub mod spore_017;
+
+
+pub mod spore_018;
