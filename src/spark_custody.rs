@@ -326,7 +326,10 @@ pub mod persistent {
             let prior: [u8; 32] = receipt[122..154].try_into().map_err(|_| invalid())?;
             let tick = u64::from_be_bytes(receipt[114..122].try_into().map_err(|_| invalid())?);
             let previous_tick = receipts.last().map(|r| u64::from_be_bytes(r[114..122].try_into().unwrap())).unwrap_or(0);
-            if sequence != (retained.count + 1) as u64 || prior != retained.head || tick <= previous_tick {
+            let proposal: [u8; 32] = receipt[16..48].try_into().map_err(|_| invalid())?;
+            if sequence != (retained.count + 1) as u64 || prior != retained.head || tick <= previous_tick
+                || receipts.iter().any(|existing| existing[16..48] == proposal)
+            {
                 return Err(invalid());
             }
             let path = receipt_path(root, sequence);
@@ -404,6 +407,18 @@ pub mod persistent {
             let recovered = recover(&dir, p0, &key.verifying_key()).unwrap();
             assert_eq!(recovered.count, 1);
             assert_eq!(observe(&dir, Some(&key.verifying_key())).unwrap(), recovered);
+            fs::remove_dir_all(dir).unwrap();
+        }
+
+        #[test]
+        fn recovery_rejects_orphan_for_already_reviewed_proposal() {
+            let dir = base();
+            let key = SigningKey::from_bytes(&[47; 32]);
+            let p0 = initialize(&dir).unwrap();
+            let (p1, _) = append(&dir, p0, [1;32], [61;32], Decision::Advance, 1, 10, &key).unwrap();
+            let duplicate = make_receipt(2, [1;32], [62;32], Decision::Defer, 2, 20, p1.head, &key);
+            write_new(&challenge_path(&dir, &[62;32]), &duplicate).unwrap();
+            assert!(recover(&dir, p1, &key.verifying_key()).is_err());
             fs::remove_dir_all(dir).unwrap();
         }
 
