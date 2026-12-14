@@ -454,3 +454,6 @@ The read-only pool proposal builder aggregates already-reconciled, unique utilit
 The new `src/dividend_registry.rs` constructs observation-only equal-dividend batches from opaque 32-byte pseudonymous beneficiary tags and externally supplied affirmative eligibility attestations. It rejects duplicate or zero tags, missing human authorization, underfunded protected reserves and distributions beyond the authorization ceiling. It emits a population-sensitive SHA-256 commitment without returning individual tags. No personally identifying details or payment credentials are requested; no payment is executed.
 
 [HEGEMON-UBI-005 chamber](hegemon-ubi-005.html) · [Rust implementation](src/dividend_registry.rs)
+
+
+[HEGEMON-UBI-005 qualification boundary](HEGEMON-UBI-005-QUALIFICATION.md)
