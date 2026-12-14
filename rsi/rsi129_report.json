@@ -1,0 +1,1 @@
+{"checks": 27, "results": {"HOLD_INCOMPLETE": 4, "HOLD_NOT_NEEDED": 1, "HOLD_NO_PIN": 1, "HOLD_STALE_PIN": 1, "QUALIFIED": 4, "REJECT_COMMITMENT": 4, "RETAINED": 8, "True": 4}}
