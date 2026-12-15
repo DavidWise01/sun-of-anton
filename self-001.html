@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Anton SELF-001</title><style>body{background:#f5f1e7;color:#172525;font:18px system-ui;max-width:760px;margin:3rem auto;padding:1rem}pre{background:#172525;color:#83e4cb;padding:2rem}</style><h1>SELF-001 · Constitutional geometry</h1><svg viewBox="0 0 300 300" width="100%" style="max-width:420px"><ellipse cx="150" cy="150" rx="140" ry="90" fill="none" stroke="#9479ce" stroke-width="2"/><ellipse cx="150" cy="150" rx="140" ry="45" fill="none" stroke="#9479ce"/><rect x="75" y="75" width="150" height="150" fill="none" stroke="#399b91" stroke-width="2"/><circle cx="150" cy="150" r="45" fill="none" stroke="#d89b35" stroke-width="2"/><circle cx="150" cy="150" r="5"/><text x="160" y="145">0</text></svg><p>Brace i, box id, toroid sid: independent local states, shared reference. Proposed A.I.O.N. policy: refusal dominates; engagement requires unanimous consent and each local elapsed interval at least 2000 ms. Otherwise HOLD.</p><pre>from itertools import product
+n=0;c={}
+for votes in product(('ENGAGE','REFUSE','HOLD'),repeat=3):
+ for elapsed in product((0,1999,2000,2001),repeat=3):
+  r='REFUSE' if 'REFUSE' in votes else 'ENGAGE' if all(v=='ENGAGE' for v in votes) and min(elapsed)>=2000 else 'HOLD'
+  assert (r=='ENGAGE')==(votes==('ENGAGE',)*3 and min(elapsed)>=2000);n+=1
+  assert 'REFUSE' not in votes or r=='REFUSE';n+=1
+  c[r]=c.get(r,0)+1
+print(n,c)</pre><p>Actual local output: 3456 assertions; HOLD 504, ENGAGE 8, REFUSE 1216. Synthetic timing inputs only; no runtime isolation, clock authentication, or existing Anton integration established. External finality HOLD.</p></html>
