@@ -28,3 +28,6 @@ These are source-level test additions. Native Cargo and the full repository qual
 
 ## Temporal ordering
 Reviewer receipt and witness acknowledgement appends must advance strictly beyond the latest signed key-registry event tick. This prevents a newly written action from backdating itself before a later enrollment or revocation. Historical verification uses the key state effective at the receipt's own tick, rather than current active status.
+
+## R2 retest corrections (2026-12-14)
+The first R2 full native run compiled the new modules and executed 311 tests: 309 passed and 2 failed. One failure was a resource-account test fixture with a starting donor balance above its declared capacity; its donor capacity is corrected to make the fixture valid. The other was a SPARK pre-enrollment test passing an old registry pin while expecting only a time-order rejection; the test now passes the current registry pin while attempting a review tick before enrollment. Both changes are source/test corrections and require another full Cargo run.
