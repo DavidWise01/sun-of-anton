@@ -14,7 +14,7 @@ assert(rust.includes('verify_quorum('));
 assert(rust.includes('all_three_ledgers_reconciled: true'));
 assert(rust.includes('cross_session_recovery_verified: false'));
 assert(rust.includes('finality_verified: false'));
-assert(rust.includes('pub mod spark_finality;'));
+assert(lib.includes('pub mod spark_finality;'));
 assert(custody.includes('pub fn observe_with_registry('));
 assert(custody.includes('pub fn recover_with_registry('));
 assert(authority.includes('pub fn observe_registry('));
