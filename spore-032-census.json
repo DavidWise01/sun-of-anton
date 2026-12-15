@@ -27,5 +27,24 @@
   "founder_authority_overridden": 0,
   "votes_modified_by_recommendation": 0,
   "duplicate_evaluations_admitted": 0,
-  "native_rust_execution": "unverified"
+  "native_rust_execution": "unverified",
+  "vote_fixture": "balanced four-case schedule: support majority with conflict/abstention; split vote with abstention; unanimous support; unanimous opposition",
+  "expected_recommendation_counts": {
+    "majority": {
+      "support": 200,
+      "oppose": 100,
+      "no_recommendation": 100
+    },
+    "unanimity": {
+      "support": 100,
+      "oppose": 100,
+      "no_recommendation": 200
+    },
+    "conflict_abstention": {
+      "support": 100,
+      "oppose": 100,
+      "no_recommendation": 200
+    }
+  },
+  "meaningful_outcome_coverage": true
 }

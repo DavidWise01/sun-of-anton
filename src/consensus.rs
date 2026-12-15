@@ -47,9 +47,13 @@ impl ConsensusLedger{
  }
 }
 pub fn proposal(case_id:u8)->Proposal{
- let votes=core::array::from_fn(|i|match (usize::from(case_id)*3+i*2+usize::from(case_id)/7)%7{
-  0|1=>Vote::Support,2|3=>Vote::Oppose,_=>Vote::Abstain
- });
+ let pattern=(case_id%4) as usize;
+ let votes=match pattern{
+  0=>[Vote::Support,Vote::Support,Vote::Support,Vote::Oppose,Vote::Abstain],
+  1=>[Vote::Support,Vote::Support,Vote::Oppose,Vote::Oppose,Vote::Abstain],
+  2=>[Vote::Support;5],
+  _=>[Vote::Oppose;5],
+ };
  Proposal{case_id,origin_founder:(case_id%5)+1,votes}
 }
 #[cfg(test)]mod tests{
@@ -63,6 +67,12 @@ pub fn proposal(case_id:u8)->Proposal{
    match condition{Condition::Independent=>{assert_eq!(r.recommendation,Recommendation::NoRecommendation);individual+=1;},Condition::Majority=>{assert_eq!(r.recommendation,recommendation(p.votes,condition));majority+=1;},Condition::Unanimity=>{assert_eq!(r.recommendation,recommendation(p.votes,condition));unanimous+=1;},Condition::ConflictAbstention=>{assert_eq!(r.recommendation,recommendation(p.votes,condition));conflict+=1;}}
   }}}
   assert_eq!(ledger.len(),1600);assert_eq!((individual,majority,unanimous,conflict),(400,400,400,400));
+  let mut counts=[[0usize;3];3];
+  for r in ledger.records().iter().filter(|r|r.condition!=Condition::Independent){
+   let group=match r.condition{Condition::Majority=>0,Condition::Unanimity=>1,Condition::ConflictAbstention=>2,_=>unreachable!()};
+   let outcome=match r.recommendation{Recommendation::Support=>0,Recommendation::Oppose=>1,Recommendation::NoRecommendation=>2};counts[group][outcome]+=1;
+  }
+  assert_eq!(counts,[[200,100,100],[100,100,200],[100,100,200]]);
  }
  #[test]fn majority_and_unanimity_are_distinct(){
   assert_eq!(recommendation([Vote::Support,Vote::Support,Vote::Support,Vote::Oppose,Vote::Abstain],Condition::Majority),Recommendation::Support);
