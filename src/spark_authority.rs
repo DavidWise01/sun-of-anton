@@ -102,6 +102,14 @@ pub mod persistent {
         Ok(read_events(root,authority)?.last().map(|(_,event)|event.tick).unwrap_or(0))
     }
 
+    /// Exact signed registry high-water effective at a logical event tick.
+    pub fn pin_at_tick(root:&Path,authority:&VerifyingKey,tick:u64)->io::Result<Pin>{
+        if tick==0{return Ok(Pin{count:0,head:[0;32]})}
+        let events=read_events(root,authority)?;
+        let count=events.iter().take_while(|(_,event)|event.tick<=tick).count();
+        Ok(Pin{count,head:if count==0{[0;32]}else{digest(&events[count-1].0)}})
+    }
+
     /// Historical role lookup: a key is active at tick T when its latest
     /// signed lifecycle event at or before T is Enroll. Later revocation does
     /// not rewrite the historical validity of earlier signed receipts.
