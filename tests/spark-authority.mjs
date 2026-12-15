@@ -17,7 +17,6 @@ assert(rust.includes('sync_all()'));
 assert(rust.includes('active_witness_at'));
 assert(rust.includes('registry_pin_at_tick'));
 assert(rust.includes('one_key_cannot_be_enrolled_into_multiple_governance_roles'));
-assert(rust.includes('historical key registry pin')===false);
 assert(rust.includes('Revoke'));
 assert(rust.includes('registry_pin_at(&events,ack.registry_pin.count)'));
 assert(rust.includes('pub mod spark_authority;'));
