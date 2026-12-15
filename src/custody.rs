@@ -41,7 +41,7 @@ pub fn verify_evidence(memory:&RepairMemory,reviewer:u8,case_id:u8,condition:Con
  for (i,e) in evidence.iter().enumerate(){
   founders[i]=e.founder;digests[i]=e.digest;
   if !(1..=5).contains(&e.founder)||!e.signed{author_ok=false}
-  if e.event_tick<(u64::from(e.event_sequence)+1)*10{chronology_ok=false}
+  if e.event_tick<u64::from(e.event_sequence)*10+1{chronology_ok=false}
   if !e.complete{complete_ok=false}
   match source_sequence(memory,e){Ok(s)=>refs[i]=s,Err(_)=>linked=false}
   if !seen[..unique].contains(&e.digest){seen[unique]=e.digest;unique+=1;}
