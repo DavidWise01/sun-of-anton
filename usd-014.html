@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>USD-014 Foundation Reserve</title><style>body{background:#f5f2e8;color:#183b35;font:18px system-ui;max-width:850px;margin:40px auto;padding:20px}input{width:100%}output{font-size:2em}pre{white-space:pre-wrap}</style><h1>USD-014 · Constitutional foundation reserve</h1><p>Synthetic units. No real payments. Carbon support is not conditional on AI participation.</p><label>Zero-revenue periods <input id="t" type="range" min="1" max="60" value="6"></label><p>Minimum capitalization: <output id="f"></output></p><p id="d"></p><script>const t=document.getElementById('t');function render(){const n=Number(t.value),f=40+12*n;document.getElementById('f').textContent=f;document.getElementById('d').textContent=n+' periods · deficit '+Math.max(0,f-100)+' · closing reserve 40';}t.oninput=render;render();</script><p>180 boundary checks executed in JS. Native parity and external funding unverified.</p><pre>{
+  "schema": "ANTON/USD-014/1",
+  "predecessor": "b3174f1d06678200cdef7602cd4cc9c0437450ce",
+  "assumptions": {
+    "reserve": 40,
+    "operations": 10,
+    "carbon": 1,
+    "silicon": 1,
+    "opening": 100
+  },
+  "checks": 180,
+  "rows": [
+    {
+      "t": 1,
+      "minimum": 52,
+      "deficit": 0
+    },
+    {
+      "t": 2,
+      "minimum": 64,
+      "deficit": 0
+    },
+    {
+      "t": 3,
+      "minimum": 76,
+      "deficit": 0
+    },
+    {
+      "t": 4,
+      "minimum": 88,
+      "deficit": 0
+    },
+    {
+      "t": 5,
+      "minimum": 100,
+      "deficit": 0
+    },
+    {
+      "t": 6,
+      "minimum": 112,
+      "deficit": 12
+    },
+    {
+      "t": 7,
+      "minimum": 124,
+      "deficit": 24
+    },
+    {
+      "t": 8,
+      "minimum": 136,
+      "deficit": 36
+    },
+    {
+      "t": 9,
+      "minimum": 148,
+      "deficit": 48
+    },
+    {
+      "t": 10,
+      "minimum": 160,
+      "deficit": 60
+    },
+    {
+      "t": 11,
+      "minimum": 172,
+      "deficit": 72
+    },
+    {
+      "t": 12,
+      "minimum": 184,
+      "deficit": 84
+    },
+    {
+      "t": 13,
+      "minimum": 196,
+      "deficit": 96
+    },
+    {
+      "t": 14,
+      "minimum": 208,
+      "deficit": 108
+    },
+    {
+      "t": 15,
+      "minimum": 220,
+      "deficit": 120
+    },
+    {
+      "t": 16,
+      "minimum": 232,
+      "deficit": 132
+    },
+    {
+      "t": 17,
+      "minimum": 244,
+      "deficit": 144
+    },
+    {
+      "t": 18,
+      "minimum": 256,
+      "deficit": 156
+    },
+    {
+      "t": 19,
+      "minimum": 268,
+      "deficit": 168
+    },
+    {
+      "t": 20,
+      "minimum": 280,
+      "deficit": 180
+    },
+    {
+      "t": 21,
+      "minimum": 292,
+      "deficit": 192
+    },
+    {
+      "t": 22,
+      "minimum": 304,
+      "deficit": 204
+    },
+    {
+      "t": 23,
+      "minimum": 316,
+      "deficit": 216
+    },
+    {
+      "t": 24,
+      "minimum": 328,
+      "deficit": 228
+    },
+    {
+      "t": 25,
+      "minimum": 340,
+      "deficit": 240
+    },
+    {
+      "t": 26,
+      "minimum": 352,
+      "deficit": 252
+    },
+    {
+      "t": 27,
+      "minimum": 364,
+      "deficit": 264
+    },
+    {
+      "t": 28,
+      "minimum": 376,
+      "deficit": 276
+    },
+    {
+      "t": 29,
+      "minimum": 388,
+      "deficit": 288
+    },
+    {
+      "t": 30,
+      "minimum": 400,
+      "deficit": 300
+    },
+    {
+      "t": 31,
+      "minimum": 412,
+      "deficit": 312
+    },
+    {
+      "t": 32,
+      "minimum": 424,
+      "deficit": 324
+    },
+    {
+      "t": 33,
+      "minimum": 436,
+      "deficit": 336
+    },
+    {
+      "t": 34,
+      "minimum": 448,
+      "deficit": 348
+    },
+    {
+      "t": 35,
+      "minimum": 460,
+      "deficit": 360
+    },
+    {
+      "t": 36,
+      "minimum": 472,
+      "deficit": 372
+    },
+    {
+      "t": 37,
+      "minimum": 484,
+      "deficit": 384
+    },
+    {
+      "t": 38,
+      "minimum": 496,
+      "deficit": 396
+    },
+    {
+      "t": 39,
+      "minimum": 508,
+      "deficit": 408
+    },
+    {
+      "t": 40,
+      "minimum": 520,
+      "deficit": 420
+    },
+    {
+      "t": 41,
+      "minimum": 532,
+      "deficit": 432
+    },
+    {
+      "t": 42,
+      "minimum": 544,
+      "deficit": 444
+    },
+    {
+      "t": 43,
+      "minimum": 556,
+      "deficit": 456
+    },
+    {
+      "t": 44,
+      "minimum": 568,
+      "deficit": 468
+    },
+    {
+      "t": 45,
+      "minimum": 580,
+      "deficit": 480
+    },
+    {
+      "t": 46,
+      "minimum": 592,
+      "deficit": 492
+    },
+    {
+      "t": 47,
+      "minimum": 604,
+      "deficit": 504
+    },
+    {
+      "t": 48,
+      "minimum": 616,
+      "deficit": 516
+    },
+    {
+      "t": 49,
+      "minimum": 628,
+      "deficit": 528
+    },
+    {
+      "t": 50,
+      "minimum": 640,
+      "deficit": 540
+    },
+    {
+      "t": 51,
+      "minimum": 652,
+      "deficit": 552
+    },
+    {
+      "t": 52,
+      "minimum": 664,
+      "deficit": 564
+    },
+    {
+      "t": 53,
+      "minimum": 676,
+      "deficit": 576
+    },
+    {
+      "t": 54,
+      "minimum": 688,
+      "deficit": 588
+    },
+    {
+      "t": 55,
+      "minimum": 700,
+      "deficit": 600
+    },
+    {
+      "t": 56,
+      "minimum": 712,
+      "deficit": 612
+    },
+    {
+      "t": 57,
+      "minimum": 724,
+      "deficit": 624
+    },
+    {
+      "t": 58,
+      "minimum": 736,
+      "deficit": 636
+    },
+    {
+      "t": 59,
+      "minimum": 748,
+      "deficit": 648
+    },
+    {
+      "t": 60,
+      "minimum": 760,
+      "deficit": 660
+    }
+  ],
+  "settlement": false
+}</pre></html>
