@@ -221,6 +221,23 @@ pub mod persistent {
             assert!(append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[6;32],40,&r1).is_err());
             fs::remove_dir_all(keys.parent().unwrap()).unwrap();
         }
+        #[test]fn historical_retainer_ack_survives_revocation_but_new_ack_is_rejected(){
+            let (keys,log,root,r1,r2,rp)=setup();
+            let review=CustodyPin{count:5,head:[5;32]};
+            let witness=AuthorityPin{count:2,head:[6;32]};
+            let p=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
+            let (p1,_)=append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[8;32],30,&r1).unwrap();
+            let current=crate::spark_authority::persistent::append_key_event(
+                &keys,rp,crate::spark_authority::persistent::Action::Revoke,
+                Role::Retainer,&r1.verifying_key(),40,&root
+            ).unwrap();
+            assert_eq!(observe(&log,&keys,&root.verifying_key(),current).unwrap(),p1);
+            assert!(append(&log,&keys,&root.verifying_key(),p1,review,current,witness,[9;32],50,&r1).is_err());
+            let (p2,_)=append(&log,&keys,&root.verifying_key(),p1,review,current,witness,[10;32],50,&r2).unwrap();
+            assert_eq!(p2.count,2);
+            fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+
         #[test]fn detects_record_and_challenge_marker_mutation(){
             let (keys,log,root,r1,_r2,rp)=setup();let review=CustodyPin{count:1,head:[1;32]};let witness=AuthorityPin{count:1,head:[2;32]};
             let p=observe(&log,&keys,&root.verifying_key(),rp).unwrap();append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[7;32],30,&r1).unwrap();
