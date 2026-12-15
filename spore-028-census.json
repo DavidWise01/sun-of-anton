@@ -1,0 +1,33 @@
+{
+  "phase": "SPORE-028 · Structural damage and regeneration",
+  "founders": 5,
+  "scenarios_per_founder": 80,
+  "scenario_count": 400,
+  "stages": [
+    "intact",
+    "damaged",
+    "regenerated"
+  ],
+  "stage_observations": 1200,
+  "baseline": {
+    "nodes": 13,
+    "segments": 12,
+    "components": 1,
+    "root_reachable": 13
+  },
+  "damage": {
+    "segments_removed_per_case": 1,
+    "nodes_preserved": 13,
+    "segments": 11,
+    "components": 2,
+    "root_reachable_less_than_13": 400
+  },
+  "regeneration": {
+    "original_segment_restored": true,
+    "final_topology_equals_intact": true,
+    "identity_and_birth_tick_preserved": true
+  },
+  "cross_network_fusion": "not used",
+  "biological_status": "symbolic graph experiment, not a biological simulation",
+  "native_rust_execution": "unverified"
+}
