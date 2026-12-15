@@ -220,11 +220,7 @@ pub mod persistent {
             return Ok(retained)
         }
         let recovered=observe(root,registry_root,root_authority,current_registry_pin)?;
-        if recovered.count!=retained.count+usize::from(entries.len()==retained.count+1 || recovered.count==retained.count+1){
-            // The count is bounded above by the retained pin plus one. This
-            // guard keeps an unexpected second successor from being accepted.
-            if recovered.count>retained.count+1{return Err(invalid())}
-        }
+        if recovered.count<retained.count||recovered.count>retained.count+1{return Err(invalid())}
         Ok(recovered)
     }
 
