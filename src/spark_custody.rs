@@ -578,11 +578,14 @@ pub mod persistent {
             let mut rp=observe_registry(&registry,&root.verifying_key()).unwrap().pin;
             rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&first.verifying_key(),10,&root).unwrap();
             rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&second.verifying_key(),20,&root).unwrap();
+            let old_registry_pin=rp;
             let p0=initialize(&journal).unwrap();
-            let (p1,_)=append_with_registry(&journal,&registry,p0,[1;32],[11;32],rp,Decision::Advance,1,15,&first,&root.verifying_key()).unwrap();
+            let (p1,first_receipt)=append_with_registry(&journal,&registry,p0,[1;32],[11;32],rp,Decision::Advance,1,15,&first,&root.verifying_key()).unwrap();
             rp=append_key_event(&registry,rp,Action::Revoke,Role::Reviewer,&first.verifying_key(),30,&root).unwrap();
             let (p2,_)=append_with_registry(&journal,&registry,p1,[2;32],[12;32],rp,Decision::Defer,2,35,&second,&root.verifying_key()).unwrap();
             assert_eq!(p2.count,2);
+            assert!(verify_receipt_with_registry(&first_receipt,&registry,&root.verifying_key(),rp));
+            assert!(observe_with_registry(&journal,&registry,&root.verifying_key(),old_registry_pin).is_err());
             assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key(),rp).unwrap(),p2);
             assert!(append_with_registry(&journal,&registry,p2,[3;32],[13;32],rp,Decision::Advance,1,40,&first,&root.verifying_key()).is_err());
             assert_eq!(recover_with_registry(&journal,&registry,p2,rp,&root.verifying_key()).unwrap(),p2);
