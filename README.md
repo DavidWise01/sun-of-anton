@@ -558,3 +558,7 @@ R6 specifies canonical four-ledger archive export, trusted archive digest verifi
 
 ### USD-002 — Temporal revenue reconciliation
 [Specification](USD-002.md) · [Chamber](usd-002.html) · `src/symbiotic_ledger.rs`. In-memory proposals only.
+
+
+### USD-003 — Checkpoint reconstruction
+[Specification](USD-003.md) · [Chamber](usd-003.html) · Native `src/symbiotic_recovery.rs`. Observation only; durable custody HOLD.

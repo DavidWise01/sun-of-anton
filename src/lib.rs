@@ -6562,3 +6562,6 @@ pub mod symbiotic_dividend;
 
 
 pub mod symbiotic_ledger;
+
+
+pub mod symbiotic_recovery;
