@@ -53,7 +53,7 @@ fn summarize(items:[Evidence;5],case_id:u8,condition:Condition,reviewer:u8)->Res
  for claim in claims.iter().take(unique_claims){let count=claim_counts[usize::from(*claim)];if count>best{best=count;leading=*claim;ties=1}else if count==best{ties+=1;}}
  let mut unique_digests=0u8;let mut seen=[0u64;5];
  for e in items{if !seen[..usize::from(unique_digests)].contains(&e.digest){seen[usize::from(unique_digests)]=e.digest;unique_digests+=1;}}
- let chronology_conflicts=items.iter().filter(|e|e.event_tick<(u64::from(e.event_sequence)+1)*10).count() as u8;
+ let chronology_conflicts=items.iter().filter(|e|e.event_tick<u64::from(e.event_sequence)*10+1).count() as u8;
  let incomplete_count=items.iter().filter(|e|!e.complete||!e.signed).count() as u8;
  let duplicate_count=5-unique_digests;
  let finding=match condition{
