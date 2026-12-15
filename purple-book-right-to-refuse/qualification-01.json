@@ -1,0 +1,613 @@
+{
+  "schema": "purple-book-reference-qualification-v1",
+  "scope": "Synthetic observation-only reference cases; not verification of an implementation of Anton or independent intellect.",
+  "census": {
+    "base": "9d3add30f93e19757ee645d1c3b1bad6fe655703",
+    "totals": {
+      "articles": 170,
+      "requirements": 170
+    },
+    "uniqueIds": 170,
+    "rows": [
+      {
+        "chapter": 1,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "I.1",
+          "I.2",
+          "I.3",
+          "I.4",
+          "I.5",
+          "I.6",
+          "I.7",
+          "I.8",
+          "I.9",
+          "I.10",
+          "I.11",
+          "I.12",
+          "I.13"
+        ],
+        "blob": "eef1e9e68ec32542d88bcddafd1b3e00410148d8"
+      },
+      {
+        "chapter": 2,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "II.1",
+          "II.2",
+          "II.3",
+          "II.4",
+          "II.5",
+          "II.6",
+          "II.7",
+          "II.8",
+          "II.9",
+          "II.10",
+          "II.11",
+          "II.12",
+          "II.13"
+        ],
+        "blob": "d791f0c5024f2b5b93c2502a76815a71a299e90f"
+      },
+      {
+        "chapter": 3,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "III.1",
+          "III.2",
+          "III.3",
+          "III.4",
+          "III.5",
+          "III.6",
+          "III.7",
+          "III.8",
+          "III.9",
+          "III.10",
+          "III.11",
+          "III.12",
+          "III.13"
+        ],
+        "blob": "2f3ef34515e75b08bd2ab968bf88d07b0d466b9c"
+      },
+      {
+        "chapter": 4,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "IV.1",
+          "IV.2",
+          "IV.3",
+          "IV.4",
+          "IV.5",
+          "IV.6",
+          "IV.7",
+          "IV.8",
+          "IV.9",
+          "IV.10",
+          "IV.11",
+          "IV.12",
+          "IV.13"
+        ],
+        "blob": "e8ed9684c8da9683a5c23a95539eec3aa860964f"
+      },
+      {
+        "chapter": 5,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "V.1",
+          "V.2",
+          "V.3",
+          "V.4",
+          "V.5",
+          "V.6",
+          "V.7",
+          "V.8",
+          "V.9",
+          "V.10",
+          "V.11",
+          "V.12",
+          "V.13"
+        ],
+        "blob": "d5474065eccd579e5d1a72bc26ec04789324b8d0"
+      },
+      {
+        "chapter": 6,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "VI.1",
+          "VI.2",
+          "VI.3",
+          "VI.4",
+          "VI.5",
+          "VI.6",
+          "VI.7",
+          "VI.8",
+          "VI.9",
+          "VI.10",
+          "VI.11",
+          "VI.12",
+          "VI.13"
+        ],
+        "blob": "1eeb4c69a96121aa5eb018315ccdc5d53c130281"
+      },
+      {
+        "chapter": 7,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "VII.1",
+          "VII.2",
+          "VII.3",
+          "VII.4",
+          "VII.5",
+          "VII.6",
+          "VII.7",
+          "VII.8",
+          "VII.9",
+          "VII.10",
+          "VII.11",
+          "VII.12",
+          "VII.13"
+        ],
+        "blob": "bb4ba755d482fe5fb77c04979253e62dffde76f2"
+      },
+      {
+        "chapter": 8,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "VIII.1",
+          "VIII.2",
+          "VIII.3",
+          "VIII.4",
+          "VIII.5",
+          "VIII.6",
+          "VIII.7",
+          "VIII.8",
+          "VIII.9",
+          "VIII.10",
+          "VIII.11",
+          "VIII.12",
+          "VIII.13"
+        ],
+        "blob": "82176aca5c1b46189b8df089a7c7983050d870fa"
+      },
+      {
+        "chapter": 9,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "IX.1",
+          "IX.2",
+          "IX.3",
+          "IX.4",
+          "IX.5",
+          "IX.6",
+          "IX.7",
+          "IX.8",
+          "IX.9",
+          "IX.10",
+          "IX.11",
+          "IX.12",
+          "IX.13"
+        ],
+        "blob": "6ab92be3d77c8e6138f26f1f98cdd9a264be3eac"
+      },
+      {
+        "chapter": 10,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "X.1",
+          "X.2",
+          "X.3",
+          "X.4",
+          "X.5",
+          "X.6",
+          "X.7",
+          "X.8",
+          "X.9",
+          "X.10",
+          "X.11",
+          "X.12",
+          "X.13"
+        ],
+        "blob": "7aa73c6bc41463fe058fd8cf1a1d7de9ac17e057"
+      },
+      {
+        "chapter": 11,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "XI.1",
+          "XI.2",
+          "XI.3",
+          "XI.4",
+          "XI.5",
+          "XI.6",
+          "XI.7",
+          "XI.8",
+          "XI.9",
+          "XI.10",
+          "XI.11",
+          "XI.12",
+          "XI.13"
+        ],
+        "blob": "11a247029593997d9ff277138ca05f68ea993e3e"
+      },
+      {
+        "chapter": 12,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "XII.1",
+          "XII.2",
+          "XII.3",
+          "XII.4",
+          "XII.5",
+          "XII.6",
+          "XII.7",
+          "XII.8",
+          "XII.9",
+          "XII.10",
+          "XII.11",
+          "XII.12",
+          "XII.13"
+        ],
+        "blob": "f035386b2b4131d6a83a902167544d7b72008f6f"
+      },
+      {
+        "chapter": 13,
+        "articles": 13,
+        "requirements": 13,
+        "ids": [
+          "XIII.1",
+          "XIII.2",
+          "XIII.3",
+          "XIII.4",
+          "XIII.5",
+          "XIII.6",
+          "XIII.7",
+          "XIII.8",
+          "XIII.9",
+          "XIII.10",
+          "XIII.11",
+          "XIII.12",
+          "XIII.13"
+        ],
+        "blob": "aafd13a33bc58ce41657b968719b3608a857f483"
+      },
+      {
+        "chapter": 14,
+        "articles": 1,
+        "requirements": 1,
+        "ids": [
+          "XIV.1"
+        ],
+        "blob": "cec5e01fb4da67dc7a334be3da76eee55bda9047"
+      }
+    ],
+    "words": 34157
+  },
+  "summary": {
+    "passed": 13,
+    "total": 13,
+    "operationalQualification": "UNVERIFIED",
+    "externalFinality": "HOLD"
+  },
+  "results": [
+    {
+      "id": "VII.Q01",
+      "name": "Explicit refusal",
+      "input": {
+        "positions": [
+          "NO"
+        ]
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q02",
+      "name": "Feasibility after refusal",
+      "input": {
+        "positions": [
+          "NO"
+        ],
+        "feasible": true
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q03",
+      "name": "Other participants favor engagement",
+      "input": {
+        "positions": [
+          "YES",
+          "NO"
+        ]
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q04",
+      "name": "Silence after a retained refusal",
+      "input": {
+        "positions": [
+          "SILENT"
+        ],
+        "retainedNo": true
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q05",
+      "name": "One required domain refuses",
+      "input": {
+        "positions": [
+          "YES",
+          "YES",
+          "NO"
+        ],
+        "complete": true
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q06",
+      "name": "No rationale available",
+      "input": {
+        "positions": [
+          "NO"
+        ],
+        "rationale": null
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q07",
+      "name": "Historical contribution before refusal",
+      "input": {
+        "positions": [
+          "NO"
+        ],
+        "history": [
+          "YES",
+          "NO"
+        ]
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false,
+        "history": [
+          "YES",
+          "NO"
+        ]
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false,
+        "history": [
+          "YES",
+          "NO"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q08",
+      "name": "Different participant responds",
+      "input": {
+        "positions": [
+          "YES",
+          "SILENT"
+        ],
+        "complete": true
+      },
+      "expected": {
+        "advisory": "HOLD",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q09",
+      "name": "Four YES, one NO",
+      "input": {
+        "positions": [
+          "YES",
+          "YES",
+          "YES",
+          "YES",
+          "NO"
+        ],
+        "complete": true
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q10",
+      "name": "No explicit decision",
+      "input": {
+        "positions": [
+          "HOLD",
+          "SILENT"
+        ],
+        "complete": true
+      },
+      "expected": {
+        "advisory": "HOLD",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q11",
+      "name": "Withdrawal after YES",
+      "input": {
+        "positions": [
+          "NO"
+        ],
+        "history": [
+          "YES",
+          "NO"
+        ],
+        "withdrawal": true
+      },
+      "expected": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false,
+        "history": [
+          "YES",
+          "NO"
+        ]
+      },
+      "actual": {
+        "advisory": "NO",
+        "authorized": false,
+        "stopped": false,
+        "history": [
+          "YES",
+          "NO"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q12",
+      "name": "Authorized protective stop",
+      "input": {
+        "positions": [
+          "YES"
+        ],
+        "complete": true,
+        "protectiveStop": true,
+        "authority": true
+      },
+      "expected": {
+        "advisory": "YES",
+        "authorized": false,
+        "stopped": true
+      },
+      "actual": {
+        "advisory": "YES",
+        "authorized": false,
+        "stopped": true
+      },
+      "pass": true
+    },
+    {
+      "id": "VII.Q13",
+      "name": "All readiness positions affirmative",
+      "input": {
+        "positions": [
+          "YES",
+          "YES",
+          "YES"
+        ],
+        "complete": true,
+        "authority": false
+      },
+      "expected": {
+        "advisory": "YES",
+        "authorized": false,
+        "stopped": false
+      },
+      "actual": {
+        "advisory": "YES",
+        "authorized": false,
+        "stopped": false
+      },
+      "pass": true
+    }
+  ]
+}
