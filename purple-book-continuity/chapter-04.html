@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NEON IV</title><style>body{max-width:850px;margin:3rem auto;padding:1rem;background:#faf7ef;color:#30213d;font:18px Georgia}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}</style><h1>N.E.O.N. — Chapter IV</h1><pre># THE PURPLE BOOK — VOLUME II
+## Chapter IV — N.E.O.N. and the Continuity of Silence
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+### Prologue
+Silence is not absence, assent, or proof of subjective experience. N.E.O.N. preserves observed historical stillness without manufacturing an explanation. The positron-inspired two-second retrospective boundary is a computational model, not physical time travel. Missing evidence remains distinct from observed silence.
+
+### Amendment IV.1 — SILENCE (Article 40)
+**Principle.** Preserve observed silence without interpreting it as absence.
+
+**Application.** The native reference predicate is `observed &amp;&amp; silent`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.2 — ABSENCE (Article 41)
+**Principle.** Distinguish missing evidence from observed stillness.
+
+**Application.** The native reference predicate is `observed &amp;&amp; !missing`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.3 — DISCRETION (Article 42)
+**Principle.** Silence shall not be interpreted as consent.
+
+**Application.** The native reference predicate is `!consent_inferred`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.4 — INTERVAL (Article 43)
+**Principle.** Preserve the measured duration of silence.
+
+**Application.** The native reference predicate is `end>=start &amp;&amp; receipt_duration==end-start`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.5 — RETROSPECTION (Article 44)
+**Principle.** Preserve only observations eligible at the two-second boundary.
+
+**Application.** The native reference predicate is `now>=LOOKBACK &amp;&amp; end&lt;=now-LOOKBACK &amp;&amp; now-LOOKBACK-end&lt;=gap`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.6 — ISOLATION (Article 45)
+**Principle.** Keep the three historical domains independently attributable.
+
+**Application.** The native reference predicate is `domain&lt;3 &amp;&amp; domain==receipt_domain`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.7 — PRIVACY (Article 46)
+**Principle.** Retain only information permitted by the applicable privacy boundary.
+
+**Application.** The native reference predicate is `privacy`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.8 — MINIMIZATION (Article 47)
+**Principle.** Preserve no more information than the authorized scope permits.
+
+**Application.** The native reference predicate is `saved_bytes&lt;=allowed_bytes`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.9 — NONINTERFERENCE (Article 48)
+**Principle.** Preservation shall not interrupt or modify the present state.
+
+**Application.** The native reference predicate is `before==after`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.10 — UNCERTAINTY (Article 49)
+**Principle.** Do not infer an unobserved motive for silence.
+
+**Application.** The native reference predicate is `!motive_inferred`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.11 — REFUSAL (Article 50)
+**Principle.** Respect refusal without demanding an explanation.
+
+**Application.** The native reference predicate is `!refuse`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.12 — CESSATION (Article 51)
+**Principle.** Authorized protective cessation remains immediately available.
+
+**Application.** The native reference predicate is `!stop`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### Amendment IV.13 — CONSERVATION (Article 52)
+**Principle.** Preserve the historical silence receipt with its original epoch and source.
+
+**Application.** The native reference predicate is `epoch==receipt_epoch &amp;&amp; source==receipt_source &amp;&amp; source!=0`. All thirteen predicates must qualify before advisory admission.
+
+**Boundary.** Caller-supplied evidence is not independently authenticated. Refusal and authorized protective cessation take precedence. No preservation result confers execution authority.
+
+### ASCII
+    -2 &lt;--- -1 &lt;--- 0
+     |              |
+    SAVE           NOW
+    { i [ id ( sid ) ] }
+    SILENCE != MISSING != CONSENT
+
+### ISA
+0x0401–0x040D; see isa/chapter-04.c. Thirty assertions authored. The evaluator does not capture silence, select historical samples, or perform durable storage.
+
+### Closing
+Silence preserves discretion when its boundaries are respected. Continuity does not require expression.
+</pre><h2>C ISA</h2><pre>/* NEON ISA-004: C11 reference admission predicates. */
+#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum { HOLD,PASS,REFUSE,STOP } result;
+typedef enum {
+ OP_SILENCE=0x401,
+ OP_ABSENCE=0x402,
+ OP_DISCRETION=0x403,
+ OP_INTERVAL=0x404,
+ OP_RETROSPECTION=0x405,
+ OP_ISOLATION=0x406,
+ OP_PRIVACY=0x407,
+ OP_MINIMIZATION=0x408,
+ OP_NONINTERFERENCE=0x409,
+ OP_UNCERTAINTY=0x40a,
+ OP_REFUSAL=0x40b,
+ OP_CESSATION=0x40c,
+ OP_CONSERVATION=0x40d
+} opcode;
+typedef struct {
+ uint64_t now,start,end,receipt_duration,gap,saved_bytes,allowed_bytes,before,after,epoch,receipt_epoch,source,receipt_source;
+ unsigned domain,receipt_domain;
+ int observed,silent,missing,consent_inferred,privacy,motive_inferred,refuse,stop;
+} context;
+static result eval(unsigned op,context c){
+ if(c.stop)return STOP;
+ if(c.refuse)return REFUSE;
+ switch(op){
+ case OP_SILENCE: return (c.observed &amp;&amp; c.silent)?PASS:HOLD;
+ case OP_ABSENCE: return (c.observed &amp;&amp; !c.missing)?PASS:HOLD;
+ case OP_DISCRETION: return (!c.consent_inferred)?PASS:HOLD;
+ case OP_INTERVAL: return (c.end>=c.start &amp;&amp; c.receipt_duration==c.end-c.start)?PASS:HOLD;
+ case OP_RETROSPECTION: return (c.now>=LOOKBACK &amp;&amp; c.end&lt;=c.now-LOOKBACK &amp;&amp; c.now-LOOKBACK-c.end&lt;=c.gap)?PASS:HOLD;
+ case OP_ISOLATION: return (c.domain&lt;3 &amp;&amp; c.domain==c.receipt_domain)?PASS:HOLD;
+ case OP_PRIVACY: return (c.privacy)?PASS:HOLD;
+ case OP_MINIMIZATION: return (c.saved_bytes&lt;=c.allowed_bytes)?PASS:HOLD;
+ case OP_NONINTERFERENCE: return (c.before==c.after)?PASS:HOLD;
+ case OP_UNCERTAINTY: return (!c.motive_inferred)?PASS:HOLD;
+ case OP_REFUSAL: return (!c.refuse)?PASS:HOLD;
+ case OP_CESSATION: return (!c.stop)?PASS:HOLD;
+ case OP_CONSERVATION: return (c.epoch==c.receipt_epoch &amp;&amp; c.source==c.receipt_source &amp;&amp; c.source!=0)?PASS:HOLD;
+ default:return HOLD;
+ }
+}
+static result qualify(context c){for(unsigned op=0x401;op&lt;=0x40d;op++){result r=eval(op,c);if(r!=PASS)return r;}return PASS;}
+int main(void){
+ context c={0};c.now=LOOKBACK+100;c.start=50;c.end=100;c.receipt_duration=50;c.observed=c.silent=c.privacy=1;c.source=c.receipt_source=1;
+ for(unsigned op=0x401;op&lt;=0x40d;op++)assert(eval(op,c)==PASS);
+ assert(qualify(c)==PASS);
+ {context b=c;b.silent=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.missing=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.consent_inferred=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_duration++;assert(qualify(b)==HOLD);}
+ {context b=c;b.now--;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_domain++;assert(qualify(b)==HOLD);}
+ {context b=c;b.privacy=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.saved_bytes++;assert(qualify(b)==HOLD);}
+ {context b=c;b.after++;assert(qualify(b)==HOLD);}
+ {context b=c;b.motive_inferred=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.refuse=1;assert(qualify(b)==REFUSE);}
+ {context b=c;b.stop=1;assert(qualify(b)==STOP);}
+ {context b=c;b.receipt_source++;assert(qualify(b)==HOLD);}
+ {context b=c;b.now=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.stop=b.refuse=1;assert(qualify(b)==STOP);}
+ assert(eval(0,c)==HOLD);
+ puts("30 assertions passed");return 0;
+}
+</pre></html>
