@@ -578,10 +578,10 @@ pub mod persistent {
             let root=SigningKey::from_bytes(&[71;32]);let first=SigningKey::from_bytes(&[72;32]);let second=SigningKey::from_bytes(&[73;32]);
             let mut rp=observe_registry(&registry,&root.verifying_key()).unwrap().pin;
             rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&first.verifying_key(),10,&root).unwrap();
-            rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&second.verifying_key(),20,&root).unwrap();
             let old_registry_pin=rp;
             let p0=initialize(&journal).unwrap();
             let (p1,first_receipt)=append_with_registry(&journal,&registry,p0,[1;32],[11;32],rp,Decision::Advance,1,15,&first,&root.verifying_key()).unwrap();
+            rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&second.verifying_key(),20,&root).unwrap();
             rp=append_key_event(&registry,rp,Action::Revoke,Role::Reviewer,&first.verifying_key(),30,&root).unwrap();
             let (p2,_)=append_with_registry(&journal,&registry,p1,[2;32],[12;32],rp,Decision::Defer,2,35,&second,&root.verifying_key()).unwrap();
             assert_eq!(p2.count,2);
