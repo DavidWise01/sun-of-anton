@@ -449,6 +449,7 @@ pub mod persistent {
         ensure_store(root)?;
         if observe_with_registry(root,registry_root,authority,registry_pin)?!=expected||expected.count>=LIMIT
             ||proposal==[0;32]||challenge==[0;32]||reason_code==0
+            ||review_tick<=crate::spark_authority::persistent::latest_event_tick(registry_root,authority)?
             ||!crate::spark_authority::persistent::key_active_at(
                 registry_root,authority,crate::spark_authority::persistent::Role::Reviewer,
                 &key.verifying_key(),review_tick
