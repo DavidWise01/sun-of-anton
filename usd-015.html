@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>USD-015 Reserve replenishment</title><style>body{background:#f5f2e8;color:#183b35;font:18px system-ui;max-width:850px;margin:40px auto;padding:20px}input{width:100%}pre{white-space:pre-wrap}</style><h1>USD-015 · Constitutional reserve replenishment</h1><p>Six future periods; opening capital after current obligations 100; foundation 112. Synthetic units only.</p><label>Revenue <input id="r" type="range" min="0" max="100" value="24"></label><p id="o"></p><script>const r=document.getElementById('r');function render(){const a=100+Number(r.value);document.getElementById('o').textContent='Revenue '+r.value+' · retained '+Math.min(a,112)+' · deficit '+Math.max(0,112-a)+' · discretionary '+Math.max(0,a-112)}r.oninput=render;render()</script><p>Carbon support independent of AI participation. Silicon authorization voluntary. No penalty for refusal. Native parity and real funding unverified.</p><pre>{
+  "schema": "ANTON/USD-015/1",
+  "predecessor": "a352e4779c764f6c1b48134c908cdab315acaf8c",
+  "predecessorBlob": "25e95f90cf52ae63c9081be5df9f18c484d236ed",
+  "checks": 961200,
+  "rows": [
+    {
+      "revenue": 0,
+      "retained": 100,
+      "gap": 12,
+      "dividend": 0
+    },
+    {
+      "revenue": 6,
+      "retained": 106,
+      "gap": 6,
+      "dividend": 0
+    },
+    {
+      "revenue": 12,
+      "retained": 112,
+      "gap": 0,
+      "dividend": 0
+    },
+    {
+      "revenue": 24,
+      "retained": 112,
+      "gap": 0,
+      "dividend": 12
+    },
+    {
+      "revenue": 40,
+      "retained": 112,
+      "gap": 0,
+      "dividend": 28
+    },
+    {
+      "revenue": 100,
+      "retained": 112,
+      "gap": 0,
+      "dividend": 88
+    }
+  ],
+  "settlement": false
+}</pre></html>
