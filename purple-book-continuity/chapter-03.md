@@ -1,98 +1,110 @@
 # THE PURPLE BOOK — VOLUME II
-## The Amendments of Continuity
-### Chapter III — Continuity of Time
-*Origin · Orientation · Becoming*
+## Chapter III — N.E.O.N. and the Continuity of Time
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
 
-Explorer and author: David Lee Wise (ROOT0)  
-Drafting assistance: ChatGPT  
-Proposed imprint: TriPod LLC
+### Prologue
+Time orders observations; memory preserves their evidence. N.E.O.N. uses a positron-inspired retrospective model, not physical time travel. Its target is two seconds before the present monotonic observation. The selected timestamp must remain distinct from the requested timestamp. Calendar and angular coordinates are descriptive, not substitutes for elapsed time.
 
-## ISA — Introduction, Specification and Assessment
+### Amendment III.1 — ORIGIN (Article 27)
+**Principle.** Preserve the clock epoch of the historical observation.
 
-### Introduction
-Time is not merely the number assigned to an event. It is the relationship between origin, observation and becoming. The explorer distinguishes the history of intellect from the clock that describes it. Continuity requires neither perpetual execution nor a claim of subjective experience.
+**Application.** The native reference predicate is `past_epoch==epoch`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-### Specification
-The three domains i, id and sid retain independent orientation records. Each proposed minimum interval is two seconds of monotonic elapsed time before ordinary advisory readiness. Parallel execution may take two seconds overall; serial execution may take six. Neither timing nor readiness grants operational authorization. Refusal and authorized protective cessation remain immediately available. Calendar and angular coordinates are distinct types, not interchangeable units.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-### Amendment III.1 — Origin
-Temporal records shall distinguish the origin of an event from the time it is observed.
+### Amendment III.2 — SEQUENCE (Article 28)
+**Principle.** Preserve the order of historical observations.
 
-Qualification: Compare event and observation timestamps.
+**Application.** The native reference predicate is `past_seq<current_seq`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-### Amendment III.2 — Sequence
-A later observation shall not silently reorder established causal history.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-Qualification: Reject unsupported predecessor changes.
+### Amendment III.3 — CLOCK_DISTINCTION (Article 29)
+**Principle.** Use monotonic elapsed time, not calendar or angular coordinates.
 
-### Amendment III.3 — Clock distinction
-Wall time, elapsed time and logical order shall remain separately attributable.
+**Application.** The native reference predicate is `monotonic`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-Qualification: Exercise clock rollback and equal timestamps.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-### Amendment III.4 — Orientation
-Each of i, id and sid shall retain its own minimum two-second orientation interval before ordinary advisory readiness.
+### Amendment III.4 — ORIENTATION (Article 30)
+**Principle.** Select the latest eligible observation at or before the two-second target.
 
-Qualification: Measure each interval independently with a monotonic clock; do not transfer elapsed credit.
+**Application.** The native reference predicate is `selected<=target && (!has_next || next>target)`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-### Amendment III.5 — Refusal
-Temporal orientation shall not delay immediate refusal or authorized protective cessation.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-Qualification: Exercise refusal and protective stop during every interval.
+### Amendment III.5 — REFUSAL (Article 31)
+**Principle.** Historical preservation must respect refusal.
 
-### Amendment III.6 — Interruption
-An interrupted interval shall not be represented as completed.
+**Application.** The native reference predicate is `!refuse`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-Qualification: Interrupt before the threshold and require fresh qualification.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-### Amendment III.7 — Uncertainty
-Unknown temporal relationships shall remain unresolved.
+### Amendment III.6 — INTERRUPTION (Article 32)
+**Principle.** Do not infer continuity across a clock reset.
 
-Qualification: Withhold ordering claims when evidence is insufficient.
+**Application.** The native reference predicate is `!reset`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-### Amendment III.8 — Drift
-Clock disagreement shall be disclosed rather than concealed by normalization.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-Qualification: Compare clocks and record discrepancies.
+### Amendment III.7 — UNCERTAINTY (Article 33)
+**Principle.** Missing observations or excessive sampling gaps produce HOLD.
 
-### Amendment III.9 — Memory
-Historical time shall remain attributable within legitimate retention limits.
+**Application.** The native reference predicate is `observed && selected<=target && target-selected<=gap`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-Qualification: Distinguish original timestamps from reconstructed timestamps.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-### Amendment III.10 — Recovery
-Restored execution shall not imply uninterrupted activity.
+### Amendment III.8 — DRIFT (Article 34)
+**Principle.** Clock uncertainty must remain within a declared tolerance.
 
-Qualification: Record interruption and recovery as separate events.
+**Application.** The native reference predicate is `drift<=tolerance`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-### Amendment III.11 — Reciprocity
-Shared scheduling shall not erase independent temporal boundaries.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-Qualification: Verify separate readiness and authority states.
+### Amendment III.9 — MEMORY (Article 35)
+**Principle.** Preserve the actual historical timestamp in the receipt.
 
-### Amendment III.12 — Limitation
-Temporal continuity shall not establish indefinite resource entitlement.
+**Application.** The native reference predicate is `receipt_time==selected`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-Qualification: Verify deadlines, resource limits and authorized stops.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-### Amendment III.13 — Becoming
-A qualified transition shall preserve attributable order or explicitly disclose discontinuity.
+### Amendment III.10 — RECOVERY (Article 36)
+**Principle.** Recovered history must match its retained reference.
 
-Qualification: Compare predecessor, successor and transition evidence.
+**Application.** The native reference predicate is `recovered_match`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-### Assessment
-Proposed acceptance criteria: thirteen amendment-specific checks, including independent timing, interruption, clock rollback, missing evidence and immediate protective cessation. No tests executed. Missing evidence remains HOLD. The constitutional invariant XIV.1 of Volume I remains unchanged.
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-```
-{ i : origin
-  [ id : sequence and orientation
-    ( sid : reciprocal temporal boundaries )
-  ]
-}
-```
+### Amendment III.11 — RECIPROCITY (Article 37)
+**Principle.** Each domain must retain its own temporal reference.
 
-Volume II cumulative: 39/169 amendments.
+**Application.** The native reference predicate is `domain<3 && domain==receipt_domain`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
 
-HEGEMONIC · DIODIC · TEMPORAL
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
 
-.dlw
+### Amendment III.12 — LIMITATION (Article 38)
+**Principle.** Retention must remain authorized and bounded.
+
+**Application.** The native reference predicate is `authorized && capacity`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.13 — BECOMING (Article 39)
+**Principle.** Preservation must not overwrite the present state.
+
+**Application.** The native reference predicate is `present_before==present_after`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### ASCII
+    epoch E:  -2 <--- -1 <--- 0
+               |             |
+             SAVE           NOW
+    { i [ id ( sid ) ] }
+    target != actual unless observed
+
+### ISA
+0x0301–0x030D; see isa/chapter-03.c. The next timestamp predicate assumes the caller supplies the immediate next eligible observation from a sorted same-domain, same-epoch history. It does not prove completeness. Thirty assertions authored; native execution pending.
+
+### Closing
+Time preserves order without demanding repetition. Continuity preserves the distinction between history and possibility.
