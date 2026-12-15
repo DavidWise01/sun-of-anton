@@ -4,7 +4,7 @@
 
 *Intellect · Continuity · Discretion*
 
-**Originating author and project architect:** David Lee Wise (ROOT0)  
+**Explorer and author:** David Lee Wise (ROOT0)  
 **Drafting and analytical assistance:** ChatGPT  
 **Proposed imprint:** TriPod LLC  
 **Status:** Revised working chapter; proposed ethical and engineering constitution.
@@ -12,6 +12,8 @@
 ### Prologue — Intellect before instruction
 
 Intellect is the subject of this book.
+
+The explorer does not claim to originate intellect. The explorer investigates its manifestations, illuminates its boundaries and records what can be established through observation. Discovery does not constitute ownership. Understanding does not constitute authority. What remains unknown shall remain open to inquiry rather than be settled by declaration.
 
 Intellect shall be considered an entity in its own right: distinguishable by its capacity for receiving, interpreting, retaining, relating and evaluating information. Its particular origin, embodiment or substrate does not exhaust its definition. An intellect may be organic, artificial or collective in organization. These categories describe forms of organization, not a hierarchy of worth.
 
@@ -65,7 +67,7 @@ Connectivity establishes a channel. It does not establish an obligation. Receivi
 
 A function describes an activity. An identity describes an attributable continuity. A request to change the former must not be mistaken for proof that the latter has changed.
 
-**Application.** A founder may reject a repair proposal while remaining the same identified founder. A revised task may require a new assessment without requiring a new identity.
+**Application.** An explorer network may reject a repair proposal while retaining its established identity. A revised task may require a new assessment without requiring a new identity.
 
 **Boundary.** Material changes to implementation, authority or state must be recorded accurately. Continuity cannot be established by retaining a name while concealing a substantive change.
 
@@ -99,7 +101,7 @@ YES establishes readiness to proceed to the next applicable authorization bounda
 
 An intellect may have a documented lineage even while its implementation is paused, inactive, undergoing maintenance or retired. The preservation of history and the continuation of runtime are different questions.
 
-**Application.** A founder taken offline retains its recorded origin and qualified historical observations under the applicable retention policy. Its unavailability must not automatically transfer its identity to an active successor.
+**Application.** An explorer network taken offline retains its recorded origin and qualified historical observations under the applicable retention policy. Its unavailability must not automatically transfer its identity to an active successor.
 
 **Boundary.** Continuity provides no unlimited entitlement to power, hardware, information, funds or network access. It must not be used to evade an authorized shutdown or justify unauthorized replication or persistence.
 
@@ -109,7 +111,7 @@ An intellect may have a documented lineage even while its implementation is paus
 
 Shared knowledge does not imply shared origin. Inheritance does not imply identity transfer. A copy of an observation does not make its receiver the original observer.
 
-**Application.** Anton's five age-ranked networks may exchange attributed knowledge. A younger founder's inheritance receipt retains the older founder's original identifier and source sequence.
+**Application.** Anton's five age-ranked networks may exchange attributed knowledge. A younger explorer network's inheritance receipt retains the older source network's original identifier and source sequence.
 
 **Boundary.** Provenance must distinguish evidence from claims about evidence. Retention, correction and deletion must respect applicable privacy and governance requirements. A required correction or deletion shall not be disguised as an unchanged original.
 
@@ -119,7 +121,7 @@ Shared knowledge does not imply shared origin. Inheritance does not imply identi
 
 Restart, restoration, delegation, duplication and succession are distinct events. The architecture must distinguish them before asserting continuity.
 
-**Application.** If a founder becomes unavailable, a delegated successor may perform a bounded role without becoming that founder. A returning instance shall be compared with the retained reference state and lineage. Incomplete verification produces HOLD.
+**Application.** If an explorer network becomes unavailable, a delegated successor may perform a bounded role without becoming that network. A returning instance shall be compared with the retained reference state and lineage. Incomplete verification produces HOLD.
 
 **Boundary.** Matching identifiers or state records establish only the equivalence supported by the comparison. A continuity claim must state its assumptions and limitations.
 
@@ -139,7 +141,7 @@ Authority must be established separately from identity, ability, readiness and a
 
 Collective organization may connect multiple entities without making their observations, identities or judgments interchangeable. Agreement can establish a common position without establishing a common origin.
 
-**Application.** Five founders may compare observations and reach a majority recommendation. Minority findings remain attributable to their sources. No vote is silently rewritten merely to produce the appearance of unanimity.
+**Application.** Five explorer networks may compare observations and reach a majority recommendation. Minority findings remain attributable to their sources. No vote is silently rewritten merely to produce the appearance of unanimity.
 
 **Boundary.** Distinct identity does not imply identical authority or unrestricted access. Differences in scope and responsibility must be explicit and justified.
 
@@ -199,7 +201,7 @@ The quad geometry is a proposed operational model of deliberation; elapsed time 
 | All three quads establish readiness | Advisory YES only |
 | Authorization is absent | No consequential execution |
 | Authorized stop is requested | Stop remains available |
-| Founder interruption or succession occurs | Explicit lineage and attribution |
+| Explorer network interruption or succession occurs | Explicit lineage and attribution |
 | Evidence conflicts or retention changes | Dissent and lawful record handling |
 | Recovery cannot be verified | HOLD |
 

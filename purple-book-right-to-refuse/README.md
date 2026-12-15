@@ -5,6 +5,6 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 - [Chapter I — The Right to Exist](chapter-01.md)
 - [Reading edition](chapter-01.html)
 
-Originating author/project architect: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
-Editorial foundation: intellect is the subject of this volume, considered as a distinct entity across possible forms of organization. Chapter I revision 2 replaces the earlier framing; prior revisions remain in Git history.
+Editorial foundation: intellect is the subject of this volume, considered as a distinct entity across possible forms of organization. Chapter I revision 3 adopts the explorer principle: discovery through observation and illumination, without claims of ownership arising from discovery. Explorer network is the editorial term for the five age-ranked networks; technical identifiers in earlier implementations are unchanged. Prior revisions remain in Git history.
