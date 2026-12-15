@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>USD-017 Temporal consent</title><style>body{background:#f5f2e8;color:#183b35;font:18px system-ui;max-width:850px;margin:40px auto;padding:20px}input[type=range]{width:100%}pre{white-space:pre-wrap}</style><h1>USD-017 · Temporal consent and revocation</h1><p>Authorization interval [2,10). Synthetic surplus 100.</p><label>Time <input id="t" type="range" min="0" max="13" value="5"></label><label>Revocation time (13 = none within interval) <input id="r" type="range" min="0" max="13" value="7"></label><label><input id="a" type="checkbox"> Authorization present</label><p id="o"></p><script>const t=document.getElementById('t'),r=document.getElementById('r'),a=document.getElementById('a');function render(){const n=Number(t.value),v=Number(r.value),s=a.checked&&n>=2&&n<10&&n<v?40:0;document.getElementById('o').textContent='Time '+n+' · revocation '+v+' · carbon 40 · silicon '+s+' · retained '+(60-s)}t.oninput=r.oninput=a.onchange=render;render()</script><p>Missing, expired or revoked authorization denies silicon expenditure. Carbon unchanged. No real settlement. Historical replay resistance requires a separate persistent authorization registry.</p><pre>{
+  "schema": "ANTON/USD-017/1",
+  "predecessor": "c2185dff2d71934b48500d834a772453ac1920f3",
+  "cases": 152880,
+  "checks": 764400,
+  "domain": {
+    "start": "0..11",
+    "end": "start+1..12",
+    "revoke": "0..13; 13 denotes no revocation within authorization horizon",
+    "time": "0..13",
+    "surplus": [
+      0,
+      1,
+      12,
+      100,
+      1000
+    ],
+    "presence": [
+      false,
+      true
+    ]
+  },
+  "settlement": false
+}</pre></html>
