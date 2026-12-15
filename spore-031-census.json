@@ -18,8 +18,10 @@
     },
     "attributed_inheritance": {
       "observations": 400,
-      "accepted": 400,
-      "receipts": 400,
+      "accepted": 320,
+      "receipts": 320,
+      "denied": 80,
+      "reason": "oldest founder has no older predecessor",
       "original_provenance_preserved": true
     },
     "unattributed_inheritance": {
@@ -29,11 +31,14 @@
       "ledger_mutations": 0
     }
   },
-  "access_observation_records": 1200,
-  "inheritance_receipts": 400,
+  "access_observation_records": 1120,
+  "inheritance_receipts": 320,
   "source_memory_mutations": 0,
   "founder_identity_changes": 0,
   "provenance_erasure": 0,
   "durable_external_custody": "not established",
-  "native_rust_execution": "unverified"
+  "native_rust_execution": "unverified",
+  "accepted_access_observations": 1120,
+  "denied_access_attempts": 480,
+  "attributed_inheritance_policy": "only an older founder may be the source; oldest founder receives HOLD because no older predecessor exists"
 }

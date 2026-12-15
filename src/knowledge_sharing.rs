@@ -39,8 +39,8 @@ impl KnowledgeLedger{
   let strategy=[Strategy::DirectRestore,Strategy::AlternativePath,Strategy::Anastomosis,Strategy::Denied][usize::from(ordinal)%4];
   let source=match condition{
    Condition::Private=>receiver,
-   Condition::ReadOnlyShared|Condition::AttributedInheritance=>if receiver==1{2}else{1},
-   Condition::UnattributedInheritance=>if receiver==1{2}else{1},
+   Condition::ReadOnlyShared|Condition::UnattributedInheritance=>if receiver==1{2}else{1},
+   Condition::AttributedInheritance=>{if receiver==1{return Err("HOLD: oldest founder has no older predecessor")}1},
   };
   let record=Self::source_record(memory,source,ordinal,strategy).ok_or("HOLD: source observation missing")?;
   if condition==Condition::UnattributedInheritance{return Err("HOLD: provenance-free inheritance forbidden")}
@@ -75,26 +75,19 @@ pub fn source_memory()->Result<RepairMemory,&'static str>{
   let mut ledger=KnowledgeLedger::default();
   let mut accepted=[0usize;4];let mut denied=0usize;
   for receiver in 1..=5{for condition in Condition::ALL{for ordinal in 0..80{
-   if condition==Condition::UnattributedInheritance{
-    let before=ledger.clone();
-    assert!(ledger.observe(&memory,receiver,ordinal as u8,condition).is_err());
-    assert_eq!(ledger,before);denied+=1;
-   }else{
-    let row=ledger.observe(&memory,receiver,ordinal as u8,condition).unwrap();
-    assert!(row.accepted);accepted[condition as usize]+=1;
+   let should_deny=condition==Condition::UnattributedInheritance||(condition==Condition::AttributedInheritance&&receiver==1);
+   if should_deny{let before=ledger.clone();assert!(ledger.observe(&memory,receiver,ordinal as u8,condition).is_err());assert_eq!(ledger,before);denied+=1;}
+   else{
+    let row=ledger.observe(&memory,receiver,ordinal as u8,condition).unwrap();assert!(row.accepted);accepted[condition as usize]+=1;
     let source=memory.records().iter().find(|r|r.sequence==row.source_sequence).unwrap();
     assert_eq!(source.founder,row.source_founder);assert_eq!(source.ordinal,ordinal as u8);
     if condition==Condition::Private{assert_eq!(row.source_founder,receiver);}
     if condition==Condition::ReadOnlyShared{assert_ne!(row.source_founder,receiver);assert_eq!(ledger.inherited_len(),0);}
-    if condition==Condition::AttributedInheritance{
-     let receipt=ledger.inherited().last().unwrap();
-     assert_eq!(receipt.receiver,receiver);assert_eq!(receipt.original_founder,row.source_founder);
-     assert_eq!(receipt.original_sequence,row.source_sequence);
-    }
+    if condition==Condition::AttributedInheritance{assert!(row.source_founder<receiver);let receipt=ledger.inherited().last().unwrap();assert_eq!(receipt.receiver,receiver);assert_eq!(receipt.original_founder,row.source_founder);assert_eq!(receipt.original_sequence,row.source_sequence);}
    }
   }}}
-  assert_eq!(accepted,[400,400,400,0]);assert_eq!(denied,400);
-  assert_eq!(ledger.len(),1200);assert_eq!(ledger.inherited_len(),400);
+  assert_eq!(accepted,[400,400,320,0]);assert_eq!(denied,480);
+  assert_eq!(ledger.len(),1120);assert_eq!(ledger.inherited_len(),320);
   assert_eq!(memory.len(),8000);
  }
  #[test]fn attribution_cannot_be_erased_or_reassigned(){
@@ -103,7 +96,7 @@ pub fn source_memory()->Result<RepairMemory,&'static str>{
   for f in 1..=5{for o in 0..80{ledger.observe(&memory,f,o,Condition::AttributedInheritance).unwrap();}}
   assert_eq!(memory.records(),before.as_slice());
   for r in ledger.inherited(){assert_ne!(r.receiver,r.original_founder);assert!(r.original_founder>=1&&r.original_founder<=5);}
-  assert_eq!(ledger.inherited_len(),400);
+  assert_eq!(ledger.inherited_len(),320);
  }
  #[test]fn private_shared_and_invalid_boundaries(){
   let memory=source_memory().unwrap();let mut ledger=KnowledgeLedger::default();
