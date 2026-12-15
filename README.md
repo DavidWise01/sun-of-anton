@@ -512,3 +512,5 @@ SPARK-005R2 current checkpoint (2026-12-14): multi-reviewer SPARK-004 receipt ve
 SPARK-005R2 retest note: CI run 990 reached cargo test --all-targets and found one stale test invocation of the registry-pinned receipt verifier. The source/test call now supplies the externally retained reviewer-registry Pin; full requalification is required.
 
 SPARK-005R2 retest correction: full run 992 compiled the new authority/custody source and ran 311 Rust tests (309 passed, 2 failed). The failures were the resource-capacity fixture (test starting donor balance exceeded its own cap) and a SPARK pre-enrollment test using a stale registry pin. The resource fixture now declares a valid donor capacity; the SPARK test now uses the current registry pin while trying a pre-enrollment review tick. Both are read back; fresh full CI is still required.
+
+SPARK-005R2 additionally tests an unrelated unregistered signing key at a post-enrollment tick, separately from the backdated enrolled-reviewer case.
