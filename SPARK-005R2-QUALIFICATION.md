@@ -25,3 +25,6 @@ A public key cannot be simultaneously enrolled under Reviewer, Witness or Retain
 
 ## Qualification boundary
 These are source-level test additions. Native Cargo and the full repository qualification pipeline must pass before R2 is called qualified. Browser UI remains a non-native demonstration and is not the multi-reviewer custody runtime.
+
+## Temporal ordering
+Reviewer receipt and witness acknowledgement appends must advance strictly beyond the latest signed key-registry event tick. This prevents a newly written action from backdating itself before a later enrollment or revocation. Historical verification uses the key state effective at the receipt's own tick, rather than current active status.
