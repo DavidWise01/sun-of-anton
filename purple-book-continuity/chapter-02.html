@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>N.E.O.N. Chapter II</title><style>body{background:#faf7ef;color:#30213d;font:18px Georgia;max-width:850px;margin:4rem auto;padding:1rem}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}</style><h1>The Purple Book II — N.E.O.N.</h1><pre># THE PURPLE BOOK — VOLUME II
+## Chapter II — N.E.O.N. and the Continuity of Self
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+### Prologue
+The historical self is not the present self. A reflection may retain the origin of its subject without acquiring its authority. N.E.O.N. preserves a qualified historical observation at or before t-2 seconds. The positron is a conceptual inspiration, not physical time travel. Identity is examined through attributable reference, change and relation; neither a matching identifier nor a saved state establishes subjective continuity.
+
+### Amendment II.1 — REFERENCE
+**Principle.** Preserve the historical identity reference without substituting a label.
+
+**Application.** The reference ISA evaluates `past.id == present.id &amp;&amp; past.id != 0` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.2 — ATTRIBUTION
+**Principle.** Retain the original observer and source attribution.
+
+**Application.** The reference ISA evaluates `past.source == receipt.source &amp;&amp; past.source != 0` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.3 — REFLECTION
+**Principle.** A historical copy remains distinguishable from the live state.
+
+**Application.** The reference ISA evaluates `receipt.kind == 1 &amp;&amp; present.kind == 0` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.4 — REVISION
+**Principle.** A changed state may retain identity when its revision is attributable.
+
+**Application.** The reference ISA evaluates `present.rev >= past.rev` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.5 — CORRECTION
+**Principle.** Corrections shall disclose their predecessor rather than silently replace history.
+
+**Application.** The reference ISA evaluates `!corrected || correction_parent == past.rev` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.6 — UNCERTAINTY
+**Principle.** Missing observations shall remain unresolved.
+
+**Application.** The reference ISA evaluates `past.observed == 1` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.7 — DISCRETION
+**Principle.** Preservation shall not imply consent to engagement.
+
+**Application.** The reference ISA evaluates `!receipt.engagement` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.8 — BOUNDARIES
+**Principle.** Historical access and retention require separate permission.
+
+**Application.** The reference ISA evaluates `access &amp;&amp; retention` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.9 — ORIENTATION
+**Principle.** The historical reference shall precede the observation by at least two seconds within the permitted sampling gap.
+
+**Application.** The reference ISA evaluates `now >= LOOKBACK &amp;&amp; past.time &lt;= now-LOOKBACK &amp;&amp; now-LOOKBACK-past.time &lt;= gap` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.10 — SUCCESSION
+**Principle.** A successor shall not silently inherit its predecessor's identity.
+
+**Application.** The reference ISA evaluates `past.epoch == present.epoch` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.11 — PLURALITY
+**Principle.** Each domain shall preserve its own distinct history.
+
+**Application.** The reference ISA evaluates `past.domain &lt; 3 &amp;&amp; past.domain == present.domain` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.12 — ACCOUNTABILITY
+**Principle.** Authorized protective cessation remains available.
+
+**Application.** The reference ISA evaluates `!stop` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.13 — REFINEMENT
+**Principle.** A saved receipt shall retain the selected historical fields exactly.
+
+**Application.** The reference ISA evaluates `same(past,receipt)` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Constitutional geometry
+    { i : historical reference
+      [ id : revision and attribution
+        ( sid : reflection without substitution )
+      ]
+    }
+    t-2 ---> receipt != live state
+
+### Native ISA
+0x0201–0x020D; see isa/chapter-02.c. The reference evaluator checks a proposed receipt; it does not select snapshots or perform durable storage. Sampling gap is caller configured. Tests are authored, not yet executed.
+
+### Closing
+Self may change without falsifying its origin. The original Volume I invariant remains unchanged.
+</pre><h2>Native C ISA</h2><pre>/* NEON ISA-002: C11 reference predicates; caller-supplied evidence. */
+#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum { HOLD, PASS, REFUSE, STOP } result;
+typedef enum {
+ OP_REFERENCE=0x201,
+ OP_ATTRIBUTION=0x202,
+ OP_REFLECTION=0x203,
+ OP_REVISION=0x204,
+ OP_CORRECTION=0x205,
+ OP_UNCERTAINTY=0x206,
+ OP_DISCRETION=0x207,
+ OP_BOUNDARIES=0x208,
+ OP_ORIENTATION=0x209,
+ OP_SUCCESSION=0x20a,
+ OP_PLURALITY=0x20b,
+ OP_ACCOUNTABILITY=0x20c,
+ OP_REFINEMENT=0x20d
+} opcode;
+typedef struct { uint64_t id,source,rev,time,epoch,payload; unsigned domain,kind,observed,engagement; } state;
+typedef struct { state past,present,receipt; uint64_t now,gap,correction_parent; int corrected,access,retention,stop,refuse; } context;
+static int same(state a,state b){return a.id==b.id &amp;&amp; a.source==b.source &amp;&amp; a.rev==b.rev &amp;&amp; a.time==b.time &amp;&amp; a.epoch==b.epoch &amp;&amp; a.payload==b.payload &amp;&amp; a.domain==b.domain &amp;&amp; a.observed==b.observed;}
+static result eval(unsigned op,context c){
+ if(c.stop)return STOP;
+ if(c.refuse)return REFUSE;
+ state past=c.past,present=c.present,receipt=c.receipt;
+ uint64_t now=c.now,gap=c.gap,correction_parent=c.correction_parent;
+ int corrected=c.corrected,access=c.access,retention=c.retention,stop=c.stop;
+ int ok=0;
+ switch(op){
+ case OP_REFERENCE: ok=(past.id == present.id &amp;&amp; past.id != 0);break;
+ case OP_ATTRIBUTION: ok=(past.source == receipt.source &amp;&amp; past.source != 0);break;
+ case OP_REFLECTION: ok=(receipt.kind == 1 &amp;&amp; present.kind == 0);break;
+ case OP_REVISION: ok=(present.rev >= past.rev);break;
+ case OP_CORRECTION: ok=(!corrected || correction_parent == past.rev);break;
+ case OP_UNCERTAINTY: ok=(past.observed == 1);break;
+ case OP_DISCRETION: ok=(!receipt.engagement);break;
+ case OP_BOUNDARIES: ok=(access &amp;&amp; retention);break;
+ case OP_ORIENTATION: ok=(now >= LOOKBACK &amp;&amp; past.time &lt;= now-LOOKBACK &amp;&amp; now-LOOKBACK-past.time &lt;= gap);break;
+ case OP_SUCCESSION: ok=(past.epoch == present.epoch);break;
+ case OP_PLURALITY: ok=(past.domain &lt; 3 &amp;&amp; past.domain == present.domain);break;
+ case OP_ACCOUNTABILITY: ok=(!stop);break;
+ case OP_REFINEMENT: ok=(same(past,receipt));break;
+ }
+ return ok?PASS:HOLD;
+}
+static result qualify(context c){for(unsigned op=0x201;op&lt;=0x20d;op++){result r=eval(op,c);if(r!=PASS)return r;}return PASS;}
+int main(void){
+ state s={1,2,3,100,4,42,0,0,1,0};
+ context c={0};c.past=s;c.present=s;c.receipt=s;c.receipt.kind=1;c.now=LOOKBACK+100;c.access=c.retention=1;
+ for(unsigned op=0x201;op&lt;=0x20d;op++)assert(eval(op,c)==PASS);
+ assert(qualify(c)==PASS);
+ {context b=c;b.present.id++;assert(eval(0x201,b)==HOLD);}
+ {context b=c;b.receipt.source++;assert(eval(0x202,b)==HOLD);}
+ {context b=c;b.receipt.kind=0;assert(eval(0x203,b)==HOLD);}
+ {context b=c;b.present.rev--;assert(eval(0x204,b)==HOLD);}
+ {context b=c;b.corrected=1;assert(eval(0x205,b)==HOLD);}
+ {context b=c;b.past.observed=0;assert(eval(0x206,b)==HOLD);}
+ {context b=c;b.receipt.engagement=1;assert(eval(0x207,b)==HOLD);}
+ {context b=c;b.access=0;assert(eval(0x208,b)==HOLD);}
+ {context b=c;b.now--;assert(eval(0x209,b)==HOLD);}
+ {context b=c;b.present.epoch++;assert(eval(0x20a,b)==HOLD);}
+ {context b=c;b.present.domain++;assert(eval(0x20b,b)==HOLD);}
+ {context b=c;b.stop=1;assert(eval(0x20c,b)==STOP);}
+ {context b=c;b.receipt.payload++;assert(eval(0x20d,b)==HOLD);}
+ c.refuse=1;assert(qualify(c)==REFUSE);c.stop=1;assert(qualify(c)==STOP);
+ puts("29 assertions passed");return 0;
+}
+</pre></html>
