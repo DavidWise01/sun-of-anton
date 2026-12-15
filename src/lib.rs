@@ -6554,3 +6554,5 @@ pub mod custody;
 
 #[cfg(unix)]
 pub mod spark_archive;
+
+pub mod aion;
