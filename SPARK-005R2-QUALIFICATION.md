@@ -1,0 +1,27 @@
+# SPARK-005R2 qualification boundary
+
+## Multi-reviewer receipt integration
+SPARK-004 now offers registry-aware operations:
+- `verify_receipt_with_registry`
+- `observe_with_registry`
+- `append_with_registry`
+- `recover_with_registry`
+
+Each operation is tied to the caller-supplied current reviewer-registry Pin. A stale or substituted registry high-water fails closed. Every receipt's reviewer public key must have been enrolled in the Reviewer role at or before the receipt's logical review tick, with no revocation at or before that tick. A later revocation does not invalidate a historical receipt signed while the key was active.
+
+The current external registry Pin must be retained independently by the caller. This does not itself provide a networked pin witness.
+
+## Role separation
+A public key cannot be simultaneously enrolled under Reviewer, Witness or Retainer. Key lifecycle remains root-authority-signed and append-only. Distinct keys still do not prove distinct people or organizations.
+
+## Added tests
+- Multiple reviewers append to a single receipt chain.
+- Earlier receipt remains valid after subsequent reviewer revocation.
+- Revoked reviewer cannot create a later receipt.
+- A key not enrolled at its review tick is rejected.
+- Stale reviewer-registry Pin is rejected.
+- Single key cannot occupy multiple roles.
+- Historical witness acknowledgements remain valid after a later revocation, but new acknowledgements by the revoked key are rejected.
+
+## Qualification boundary
+These are source-level test additions. Native Cargo and the full repository qualification pipeline must pass before R2 is called qualified. Browser UI remains a non-native demonstration and is not the multi-reviewer custody runtime.
