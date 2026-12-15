@@ -46,6 +46,7 @@ pub fn verify_evidence(memory:&RepairMemory,reviewer:u8,case_id:u8,condition:Con
   match source_sequence(memory,e){Ok(s)=>refs[i]=s,Err(_)=>linked=false}
   if !seen[..unique].contains(&e.digest){seen[unique]=e.digest;unique+=1;}
  }
+ if !linked{return Err("HOLD: original repair record missing or invalid")}
  let duplicate=unique<5;
  let checks=[
   Check{kind:CheckKind::AuthorIdentity,result:if author_ok{CheckResult::Pass}else{CheckResult::Hold},examined:5},
