@@ -6535,3 +6535,6 @@ pub mod repair_memory;
 
 
 pub mod spark_finality;
+
+
+pub mod knowledge_sharing;

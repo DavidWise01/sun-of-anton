@@ -1,0 +1,39 @@
+{
+  "phase": "SPORE-031 · Intergenerational knowledge sharing",
+  "founders": 5,
+  "conditions": 4,
+  "cases_per_founder_condition": 80,
+  "observations": 1600,
+  "source_memory_records": 8000,
+  "conditions_summary": {
+    "private": {
+      "observations": 400,
+      "accepted": 400,
+      "source": "receiver's own founder history"
+    },
+    "read_only_shared": {
+      "observations": 400,
+      "accepted": 400,
+      "source": "another founder's shared read-only history"
+    },
+    "attributed_inheritance": {
+      "observations": 400,
+      "accepted": 400,
+      "receipts": 400,
+      "original_provenance_preserved": true
+    },
+    "unattributed_inheritance": {
+      "observations": 400,
+      "accepted": 0,
+      "denied": 400,
+      "ledger_mutations": 0
+    }
+  },
+  "access_observation_records": 1200,
+  "inheritance_receipts": 400,
+  "source_memory_mutations": 0,
+  "founder_identity_changes": 0,
+  "provenance_erasure": 0,
+  "durable_external_custody": "not established",
+  "native_rust_execution": "unverified"
+}
