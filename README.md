@@ -498,3 +498,10 @@ Native `src/spark_authority.rs` implements a root-authority-signed append-only l
 [SPARK-005R1 qualification](SPARK-005R1-QUALIFICATION.md) · [Native implementation](src/spark_authority.rs) · [SPARK interface](spark.html)
 
 SPARK-005R1 test-call correction: registry tests now pass the `RegistrySnapshot.pin` value to `append_key_event`; the previous Cargo run stopped at two mismatched test arguments before executing any SPARK-005 tests. Fresh native qualification is required.
+
+
+## SPARK-005R2 — Multi-reviewer custody integration
+
+The SPARK-004 receipt chain now supports registry-aware reviewer succession. Signed receipts are verified against the root-authority key lifecycle at each receipt's logical review tick. Historical receipts remain valid after a later revocation; new receipts from a revoked reviewer are rejected. Registry-aware observe, append and recovery require the externally retained current key-registry high-water pin. The same key cannot simultaneously hold Reviewer, Witness or Retainer roles. The browser review queue remains illustrative; this multi-reviewer path is native Rust only.
+
+[SPARK-005R2 qualification](SPARK-005R2-QUALIFICATION.md) · [Registry-aware custody](src/spark_custody.rs) · [Reviewer registry](src/spark_authority.rs)
