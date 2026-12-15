@@ -221,7 +221,7 @@ pub mod persistent {
         create_dir(&ack_dir(root))?;let snapshot=observe_registry(registry_root,authority)?;
         if snapshot.pin!=registry_pin||!snapshot.active_witnesses.contains(witness.verifying_key().as_bytes())
             ||observe_witnesses(root,registry_root,authority)?!=expected||expected.count>=LIMIT||challenge==[0;32]
-            ||custody_pin.count>LIMIT{return Err(invalid())}
+            ||custody_pin.count>LIMIT||tick<=latest_event_tick(registry_root,authority)?{return Err(invalid())}
         let entries=read_ack_log(root,registry_root,authority)?;let last_tick=entries.last().map(|e|e.review_tick).unwrap_or(0);
         if tick<=last_tick||entries.iter().any(|e|e.challenge==challenge){return Err(invalid())}
         let mut b=[0u8;WITNESS_ACK_SIZE];b[..8].copy_from_slice(ACK_DOMAIN);b[8..16].copy_from_slice(&((expected.count+1) as u64).to_be_bytes());
