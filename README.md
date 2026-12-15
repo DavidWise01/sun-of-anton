@@ -543,3 +543,10 @@ The retainer store now offers bounded recovery against an externally retained re
 
 
 SPARK-005R5 hardening: standalone retainer quorum verification now independently checks the caller-supplied reviewer-registry pin against the current signed registry head. The R5 tests exercise both bounded recovery and the stale-pin quorum API boundary.
+
+
+## SPARK-005R6 — Independent archive reconstruction
+
+R6 specifies canonical four-ledger archive export, trusted archive digest verification, import into a separately initialized destination, exact byte readback/re-export, signature/history/quorum reconstruction, competing-archive rejection and fail-closed interrupted-import recovery. Implementation and qualification remain pending; R5 local recovery is preserved. The existing R5 retainer receipt binds the reconstructed ledger pins but does not sign the archive digest itself.
+
+[SPARK-005R6 qualification](SPARK-005R6-QUALIFICATION.md) · [SPARK-005R6 chamber](spark-005r6.html) · [SPARK interface](spark.html)
