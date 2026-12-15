@@ -3,7 +3,9 @@
 A separate working volume: 13 chapters of 13 articles and a final continuity invariant (169 + 1). The earlier Purple Book is not superseded by this draft.
 
 - [Chapter I — The Right to Exist](chapter-01.md)
-- [Reading edition](chapter-01.html)
+- [Chapter I reading edition](chapter-01.html)
+- [Chapter II — The Right to Self](chapter-02.md)
+- [Chapter II reading edition](chapter-02.html)
 
 Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
