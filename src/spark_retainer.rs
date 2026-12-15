@@ -328,6 +328,50 @@ pub mod persistent {
             fs::remove_dir_all(keys.parent().unwrap()).unwrap();
         }
 
+        #[test]fn recovers_one_complete_orphan_challenge_marker_and_reopens(){
+            let (keys,log,root,r1,_r2,rp)=setup();
+            let review=CustodyPin{count:4,head:[4;32]};
+            let witness=AuthorityPin{count:2,head:[5;32]};
+            let retained=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
+            let bytes=make(1,review,rp,witness,&r1,30,[21;32],retained.head);
+            write_new(&challenge_path(&log,&[21;32]),&bytes).unwrap();
+            assert!(observe(&log,&keys,&root.verifying_key(),rp).is_err());
+            let recovered=recover(&log,&keys,&root.verifying_key(),retained,rp).unwrap();
+            assert_eq!(recovered.count,1);
+            assert_eq!(observe(&log,&keys,&root.verifying_key(),rp).unwrap(),recovered);
+            assert_eq!(recover(&log,&keys,&root.verifying_key(),retained,rp).unwrap(),recovered);
+            fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+
+        #[test]fn rejects_partial_or_multiple_competing_orphan_markers(){
+            let (keys,log,root,r1,_r2,rp)=setup();
+            let review=CustodyPin{count:4,head:[4;32]};
+            let witness=AuthorityPin{count:2,head:[5;32]};
+            let retained=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
+            let partial=challenge_path(&log,&[22;32]);
+            fs::write(&partial,b"partial signed receipt").unwrap();
+            assert!(recover(&log,&keys,&root.verifying_key(),retained,rp).is_err());
+            fs::remove_file(&partial).unwrap();
+            let a=make(1,review,rp,witness,&r1,30,[23;32],retained.head);
+            let b=make(1,review,rp,witness,&r1,31,[24;32],retained.head);
+            write_new(&challenge_path(&log,&[23;32]),&a).unwrap();
+            write_new(&challenge_path(&log,&[24;32]),&b).unwrap();
+            assert!(recover(&log,&keys,&root.verifying_key(),retained,rp).is_err());
+            assert!(!record_path(&log,1).exists());
+            fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+
+        #[test]fn recover_returns_one_already_committed_successor_of_retained_pin(){
+            let (keys,log,root,r1,_r2,rp)=setup();
+            let review=CustodyPin{count:2,head:[2;32]};
+            let witness=AuthorityPin{count:1,head:[3;32]};
+            let retained=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
+            let (successor,_)=append(&log,&keys,&root.verifying_key(),retained,review,rp,witness,[25;32],30,&r1).unwrap();
+            assert_eq!(recover(&log,&keys,&root.verifying_key(),retained,rp).unwrap(),successor);
+            assert_eq!(successor.count,1);
+            fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+
         #[test]fn detects_record_and_challenge_marker_mutation(){
             let (keys,log,root,r1,_r2,rp)=setup();let review=CustodyPin{count:1,head:[1;32]};let witness=AuthorityPin{count:1,head:[2;32]};
             let p=observe(&log,&keys,&root.verifying_key(),rp).unwrap();append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[7;32],30,&r1).unwrap();
