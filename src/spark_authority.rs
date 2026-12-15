@@ -147,6 +147,11 @@ pub mod persistent {
         if count>events.len(){return None}
         Some(Pin{count,head:if count==0{[0;32]}else{digest(&events[count-1].0)}})
     }
+    fn registry_pin_at_tick(events:&[([u8;KEY_EVENT_SIZE],Event)],tick:u64)->Pin{
+        let count=events.iter().take_while(|(_,event)|event.tick<=tick).count();
+        Pin{count,head:if count==0{[0;32]}else{digest(&events[count-1].0)}}
+    }
+
     fn active_witness_at(events:&[([u8;KEY_EVENT_SIZE],Event)],count:usize,key:&[u8;32],tick:u64)->bool{
         if count>events.len(){return false}
         let mut active=false;
@@ -187,6 +192,7 @@ pub mod persistent {
             let tie=ack.custody_pin.head; if !custody_pins.insert((ack.witness_key,tie)){return Err(invalid())}
             let key=VerifyingKey::from_bytes(&ack.witness_key).map_err(|_|invalid())?;
             if registry_pin_at(&events,ack.registry_pin.count)!=Some(ack.registry_pin)
+                || registry_pin_at_tick(&events,ack.review_tick)!=ack.registry_pin
                 || !active_witness_at(&events,ack.registry_pin.count,&ack.witness_key,ack.review_tick)
             {return Err(invalid())}
             let signature=Signature::from_bytes(b[200..].try_into().unwrap());if key.verify_strict(&b[..200],&signature).is_err(){return Err(invalid())}
