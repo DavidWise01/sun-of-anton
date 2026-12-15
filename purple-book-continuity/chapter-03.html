@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>N.E.O.N. Chapter III</title><style>body{background:#faf7ef;color:#30213d;font:18px Georgia;max-width:850px;margin:4rem auto;padding:1rem}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}</style><h1>The Purple Book II — N.E.O.N.</h1><pre># THE PURPLE BOOK — VOLUME II
+## Chapter III — N.E.O.N. and the Continuity of Time
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+### Prologue
+Time orders observations; memory preserves their evidence. N.E.O.N. uses a positron-inspired retrospective model, not physical time travel. Its target is two seconds before the present monotonic observation. The selected timestamp must remain distinct from the requested timestamp. Calendar and angular coordinates are descriptive, not substitutes for elapsed time.
+
+### Amendment III.1 — ORIGIN (Article 27)
+**Principle.** Preserve the clock epoch of the historical observation.
+
+**Application.** The native reference predicate is `past_epoch==epoch`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.2 — SEQUENCE (Article 28)
+**Principle.** Preserve the order of historical observations.
+
+**Application.** The native reference predicate is `past_seq&lt;current_seq`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.3 — CLOCK_DISTINCTION (Article 29)
+**Principle.** Use monotonic elapsed time, not calendar or angular coordinates.
+
+**Application.** The native reference predicate is `monotonic`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.4 — ORIENTATION (Article 30)
+**Principle.** Select the latest eligible observation at or before the two-second target.
+
+**Application.** The native reference predicate is `selected&lt;=target &amp;&amp; (!has_next || next>target)`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.5 — REFUSAL (Article 31)
+**Principle.** Historical preservation must respect refusal.
+
+**Application.** The native reference predicate is `!refuse`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.6 — INTERRUPTION (Article 32)
+**Principle.** Do not infer continuity across a clock reset.
+
+**Application.** The native reference predicate is `!reset`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.7 — UNCERTAINTY (Article 33)
+**Principle.** Missing observations or excessive sampling gaps produce HOLD.
+
+**Application.** The native reference predicate is `observed &amp;&amp; selected&lt;=target &amp;&amp; target-selected&lt;=gap`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.8 — DRIFT (Article 34)
+**Principle.** Clock uncertainty must remain within a declared tolerance.
+
+**Application.** The native reference predicate is `drift&lt;=tolerance`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.9 — MEMORY (Article 35)
+**Principle.** Preserve the actual historical timestamp in the receipt.
+
+**Application.** The native reference predicate is `receipt_time==selected`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.10 — RECOVERY (Article 36)
+**Principle.** Recovered history must match its retained reference.
+
+**Application.** The native reference predicate is `recovered_match`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.11 — RECIPROCITY (Article 37)
+**Principle.** Each domain must retain its own temporal reference.
+
+**Application.** The native reference predicate is `domain&lt;3 &amp;&amp; domain==receipt_domain`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.12 — LIMITATION (Article 38)
+**Principle.** Retention must remain authorized and bounded.
+
+**Application.** The native reference predicate is `authorized &amp;&amp; capacity`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### Amendment III.13 — BECOMING (Article 39)
+**Principle.** Preservation must not overwrite the present state.
+
+**Application.** The native reference predicate is `present_before==present_after`. Aggregate admission requires all thirteen predicates. The architecture preserves historical evidence without conferring execution authority.
+
+**Boundary.** Inputs are caller supplied; no independent authentication or durable storage is established. Authorized protective cessation and refusal take precedence.
+
+### ASCII
+    epoch E:  -2 &lt;--- -1 &lt;--- 0
+               |             |
+             SAVE           NOW
+    { i [ id ( sid ) ] }
+    target != actual unless observed
+
+### ISA
+0x0301–0x030D; see isa/chapter-03.c. The next timestamp predicate assumes the caller supplies the immediate next eligible observation from a sorted same-domain, same-epoch history. It does not prove completeness. Thirty assertions authored; native execution pending.
+
+### Closing
+Time preserves order without demanding repetition. Continuity preserves the distinction between history and possibility.
+</pre><h2>Native C ISA</h2><pre>/* NEON ISA-003, C11. Reference predicates over caller-supplied evidence. */
+#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum { HOLD,PASS,REFUSE,STOP } result;
+typedef enum {
+ OP_ORIGIN=0x301,
+ OP_SEQUENCE=0x302,
+ OP_CLOCK_DISTINCTION=0x303,
+ OP_ORIENTATION=0x304,
+ OP_REFUSAL=0x305,
+ OP_INTERRUPTION=0x306,
+ OP_UNCERTAINTY=0x307,
+ OP_DRIFT=0x308,
+ OP_MEMORY=0x309,
+ OP_RECOVERY=0x30a,
+ OP_RECIPROCITY=0x30b,
+ OP_LIMITATION=0x30c,
+ OP_BECOMING=0x30d
+} opcode;
+typedef struct {
+ uint64_t now,selected,next,gap,past_epoch,epoch,past_seq,current_seq,drift,tolerance,receipt_time,present_before,present_after;
+ unsigned domain,receipt_domain;
+ int monotonic,has_next,refuse,reset,observed,recovered_match,authorized,capacity,stop;
+} context;
+static result eval(unsigned op,context c){
+ if(c.stop)return STOP;
+ if(c.refuse)return REFUSE;
+ if(c.now&lt;LOOKBACK)return HOLD;
+ uint64_t target=c.now-LOOKBACK;
+ switch(op){
+ case OP_ORIGIN: return (c.past_epoch==c.epoch)?PASS:HOLD;
+ case OP_SEQUENCE: return (c.past_seq&lt;c.current_seq)?PASS:HOLD;
+ case OP_CLOCK_DISTINCTION: return (c.monotonic)?PASS:HOLD;
+ case OP_ORIENTATION: return (c.selected&lt;=target &amp;&amp; (!c.has_next || c.next>target))?PASS:HOLD;
+ case OP_REFUSAL: return (!c.refuse)?PASS:HOLD;
+ case OP_INTERRUPTION: return (!c.reset)?PASS:HOLD;
+ case OP_UNCERTAINTY: return (c.observed &amp;&amp; c.selected&lt;=target &amp;&amp; target-c.selected&lt;=c.gap)?PASS:HOLD;
+ case OP_DRIFT: return (c.drift&lt;=c.tolerance)?PASS:HOLD;
+ case OP_MEMORY: return (c.receipt_time==c.selected)?PASS:HOLD;
+ case OP_RECOVERY: return (c.recovered_match)?PASS:HOLD;
+ case OP_RECIPROCITY: return (c.domain&lt;3 &amp;&amp; c.domain==c.receipt_domain)?PASS:HOLD;
+ case OP_LIMITATION: return (c.authorized &amp;&amp; c.capacity)?PASS:HOLD;
+ case OP_BECOMING: return (c.present_before==c.present_after)?PASS:HOLD;
+ default:return HOLD;
+ }
+}
+static result qualify(context c){for(unsigned op=0x301;op&lt;=0x30d;op++){result r=eval(op,c);if(r!=PASS)return r;}return PASS;}
+int main(void){
+ context c={0};c.now=LOOKBACK+100;c.selected=c.receipt_time=100;c.next=101;c.has_next=1;c.past_epoch=c.epoch=1;c.past_seq=1;c.current_seq=2;c.monotonic=c.observed=c.recovered_match=c.authorized=c.capacity=1;
+ for(unsigned op=0x301;op&lt;=0x30d;op++)assert(eval(op,c)==PASS);
+ assert(qualify(c)==PASS);
+ {context b=c;b.past_epoch++;assert(eval(0x301,b)==HOLD);}
+ {context b=c;b.past_seq=2;assert(eval(0x302,b)==HOLD);}
+ {context b=c;b.monotonic=0;assert(eval(0x303,b)==HOLD);}
+ {context b=c;b.next=100;assert(eval(0x304,b)==HOLD);}
+ {context b=c;b.refuse=1;assert(eval(0x305,b)==REFUSE);}
+ {context b=c;b.reset=1;assert(eval(0x306,b)==HOLD);}
+ {context b=c;b.observed=0;assert(eval(0x307,b)==HOLD);}
+ {context b=c;b.drift=1;assert(eval(0x308,b)==HOLD);}
+ {context b=c;b.receipt_time++;assert(eval(0x309,b)==HOLD);}
+ {context b=c;b.recovered_match=0;assert(eval(0x30a,b)==HOLD);}
+ {context b=c;b.receipt_domain++;assert(eval(0x30b,b)==HOLD);}
+ {context b=c;b.capacity=0;assert(eval(0x30c,b)==HOLD);}
+ {context b=c;b.present_after++;assert(eval(0x30d,b)==HOLD);}
+ {context b=c;b.now=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.stop=1;b.refuse=1;assert(qualify(b)==STOP);}
+ assert(eval(0,c)==HOLD);
+ puts("30 assertions passed");return 0;
+}
+</pre></html>
