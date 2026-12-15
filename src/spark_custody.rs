@@ -590,7 +590,7 @@ pub mod persistent {
             assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key(),rp).unwrap(),p2);
             assert!(append_with_registry(&journal,&registry,p2,[3;32],[13;32],rp,Decision::Advance,1,40,&first,&root.verifying_key()).is_err());
             assert_eq!(recover_with_registry(&journal,&registry,p2,rp,&root.verifying_key()).unwrap(),p2);
-            assert!(verify_receipt_with_registry(&read_receipt(&receipt_path(&journal,1),&first.verifying_key()).unwrap(),&registry,&root.verifying_key()));
+            assert!(verify_receipt_with_registry(&read_receipt(&receipt_path(&journal,1),&first.verifying_key()).unwrap(),&registry,&root.verifying_key(),rp));
             assert_eq!(observe_registry(&registry,&root.verifying_key()).unwrap().pin,rp);
             fs::remove_dir_all(base).unwrap();
         }
