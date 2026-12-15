@@ -41,6 +41,10 @@ pub mod persistent {
         std::io::Error::new(std::io::ErrorKind::InvalidData, "SPARK-005R3 reconciliation HOLD")
     }
 
+    fn witness_custody_pin(pin: CustodyPin) -> AuthorityPin {
+        AuthorityPin { count: pin.count, head: pin.head }
+    }
+
     /// Reconstructs all three persistent histories and compares them with
     /// externally supplied pins. It does not mutate or repair any store.
     pub fn verify_cross_session(
@@ -75,7 +79,7 @@ pub mod persistent {
             witness_log_root,
             reviewer_registry_root,
             root_authority,
-            expected.review_journal,
+            witness_custody_pin(expected.review_journal),
             required_witnesses,
         )?;
         if distinct.len() < required_witnesses { return Err(mismatch()); }
@@ -164,8 +168,8 @@ pub mod persistent {
             ).unwrap();
 
             let mut wp = observe_witnesses(&witnesses, &registry, &root.verifying_key()).unwrap();
-            wp = append_witness_ack(&witnesses, &registry, &root.verifying_key(), wp, jp, rp, [21; 32], 50, &w1).unwrap();
-            wp = append_witness_ack(&witnesses, &registry, &root.verifying_key(), wp, jp, rp, [22; 32], 60, &w2).unwrap();
+            wp = append_witness_ack(&witnesses, &registry, &root.verifying_key(), wp, witness_custody_pin(jp), rp, [21; 32], 50, &w1).unwrap();
+            wp = append_witness_ack(&witnesses, &registry, &root.verifying_key(), wp, witness_custody_pin(jp), rp, [22; 32], 60, &w2).unwrap();
 
             (registry, journal, witnesses, root, ExpectedPins {
                 reviewer_registry: rp, review_journal: jp, witness_log: wp,
