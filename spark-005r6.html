@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPARK-005R6 // Independent Archive Reconstruction</title>
+<style>
+:root{color-scheme:dark;--bg:#080a12;--panel:#111522;--bone:#f3eadc;--line:#343b52;--orange:#ff9c45;--purple:#b69cff;--green:#72edac;--blue:#78c8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#28203c 0,#080a12 45%);color:var(--bone);font:16px/1.6 system-ui,Segoe UI,sans-serif}.wrap{max-width:980px;margin:auto;padding:28px}.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:var(--purple);font-size:12px}.title{font-size:clamp(30px,6vw,54px);font-weight:900;color:var(--orange);letter-spacing:.08em}.panel{background:linear-gradient(145deg,#161a29ee,#0c101aee);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}.status{color:var(--orange);font-weight:800}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.tile{background:#0e1320;border:1px solid var(--line);border-radius:12px;padding:14px}.tile b{color:var(--green)}a{color:var(--blue)}code{color:var(--green)}li{margin:.5em 0}.quote{color:#d5c9ea;font-style:italic}@media(max-width:600px){.wrap{padding:16px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="eyebrow">Sun of Anton · SPARK · succession series</div>
+<div class="title">SPARK-005R6</div>
+<h1>Independent archive reconstruction</h1>
+<p class="status">SPECIFICATION COMMITTED · IMPLEMENTATION PENDING · QUALIFICATION PENDING</p>
+<section class="panel"><div class="eyebrow">The boundary</div><p>Four signed histories must be reconstructed in a separately initialized destination. The new tree must reproduce the canonical archive bytes, then independently pass signature, history, quorum and retained high-water verification.</p><p><b>Copying a signed archive is not independent recovery.</b> R6 requires canonical decoding, create-only reconstruction, exact readback and a second verification against externally supplied pins.</p></section>
+<section class="panel"><div class="eyebrow">Four ledgers</div><div class="grid"><div class="tile"><b>01 · Authority</b><br>Reviewer registry and key succession</div><div class="tile"><b>02 · Review</b><br>Signed append-only decision journal</div><div class="tile"><b>03 · Witness</b><br>One-use witness acknowledgements</div><div class="tile"><b>04 · Retainer</b><br>Independent pin-set acknowledgements</div></div></section>
+<section class="panel"><div class="eyebrow">R6 qualification gates</div><ol><li>Canonical deterministic archive export and trusted digest.</li><li>Fresh destination import with strict path and size validation.</li><li>Byte-for-byte readback and exact re-export parity.</li><li>Signature, history, four-pin and quorum reconstruction.</li><li>Competing archive and cross-session high-water rejection.</li><li>Interrupted staging recovery without overwrite or deletion.</li><li>Retainer acknowledgement of the reconstructed ledger pin set.</li></ol></section>
+<section class="panel"><div class="eyebrow">Truth boundary</div><p>R5 local recovery remains the predecessor. R6 archive implementation and native qualification are pending. Cross-host recovery and independent physical custody remain unverified. External finality remains HOLD.</p><p class="quote">The decision survives the reviewer. The witness survives the session. The retainer survives the interruption. The history must survive the original machine.</p></section>
+<p><a href="spark.html">← Open SPARK interface</a> · <a href="SPARK-005R6-QUALIFICATION.md">R6 specification</a> · <a href="SPARK-005R5-QUALIFICATION.md">R5 predecessor</a></p>
+<footer class="eyebrow">Hegemonic · Diodic · Temporal</footer>
+</main></body></html>
