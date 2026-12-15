@@ -32,3 +32,12 @@ Maintain a root-authority-signed lifecycle registry for reviewer, witness and re
 Six Rust tests cover key enrollment/revocation, duplicate/repeated lifecycle rejection, two-witness quorum, unregistered/revoked witness rejection, challenge replay, signature mutation and stale pin, root-authority substitution and capacity bounds. Static contract test is `tests/spark-authority.mjs`.
 
 Full Cargo, repository-wide qualification and Pages deployment must pass before SPARK-005R1 is called qualified.
+
+## SPARK-005R2 — Multi-reviewer journal integration
+- SPARK-004 exposes registry-aware receipt verification, append, observation and recovery methods.
+- Every reviewer receipt is checked against the root-authority-signed key lifecycle at the receipt's own logical review tick.
+- Historical receipts remain verifiable after later key revocation.
+- A key revoked before a proposed review tick cannot append a new receipt.
+- The caller must supply the current externally retained key-registry Pin to observe, append or recover; a stale registry Pin fails closed.
+- A single key cannot be simultaneously enrolled as Reviewer, Witness or Retainer.
+- The browser journal remains an in-memory demonstration; multi-reviewer signing is native Rust only.
