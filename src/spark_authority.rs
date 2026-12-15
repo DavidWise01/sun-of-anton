@@ -301,6 +301,17 @@ pub mod persistent {
             fs::remove_dir_all(base).unwrap();
         }
         #[test]
+        fn one_key_cannot_be_enrolled_into_multiple_governance_roles(){
+            let dir=base();let authority=SigningKey::from_bytes(&[98;32]);let shared=SigningKey::from_bytes(&[99;32]);
+            let p=observe_registry(&dir,&authority.verifying_key()).unwrap().pin;
+            let p=append_key_event(&dir,p,Action::Enroll,Role::Reviewer,&shared.verifying_key(),10,&authority).unwrap();
+            assert!(append_key_event(&dir,p,Action::Enroll,Role::Witness,&shared.verifying_key(),20,&authority).is_err());
+            assert_eq!(observe_registry(&dir,&authority.verifying_key()).unwrap().active_reviewers,vec![*shared.verifying_key().as_bytes()]);
+            assert!(observe_registry(&dir,&authority.verifying_key()).unwrap().active_witnesses.is_empty());
+            fs::remove_dir_all(dir).unwrap();
+        }
+
+        #[test]
         fn rejects_authority_mutation_and_capacity_overflow_pin(){
             let dir=base();let a=SigningKey::from_bytes(&[94;32]);let b=SigningKey::from_bytes(&[95;32]);let p=observe_registry(&dir,&a.verifying_key()).unwrap().pin;
             let p=append_key_event(&dir,p,Action::Enroll,Role::Reviewer,&b.verifying_key(),1,&a).unwrap();
