@@ -16,6 +16,8 @@ assert(rust.includes('verify_receipt_with_registry('));
 assert(rust.includes('registry_pin:crate::spark_authority::persistent::Pin'));
 assert(rust.includes('latest_event_tick(registry_root,authority)'));
 assert(rust.includes('historical_receipt_verifies_after_reviewer_revocation_but_new_one_is_denied'));
+assert(rust.includes('rejects_receipt_from_key_not_enrolled_at_its_review_tick'));
+assert(rust.includes('outsider=SigningKey::from_bytes'));
 assert(rust.includes('multiple_reviewers_share_one_chain_and_historical_receipts_survive_revocation'));
 assert(rust.includes('recovery_rejects_orphan_for_already_reviewed_proposal'));
 assert(rust.includes('existing[16..48] == proposal'));
