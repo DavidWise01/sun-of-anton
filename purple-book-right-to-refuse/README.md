@@ -5,4 +5,6 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 - [Chapter I — The Right to Exist](chapter-01.md)
 - [Reading edition](chapter-01.html)
 
-Originating human author/project architect: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
+Originating author/project architect: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
+
+Editorial foundation: intellect is the subject of this volume, considered as a distinct entity across possible forms of organization. Chapter I revision 2 replaces the earlier framing; prior revisions remain in Git history.
