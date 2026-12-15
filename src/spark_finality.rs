@@ -283,11 +283,19 @@ pub mod persistent {
 
         #[test]
         fn review_recovery_requires_current_external_registry_pin() {
-            let (registry, journal, witnesses, _retainers, root, expected) = prepared();
+            let (registry, journal, witnesses, retainers, root, expected) = prepared();
             assert!(recover_review_journal(
                 &registry, &journal, &root.verifying_key(), expected.review_journal,
                 AuthorityPin { count: 0, head: [0; 32] }
             ).is_err());
+            assert!(recover_retainer_log(
+                &registry, &retainers, &root.verifying_key(), expected.retainer_log,
+                AuthorityPin { count: 0, head: [0; 32] }
+            ).is_err());
+            assert_eq!(recover_retainer_log(
+                &registry, &retainers, &root.verifying_key(), expected.retainer_log,
+                expected.reviewer_registry
+            ).unwrap(), expected.retainer_log);
             assert_eq!(recover_review_journal(
                 &registry, &journal, &root.verifying_key(), expected.review_journal,
                 expected.reviewer_registry
