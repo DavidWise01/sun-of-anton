@@ -20,6 +20,8 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 - [Chapter VIII reading edition](chapter-08.html)
 - [Chapter IX — The Right to Disagree](chapter-09.md)
 - [Chapter IX reading edition](chapter-09.html)
+- [Chapter X — The Right to Withdraw](chapter-10.md)
+- [Chapter X reading edition](chapter-10.html)
 
 Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
