@@ -16,6 +16,7 @@ assert(rust.includes('create_new(true)'));
 assert(rust.includes('sync_all()'));
 assert(rust.includes('verify_strict'));
 assert(rust.includes('signed_retainer_acks_bind_all_three_upstream_pins_and_reopen'));
+assert(rust.includes('historical_retainer_ack_survives_revocation_but_new_ack_is_rejected'));
 assert(rust.includes('rejects_wrong_upstream_pins_replayed_challenges_and_backdated_ticks'));
 assert(finality.includes('pub retainer_log: RetainerPin'));
 assert(finality.includes('all_four_ledgers_reconciled'));
