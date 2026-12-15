@@ -514,3 +514,10 @@ SPARK-005R2 retest note: CI run 990 reached cargo test --all-targets and found o
 SPARK-005R2 retest correction: full run 992 compiled the new authority/custody source and ran 311 Rust tests (309 passed, 2 failed). The failures were the resource-capacity fixture (test starting donor balance exceeded its own cap) and a SPARK pre-enrollment test using a stale registry pin. The resource fixture now declares a valid donor capacity; the SPARK test now uses the current registry pin while trying a pre-enrollment review tick. Both are read back; fresh full CI is still required.
 
 SPARK-005R2 additionally tests an unrelated unregistered signing key at a post-enrollment tick, separately from the backdated enrolled-reviewer case.
+
+
+## SPARK-005R3 — Three-ledger custody reconciliation
+
+The new read-only `src/spark_finality.rs` verifier reconstructs and compares externally pinned reviewer-registry, signed review-journal and witness-acknowledgement histories. It requires a minimum two-key quorum over the exact review-journal pin and offers bounded SPARK-004 journal recovery with the current reviewer-registry pin. Its report deliberately leaves `cross_session_recovery_verified` and `finality_verified` false: matching caller-supplied pins and distinct public keys are not proof of independent off-host custody, independent operators or legal authority.
+
+[SPARK-005R3 specification](SPARK-005R3-QUALIFICATION.md) · [Native verifier](src/spark_finality.rs) · [Static test](tests/spark-finality.mjs)
