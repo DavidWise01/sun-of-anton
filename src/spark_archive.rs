@@ -28,9 +28,11 @@ pub mod persistent {
         if s.is_empty() || s.len() > MAX_PATH_BYTES || !s.is_ascii() || s.contains('\\') || s.starts_with('/') { return false; }
         let trimmed = s.strip_suffix('/').unwrap_or(s);
         if trimmed.is_empty() { return false; }
+        let components = trimmed.split('/').collect::<Vec<_>>();
+        if components.iter().any(|part| part.is_empty() || *part == "." || *part == "..") { return false; }
         let p = Path::new(trimmed);
         if p.components().any(|c| !matches!(c, Component::Normal(_))) { return false; }
-        let first = trimmed.split('/').next().unwrap_or("");
+        let first = components.first().copied().unwrap_or("");
         ROOTS.contains(&first)
     }
 
@@ -279,6 +281,14 @@ pub mod persistent {
             assert!(encode_entries(&good).is_err()); // not canonical path order
             let bad=vec![Entry{path:"reviewer-registry/../escape".into(),directory:false,bytes:vec![1]}];
             assert!(encode_entries(&bad).is_err());
+            let dot=vec![
+                Entry{path:"reviewer-registry/".into(),directory:true,bytes:vec![]},
+                Entry{path:"reviewer-registry/./escape".into(),directory:false,bytes:vec![1]},
+                Entry{path:"review-journal/".into(),directory:true,bytes:vec![]},
+                Entry{path:"retainer-log/".into(),directory:true,bytes:vec![]},
+                Entry{path:"witness-log/".into(),directory:true,bytes:vec![]},
+            ];
+            assert!(encode_entries(&dot).is_err(),"literal dot components must fail closed");
         }
         #[test] fn reconstructs_real_signed_four_ledger_histories_and_verifies_pins() {
             use crate::{
