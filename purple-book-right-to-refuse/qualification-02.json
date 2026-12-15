@@ -1,0 +1,581 @@
+{
+  "schema": "purple-book-reference-qualification-v2",
+  "scope": "Synthetic supplied elapsed observations; no operational activation or authenticated clocks.",
+  "base": "0c1d3cb28f23744d5bf60b7bdf0335d791144c70",
+  "predecessor": {
+    "path": "qualification-01.json",
+    "blob": "2ec2d7205ec74fb927c35e42b9e87b900e0a7f2d",
+    "summary": {
+      "passed": 13,
+      "total": 13,
+      "operationalQualification": "UNVERIFIED",
+      "externalFinality": "HOLD"
+    }
+  },
+  "named": [
+    {
+      "id": "III.Q01",
+      "name": "All domains zero",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 0,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 0,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 0,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q02",
+      "name": "Brace one millisecond early",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 1999,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q03",
+      "name": "Box one millisecond early",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 1999,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q04",
+      "name": "Toroid one millisecond early",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 1999,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q05",
+      "name": "All at minimum",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "YES",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "YES",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q06",
+      "name": "Unequal surplus cannot be borrowed",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 8000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 0,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 4000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q07",
+      "name": "Immediate NO before minimum",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 0,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 0,
+          "position": "NO"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 0,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q08",
+      "name": "Silence after minimum",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "SILENT"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q09",
+      "name": "Retained refusal",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {
+        "retainedNo": true
+      },
+      "expected": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q10",
+      "name": "Protective cessation at zero",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 0,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 0,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 0,
+          "position": "YES"
+        }
+      ],
+      "options": {
+        "protectiveStop": true
+      },
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": true,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": true,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q11",
+      "name": "Invalid negative elapsed",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": -1,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q12",
+      "name": "Missing domain",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q13",
+      "name": "Duplicate domain",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q14",
+      "name": "Refusal with two absent domains",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 0,
+          "position": "NO"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q15",
+      "name": "Conflicting duplicate attribution",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": 0,
+          "position": "NO"
+        },
+        {
+          "domain": "i",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q16",
+      "name": "Refusal with invalid elapsed",
+      "observations": [
+        {
+          "domain": "i",
+          "elapsedMs": -1,
+          "position": "NO"
+        },
+        {
+          "domain": "id",
+          "elapsedMs": 2000,
+          "position": "YES"
+        },
+        {
+          "domain": "sid",
+          "elapsedMs": 2000,
+          "position": "YES"
+        }
+      ],
+      "options": {},
+      "expected": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "NO",
+        "stopped": false,
+        "authorized": false
+      },
+      "pass": true
+    },
+    {
+      "id": "III.Q17",
+      "name": "Protective stop without observations",
+      "observations": null,
+      "options": {
+        "protectiveStop": true
+      },
+      "expected": {
+        "advisory": "HOLD",
+        "stopped": true,
+        "authorized": false
+      },
+      "actual": {
+        "advisory": "HOLD",
+        "stopped": true,
+        "authorized": false
+      },
+      "pass": true
+    }
+  ],
+  "grid": {
+    "domainValues": [
+      -1,
+      0,
+      1999,
+      2000,
+      2001
+    ],
+    "positions": [
+      "YES",
+      "NO",
+      "HOLD",
+      "SILENT"
+    ],
+    "counts": {
+      "total": 32000,
+      "pass": 32000,
+      "fail": 0,
+      "YES": 16,
+      "NO": 25250,
+      "HOLD": 6734,
+      "protectiveStops": 16000,
+      "operationalPermission": 0
+    },
+    "failures": []
+  },
+  "summary": {
+    "passed": 32017,
+    "total": 32017,
+    "authorizationIssued": 0,
+    "operationalQualification": "UNVERIFIED",
+    "externalFinality": "HOLD"
+  }
+}
