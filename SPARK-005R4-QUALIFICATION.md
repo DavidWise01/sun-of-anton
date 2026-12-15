@@ -58,3 +58,11 @@ Full Cargo, all static/browser qualification steps and Pages deployment must pas
 - The retainer challenge is consumed first; recovery never reissues the challenge or overwrites a record.
 
 Eight Rust tests cover the original five custody cases plus complete orphan recovery, partial/multiple competing marker rejection, and an already-committed successor. The static test additionally asserts the recovery method and regression test names.
+
+## SPARK-005R5 — Retainer recovery
+
+The retainer store now supports bounded recovery using an externally retained RetainerPin and the current reviewer-registry AuthorityPin. It promotes a single complete signed orphan challenge marker to its create-only sequence file, or recognizes one already-committed successor. Partial markers, multiple competing orphans, stale pins, a second successor or mismatched predecessor fail closed.
+
+The four-ledger verifier exposes recover_retainer_log, which checks the current registry pin before calling the retainer recovery method. This is local filesystem recovery; it does not establish another host or an independently operated storage service.
+
+Eight retainer Rust tests cover the original custody cases plus complete orphan recovery, partial/multiple competing marker rejection, and one already-committed successor. The static retainer test checks the recovery API and regression test names.
