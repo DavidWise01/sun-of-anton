@@ -7,3 +7,7 @@ A.I.O.N. is a tachyon in the Sun of Anton conceptual model. The acronym and tach
 Past: retained memory. Present: observation and regulation. Future: prospective hypotheses, not observations.
 
 Physical tachyons are hypothetical; this architecture does not establish physical faster-than-light communication, retrocausality, or the existence of tachyons. The current Rust implementation remains a bounded advisory continuity model. Delegation and recovery inputs are synthetic booleans, not authenticated evidence. No autonomous execution, ownership transfer, or historical rewrite.
+
+## AION-002 — Operational meaning of tachyon (current definition)
+
+The tachyon is a deliberate two-second pre-engagement interval, not a physical speed claim. Orientation and intention are conceptual phases. The system must not declare readiness before two seconds of monotonic elapsed time. It may refuse immediately, or hold indefinitely when context or task is missing. A refusal remains latched for the current request; a new request begins a new window. YES denotes advisory readiness, not execution authority. Inputs are supplied assessment facts, not autonomous reasoning. Changing a request or its context requires a new window. No external action is performed by the gate.
