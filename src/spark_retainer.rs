@@ -1,0 +1,224 @@
+//! SPARK-005R4: independent retainer acknowledgements.
+//! Each signed retainer record binds the reviewer-registry, review-journal and
+//! witness-log pins. This proves key-signed retention receipts, not physical
+//! separation or external-host independence.
+
+#[cfg(unix)]
+pub mod persistent {
+    use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
+    use sha2::{Digest, Sha256};
+    use std::{
+        collections::BTreeSet,
+        fs::{self, OpenOptions},
+        io::{self, Read, Write},
+        path::{Path, PathBuf},
+    };
+    use crate::{
+        spark_authority::persistent::{self as authority, Pin as AuthorityPin, Role},
+        spark_custody::persistent::Pin as CustodyPin,
+    };
+
+    pub const RETAINER_RECORD_SIZE:usize=304;
+    pub const LIMIT:usize=1024;
+    const DOMAIN:&[u8;8]=b"SPKRET01";
+
+    #[derive(Clone,Copy,Debug,PartialEq,Eq)]
+    pub struct RetainerPin{pub count:usize,pub head:[u8;32]}
+
+    #[derive(Clone,Debug,PartialEq,Eq)]
+    pub struct RetainerReceipt{
+        pub sequence:u64,
+        pub review_pin:CustodyPin,
+        pub registry_pin:AuthorityPin,
+        pub witness_pin:AuthorityPin,
+        pub retainer_key:[u8;32],
+        pub tick:u64,
+        pub challenge:[u8;32],
+        pub previous_hash:[u8;32],
+        pub bytes:[u8;RETAINER_RECORD_SIZE],
+    }
+
+    fn invalid()->io::Error{io::Error::new(io::ErrorKind::InvalidData,"SPARK-005R4 retainer custody mismatch")}
+    fn digest(bytes:&[u8])->[u8;32]{Sha256::digest(bytes).into()}
+    fn sync_dir(path:&Path)->io::Result<()>{fs::File::open(path)?.sync_all()}
+    fn ensure(root:&Path)->io::Result<()>{
+        if !root.exists(){fs::create_dir_all(root)?;sync_dir(root.parent().unwrap_or(Path::new(".")))?;}
+        if !fs::symlink_metadata(root)?.file_type().is_dir(){return Err(invalid())}
+        for n in ["records","challenges"]{let p=root.join(n);if !p.exists(){fs::create_dir(&p)?;sync_dir(root)?;}if !fs::symlink_metadata(p)?.file_type().is_dir(){return Err(invalid())}}
+        Ok(())
+    }
+    fn record_path(root:&Path,n:u64)->PathBuf{root.join("records").join(format!("{n:020}.ret"))}
+    fn challenge_path(root:&Path,c:&[u8;32])->PathBuf{root.join("challenges").join(c.iter().map(|b|format!("{b:02x}")).collect::<String>())}
+    fn write_new(path:&Path,bytes:&[u8])->io::Result<()>{
+        let mut f=OpenOptions::new().write(true).create_new(true).open(path)?;
+        f.write_all(bytes)?;f.sync_all()?;drop(f);
+        if fs::read(path)?.as_slice()!=bytes{return Err(invalid())}
+        sync_dir(path.parent().ok_or_else(invalid)?)?;Ok(())
+    }
+    fn review_fields(pin:CustodyPin)->(u64,[u8;32]){(pin.count as u64,pin.head)}
+    fn auth_fields(pin:AuthorityPin)->(u64,[u8;32]){(pin.count as u64,pin.head)}
+    fn parse(bytes:[u8;RETAINER_RECORD_SIZE])->RetainerReceipt{
+        RetainerReceipt{
+            sequence:u64::from_be_bytes(bytes[8..16].try_into().unwrap()),
+            review_pin:CustodyPin{count:u64::from_be_bytes(bytes[16..24].try_into().unwrap()) as usize,head:bytes[24..56].try_into().unwrap()},
+            registry_pin:AuthorityPin{count:u64::from_be_bytes(bytes[56..64].try_into().unwrap()) as usize,head:bytes[64..96].try_into().unwrap()},
+            witness_pin:AuthorityPin{count:u64::from_be_bytes(bytes[96..104].try_into().unwrap()) as usize,head:bytes[104..136].try_into().unwrap()},
+            retainer_key:bytes[136..168].try_into().unwrap(),
+            tick:u64::from_be_bytes(bytes[168..176].try_into().unwrap()),
+            challenge:bytes[176..208].try_into().unwrap(),
+            previous_hash:bytes[208..240].try_into().unwrap(),
+            bytes,
+        }
+    }
+    fn make(
+        seq:u64,review:CustodyPin,registry:AuthorityPin,witness:AuthorityPin,
+        key:&SigningKey,tick:u64,challenge:[u8;32],previous:[u8;32]
+    )->[u8;RETAINER_RECORD_SIZE]{
+        let mut b=[0u8;RETAINER_RECORD_SIZE];b[..8].copy_from_slice(DOMAIN);b[8..16].copy_from_slice(&seq.to_be_bytes());
+        let (n,h)=review_fields(review);b[16..24].copy_from_slice(&n.to_be_bytes());b[24..56].copy_from_slice(&h);
+        let (n,h)=auth_fields(registry);b[56..64].copy_from_slice(&n.to_be_bytes());b[64..96].copy_from_slice(&h);
+        let (n,h)=auth_fields(witness);b[96..104].copy_from_slice(&n.to_be_bytes());b[104..136].copy_from_slice(&h);
+        b[136..168].copy_from_slice(key.verifying_key().as_bytes());b[168..176].copy_from_slice(&tick.to_be_bytes());
+        b[176..208].copy_from_slice(&challenge);b[208..240].copy_from_slice(&previous);
+        let sig=key.sign(&b[..240]);b[240..].copy_from_slice(&sig.to_bytes());b
+    }
+
+    fn verify_one(
+        bytes:&[u8;RETAINER_RECORD_SIZE],registry_root:&Path,root_authority:&VerifyingKey
+    )->io::Result<RetainerReceipt>{
+        if &bytes[..8]!=DOMAIN{return Err(invalid())}
+        let r=parse(*bytes);
+        if r.review_pin.count>LIMIT||r.registry_pin.count>LIMIT||r.witness_pin.count>LIMIT
+            ||r.challenge==[0;32]||r.retainer_key==[0;32]||r.tick==0{return Err(invalid())}
+        let registry_at_tick=authority::pin_at_tick(registry_root,root_authority,r.tick)?;
+        if registry_at_tick!=r.registry_pin{return Err(invalid())}
+        let key=VerifyingKey::from_bytes(&r.retainer_key).map_err(|_|invalid())?;
+        if !authority::key_active_at(registry_root,root_authority,Role::Retainer,&key,r.tick)?{return Err(invalid())}
+        let sig=Signature::from_bytes(bytes[240..].try_into().unwrap());
+        key.verify_strict(&bytes[..240],&sig).map_err(|_|invalid())?;
+        Ok(r)
+    }
+
+    fn scan(root:&Path,registry_root:&Path,root_authority:&VerifyingKey)->io::Result<Vec<RetainerReceipt>>{
+        ensure(root)?;let mut files=Vec::new();
+        for entry in fs::read_dir(root.join("records"))?{
+            let entry=entry?;if !entry.file_type()?.is_file(){return Err(invalid())}
+            let name=entry.file_name().into_string().map_err(|_|invalid())?;
+            if name.len()!=24||!name.ends_with(".ret")||!name[..20].bytes().all(|b|b.is_ascii_digit()){return Err(invalid())}
+            let seq:u64=name[..20].parse().map_err(|_|invalid())?;files.push((seq,entry.path()));
+        }
+        files.sort_by_key(|x|x.0);if files.len()>LIMIT{return Err(invalid())}
+        let mut out=Vec::new();let mut prior=[0u8;32];let mut last_tick=0;let mut challenges=BTreeSet::new();let mut pins=BTreeSet::new();
+        for (i,(seq,path)) in files.into_iter().enumerate(){
+            let expected=i as u64+1;if seq!=expected{return Err(invalid())}
+            let mut raw=Vec::new();fs::File::open(path)?.take((RETAINER_RECORD_SIZE+1) as u64).read_to_end(&mut raw)?;
+            let bytes:[u8;RETAINER_RECORD_SIZE]=raw.try_into().map_err(|_|invalid())?;
+            let r=verify_one(&bytes,registry_root,root_authority)?;
+            if r.sequence!=expected||r.previous_hash!=prior||r.tick<=last_tick||!challenges.insert(r.challenge)
+                ||!pins.insert((r.retainer_key,r.review_pin,r.registry_pin,r.witness_pin)){return Err(invalid())}
+            let marker=challenge_path(root,&r.challenge);
+            if fs::read(marker)?.as_slice()!=bytes.as_slice(){return Err(invalid())}
+            prior=digest(&bytes);last_tick=r.tick;out.push(r);
+        }
+        let markers=fs::read_dir(root.join("challenges"))?.filter_map(Result::ok)
+            .filter(|e|e.file_type().map(|t|t.is_file()).unwrap_or(false)).count();
+        if markers!=out.len(){return Err(invalid())}
+        Ok(out)
+    }
+
+    pub fn observe(
+        root:&Path,registry_root:&Path,root_authority:&VerifyingKey,current_registry_pin:AuthorityPin
+    )->io::Result<RetainerPin>{
+        if authority::observe_registry(registry_root,root_authority)?.pin!=current_registry_pin{return Err(invalid())}
+        let receipts=scan(root,registry_root,root_authority)?;
+        Ok(RetainerPin{count:receipts.len(),head:receipts.last().map(|r|digest(&r.bytes)).unwrap_or([0;32])})
+    }
+
+    pub fn append(
+        root:&Path,registry_root:&Path,root_authority:&VerifyingKey,expected:RetainerPin,
+        review_pin:CustodyPin,registry_pin:AuthorityPin,witness_pin:AuthorityPin,
+        challenge:[u8;32],tick:u64,key:&SigningKey
+    )->io::Result<(RetainerPin,RetainerReceipt)>{
+        ensure(root)?;
+        if expected.count>=LIMIT||challenge==[0;32]||review_pin.count>LIMIT||witness_pin.count>LIMIT
+            ||observe(root,registry_root,root_authority,registry_pin)?!=expected
+            ||authority::pin_at_tick(registry_root,root_authority,tick)?!=registry_pin
+            ||tick<=authority::latest_event_tick(registry_root,root_authority)?
+            ||!authority::key_active_at(registry_root,root_authority,Role::Retainer,&key.verifying_key(),tick)?{return Err(invalid())}
+        let entries=scan(root,registry_root,root_authority)?;
+        if entries.last().is_some_and(|r|tick<=r.tick)
+            ||entries.iter().any(|r|r.review_pin==review_pin&&r.registry_pin==registry_pin&&r.witness_pin==witness_pin&&r.retainer_key==*key.verifying_key().as_bytes()){
+            return Err(invalid())
+        }
+        let bytes=make((expected.count+1) as u64,review_pin,registry_pin,witness_pin,key,tick,challenge,expected.head);
+        write_new(&challenge_path(root,&challenge),&bytes)?;
+        write_new(&record_path(root,(expected.count+1) as u64),&bytes)?;
+        let next=observe(root,registry_root,root_authority,registry_pin)?;
+        Ok((next,parse(bytes)))
+    }
+
+    pub fn verify_quorum(
+        root:&Path,registry_root:&Path,root_authority:&VerifyingKey,
+        current_registry_pin:AuthorityPin,review_pin:CustodyPin,witness_pin:AuthorityPin,required:usize
+    )->io::Result<Vec<[u8;32]>>{
+        if required<2{return Err(invalid())}
+        let entries=scan(root,registry_root,root_authority)?;let mut distinct=BTreeSet::new();
+        for r in entries{
+            if r.review_pin==review_pin&&r.registry_pin==current_registry_pin&&r.witness_pin==witness_pin{
+                distinct.insert(r.retainer_key);
+            }
+        }
+        if distinct.len()<required{return Err(invalid())}
+        Ok(distinct.into_iter().collect())
+    }
+
+    #[cfg(test)]
+    mod tests{
+        use super::*;
+        use crate::spark_authority::persistent::{Action,append_key_event,observe_registry};
+        use ed25519_dalek::SigningKey;
+        use std::{fs,time::{SystemTime,UNIX_EPOCH}};
+        fn base()->PathBuf{std::env::temp_dir().join(format!("sparkret-{}-{}",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()))}
+        fn setup()->(PathBuf,PathBuf,SigningKey,SigningKey,SigningKey,AuthorityPin){
+            let b=base();let keys=b.join("keys");let log=b.join("retainers");let root=SigningKey::from_bytes(&[111;32]);let r1=SigningKey::from_bytes(&[112;32]);let r2=SigningKey::from_bytes(&[113;32]);
+            let p=observe_registry(&keys,&root.verifying_key()).unwrap().pin;
+            let p=append_key_event(&keys,p,Action::Enroll,Role::Retainer,&r1.verifying_key(),10,&root).unwrap();
+            let p=append_key_event(&keys,p,Action::Enroll,Role::Retainer,&r2.verifying_key(),20,&root).unwrap();
+            (keys,log,root,r1,r2,p)
+        }
+        #[test]fn signed_retainer_acks_bind_all_three_upstream_pins_and_reopen(){
+            let (keys,log,root,r1,r2,rp)=setup();let review=CustodyPin{count:7,head:[7;32]};let witness=AuthorityPin{count:2,head:[8;32]};
+            let p0=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
+            let (p1,_)=append(&log,&keys,&root.verifying_key(),p0,review,rp,witness,[1;32],30,&r1).unwrap();
+            let (p2,_)=append(&log,&keys,&root.verifying_key(),p1,review,rp,witness,[2;32],40,&r2).unwrap();
+            assert_eq!(p2.count,2);assert_eq!(observe(&log,&keys,&root.verifying_key(),rp).unwrap(),p2);
+            assert_eq!(verify_quorum(&log,&keys,&root.verifying_key(),rp,review,witness,2).unwrap().len(),2);
+            fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+        #[test]fn rejects_missing_retainer_stale_registry_and_single_key_quorum(){
+            let (keys,log,root,r1,_r2,rp)=setup();let review=CustodyPin{count:1,head:[1;32]};let witness=AuthorityPin{count:1,head:[2;32]};
+            let p=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
+            assert!(append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[3;32],30,&SigningKey::from_bytes(&[114;32])).is_err());
+            assert!(observe(&log,&keys,&root.verifying_key(),AuthorityPin{count:0,head:[0;32]}).is_err());
+            let (p,_)=append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[4;32],30,&r1).unwrap();
+            assert!(verify_quorum(&log,&keys,&root.verifying_key(),rp,review,witness,2).is_err());
+            assert_eq!(p.count,1);fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+        #[test]fn rejects_wrong_upstream_pins_replayed_challenges_and_backdated_ticks(){
+            let (keys,log,root,r1,_r2,rp)=setup();let review=CustodyPin{count:3,head:[3;32]};let witness=AuthorityPin{count:1,head:[4;32]};
+            let p=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
+            assert!(append(&log,&keys,&root.verifying_key(),p,review,AuthorityPin{count:0,head:[0;32]},witness,[5;32],30,&r1).is_err());
+            assert!(append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[5;32],19,&r1).is_err());
+            let (p,_)=append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[6;32],30,&r1).unwrap();
+            assert!(append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[6;32],40,&r1).is_err());
+            fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+        #[test]fn detects_record_and_challenge_marker_mutation(){
+            let (keys,log,root,r1,_r2,rp)=setup();let review=CustodyPin{count:1,head:[1;32]};let witness=AuthorityPin{count:1,head:[2;32]};
+            let p=observe(&log,&keys,&root.verifying_key(),rp).unwrap();append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[7;32],30,&r1).unwrap();
+            let record=record_path(&log,1);let old=fs::read(&record).unwrap();let mut bad=old.clone();bad[250]^=1;fs::write(&record,&bad).unwrap();assert!(observe(&log,&keys,&root.verifying_key(),rp).is_err());
+            fs::write(&record,&old).unwrap();let marker=challenge_path(&log,&[7;32]);fs::write(&marker,b"substituted").unwrap();assert!(observe(&log,&keys,&root.verifying_key(),rp).is_err());
+            fs::remove_dir_all(keys.parent().unwrap()).unwrap();
+        }
+    }
+}
