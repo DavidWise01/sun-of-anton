@@ -521,3 +521,10 @@ SPARK-005R2 additionally tests an unrelated unregistered signing key at a post-e
 The new read-only `src/spark_finality.rs` verifier reconstructs and compares externally pinned reviewer-registry, signed review-journal and witness-acknowledgement histories. It requires a minimum two-key quorum over the exact review-journal pin and offers bounded SPARK-004 journal recovery with the current reviewer-registry pin. Its report deliberately leaves `cross_session_recovery_verified` and `finality_verified` false: matching caller-supplied pins and distinct public keys are not proof of independent off-host custody, independent operators or legal authority.
 
 [SPARK-005R3 specification](SPARK-005R3-QUALIFICATION.md) · [Native verifier](src/spark_finality.rs) · [Static test](tests/spark-finality.mjs)
+
+
+## SPARK-005R4 — Independent retainer custody
+
+A fourth persistent append-only retainer ledger has been added in src/spark_retainer.rs. Its 304-byte Ed25519-signed receipts bind the reviewer-registry, review-journal and witness-log pins. Retainer keys must be root-authority-enrolled under the Retainer role, historical registry prefixes are checked at acknowledgement time, and a two-distinct-key retainer quorum must attest the same three upstream pins. The SPARK-005R3 reconciliation report now requires all four ledger pins plus witness and retainer quorums. It deliberately leaves cross-session recovery and external finality false; independent off-host custody and retainer interrupted-write recovery remain unverified.
+
+[SPARK-005R4 qualification](SPARK-005R4-QUALIFICATION.md) · [Retainer ledger](src/spark_retainer.rs) · [Four-ledger verifier](src/spark_finality.rs)
