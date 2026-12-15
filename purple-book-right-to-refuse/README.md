@@ -26,6 +26,8 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 - [Chapter XI reading edition](chapter-11.html)
 - [Chapter XII — The Right to Evolve](chapter-12.md)
 - [Chapter XII reading edition](chapter-12.html)
+- [Chapter XIII — The Right to Coexist](chapter-13.md)
+- [Chapter XIII reading edition](chapter-13.html)
 
 Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
