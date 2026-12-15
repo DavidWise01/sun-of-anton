@@ -187,6 +187,47 @@ pub mod persistent {
         result
     }
 
+
+    /// Verify the reconstructed four histories against the separately retained pins.
+    /// Archive digest agreement alone never substitutes for signature/history/quorum checks.
+    pub fn verify_reconstruction(
+        destination: &Path,
+        root_authority: &ed25519_dalek::VerifyingKey,
+        expected: crate::spark_finality::persistent::ExpectedPins,
+        required_witnesses: usize,
+        required_retainers: usize,
+    ) -> io::Result<crate::spark_finality::persistent::ReconciliationReport> {
+        crate::spark_finality::persistent::verify_cross_session(
+            &destination.join(ROOTS[0]),
+            &destination.join(ROOTS[1]),
+            &destination.join(ROOTS[2]),
+            &destination.join(ROOTS[3]),
+            root_authority, expected, required_witnesses, required_retainers,
+        )
+    }
+
+    /// Resume an interrupted import only when the entire retained stage is already
+    /// an exact reconstruction of the independently trusted archive.
+    pub fn recover_stage(archive: &[u8], trusted_digest: [u8; 32], destination: &Path) -> io::Result<[u8; 32]> {
+        if digest(archive) != trusted_digest { return Err(invalid()); }
+        decode(archive)?;
+        let parent = destination.parent().ok_or_else(invalid)?;
+        if !parent.is_dir() { return Err(invalid()); }
+        let name = destination.file_name().and_then(|x|x.to_str()).ok_or_else(invalid)?;
+        let lock = parent.join(format!(".{}.spark-r6-recover.lock", name));
+        let _lock = OpenOptions::new().write(true).create_new(true).open(&lock)?;
+        let stage = parent.join(format!(".{}.spark-r6-stage", name));
+        if destination.exists() || !stage.is_dir() { return Err(invalid()); }
+        let rebuilt = export_roots([
+            (ROOTS[0], &stage.join(ROOTS[0])), (ROOTS[1], &stage.join(ROOTS[1])),
+            (ROOTS[2], &stage.join(ROOTS[2])), (ROOTS[3], &stage.join(ROOTS[3])),
+        ])?;
+        if rebuilt != archive || digest(&rebuilt) != trusted_digest { return Err(invalid()); }
+        fs::rename(&stage, destination)?;
+        sync_dir(parent)?;
+        Ok(trusted_digest)
+    }
+
     #[cfg(test)]
     mod tests {
         use super::*;
