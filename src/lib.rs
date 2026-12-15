@@ -6568,3 +6568,6 @@ pub mod symbiotic_recovery;
 
 
 pub mod symbiotic_auth;
+
+
+pub mod symbiotic_resources;
