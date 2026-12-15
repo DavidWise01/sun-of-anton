@@ -77,3 +77,14 @@ Target: 169 amendments. Combined with Volume I: 339 provisions, including the si
 HEGEMONIC · DIODIC · TEMPORAL
 
 .dlw
+
+## ISA — Introduction, Specification and Assessment
+
+### Introduction
+Preserve distinction between origin, representation and observation.
+
+### Specification
+Retain attributable evidence within legitimate privacy, resource and authority boundaries. Apply the thirteen existing qualification requirements independently.
+
+### Assessment
+Thirteen proposed acceptance criteria; execution pending. Missing evidence remains HOLD.
