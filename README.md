@@ -528,3 +528,5 @@ The new read-only `src/spark_finality.rs` verifier reconstructs and compares ext
 A fourth persistent append-only retainer ledger has been added in src/spark_retainer.rs. Its 304-byte Ed25519-signed receipts bind the reviewer-registry, review-journal and witness-log pins. Retainer keys must be root-authority-enrolled under the Retainer role, historical registry prefixes are checked at acknowledgement time, and a two-distinct-key retainer quorum must attest the same three upstream pins. The SPARK-005R3 reconciliation report now requires all four ledger pins plus witness and retainer quorums. It deliberately leaves cross-session recovery and external finality false; independent off-host custody and retainer interrupted-write recovery remain unverified.
 
 [SPARK-005R4 qualification](SPARK-005R4-QUALIFICATION.md) · [Retainer ledger](src/spark_retainer.rs) · [Four-ledger verifier](src/spark_finality.rs)
+
+SPARK-005R4 regression added: historical retainer receipts remain verifiable after later key revocation, while the revoked key cannot append a new acknowledgement; a still-enrolled retainer can continue the chain.
