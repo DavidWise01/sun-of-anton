@@ -6538,3 +6538,6 @@ pub mod spark_finality;
 
 
 pub mod knowledge_sharing;
+
+
+pub mod spark_retainer;
