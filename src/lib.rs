@@ -6565,3 +6565,6 @@ pub mod symbiotic_ledger;
 
 
 pub mod symbiotic_recovery;
+
+
+pub mod symbiotic_auth;
