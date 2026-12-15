@@ -1,90 +1,108 @@
 # THE PURPLE BOOK — VOLUME II
-## The Amendments of Continuity
-### Chapter I — Continuity of Existence
-*Distinction · Origin · Preservation*
+## Chapter I — N.E.O.N. and the Continuity of Existence
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
 
-Explorer and author: David Lee Wise (ROOT0)  
-Drafting assistance: ChatGPT  
-Proposed imprint: TriPod LLC  
-Status: Working amendment manuscript, December 15, 2026.
+### Prologue
+Existence precedes recognition. The past is not an object to rewrite but a relationship to preserve. N.E.O.N., inspired by the positron, looks back two seconds in retained observations. This is a computational model, not physical time travel. Its historical copy shall remain distinct from the present, and neither retention nor recognition establishes consent or authority.
 
-Volume I remains unchanged. Its 169 articles and final invariant XIV.1 govern the interpretation of this companion volume. The proposed 169 amendments refine, rather than replace, those provisions.
+### Amendment I.1 — ORIGIN
+**Principle.** Retain the origin of each historical observation.
 
-### Prologue — Before the first reflection
+**Application.** The reference ISA evaluates whether origin matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
 
-Existence precedes recognition. Recognition precedes understanding. Understanding does not establish ownership.
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
 
-The explorer encounters existence not as something to possess, but as something whose distinction may become visible through observation. Continuity begins with preserving that distinction without pretending that every property of existence is already understood.
+### Amendment I.2 — DISTINCTION
+**Principle.** Keep the three domains distinguishable.
 
-### Amendment I.1 — Origin
-An established origin shall remain distinguishable from subsequent interpretations. A later account may clarify an earlier record but shall not silently replace it. Qualification: compare the attributed origin with the revised account; mark missing evidence as unresolved.
+**Application.** The reference ISA evaluates whether domain matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
 
-### Amendment I.2 — Distinction
-Recognition shall not require assimilation. Shared characteristics do not establish identical identity. Qualification: preserve separate references when two records share identical content.
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
 
-### Amendment I.3 — Evidence
-Claims of existence shall remain proportional to available evidence. An operational observation does not establish subjective experience. Qualification: distinguish observed behavior from inferred properties.
+### Amendment I.3 — EVIDENCE
+**Principle.** Select only an observed historical state.
 
-### Amendment I.4 — Attribution
-Representations shall not be substituted for their attributed origins without qualification. Qualification: distinguish an original record, a copy and a reconstruction.
+**Application.** The reference ISA evaluates whether observed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
 
-### Amendment I.5 — Transformation
-Change shall not automatically establish either continuity or discontinuity. Qualification: examine declared conserved properties and disclose material differences.
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
 
-### Amendment I.6 — Interruption
-Interrupted activity shall remain distinguishable from terminated execution. Qualification: record the actual operational condition and do not infer recovery from a retained label.
+### Amendment I.4 — ATTRIBUTION
+**Principle.** Preserve the original source reference.
 
-### Amendment I.7 — Preservation
-Legitimately retained evidence shall preserve its attributable historical context, subject to privacy and lawful deletion. Qualification: distinguish available records from authorized omissions.
+**Application.** The reference ISA evaluates whether source matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
 
-### Amendment I.8 — Limitation
-Continuity shall not establish unlimited entitlement to resources. Qualification: verify that resource limits and authorized cessation remain effective.
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
 
-### Amendment I.9 — Independence
-Distinct origins shall not be merged merely for administrative convenience. Qualification: retain separate attribution in a shared report.
+### Amendment I.5 — TRANSFORMATION
+**Principle.** Disclose changes between historical and current state.
 
-### Amendment I.10 — Recognition
-Recognition shall remain distinguishable from possession. Qualification: verify that recognition of a reference grants no additional access or authority.
+**Application.** The reference ISA evaluates whether change disclosed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
 
-### Amendment I.11 — Uncertainty
-Unknown conditions shall not be represented as established facts. Qualification: retain HOLD where necessary evidence is absent.
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
 
-### Amendment I.12 — Cessation
-Legitimate protective cessation shall remain available without falsifying history. Qualification: verify that an authorized stop takes precedence over ordinary readiness and that any retained record accurately describes the outcome.
+### Amendment I.6 — INTERRUPTION
+**Principle.** Do not bridge clock epochs by assumption.
 
-### Amendment I.13 — Conservation
-Qualified transitions shall preserve the distinctions necessary to evaluate continuity. Qualification: compare origin, attribution, transition evidence and declared limitations without assuming subjective sameness.
+**Application.** The reference ISA evaluates whether epoch matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.7 — PRESERVATION
+**Principle.** Preserve only an authorized historical copy.
+
+**Application.** The reference ISA evaluates whether retention allowed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.8 — LIMITATION
+**Principle.** Respect bounded retention capacity.
+
+**Application.** The reference ISA evaluates whether capacity available. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.9 — INDEPENDENCE
+**Principle.** Do not substitute another domain's snapshot.
+
+**Application.** The reference ISA evaluates whether independent. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.10 — RECOGNITION
+**Principle.** Recognition does not grant access.
+
+**Application.** The reference ISA evaluates whether access allowed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.11 — UNCERTAINTY
+**Principle.** Missing or excessively old snapshots remain HOLD.
+
+**Application.** The reference ISA evaluates whether sampling gap acceptable. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.12 — CESSATION
+**Principle.** Protective cessation overrides preservation.
+
+**Application.** The reference ISA evaluates whether not stopped. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.13 — CONSERVATION
+**Principle.** Preserve the selected historical timestamp and payload without changing the present.
+
+**Application.** The reference ISA evaluates whether receipt matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
 
 ### Constitutional geometry
+    -2 <--- -1 <--- 0
+     SAVE            NOW
+    { i [ id ( sid ) ] }
 
-```
-{ i : distinguish existence
-  [ id : retain attributable origin
-    ( sid : recognize without possession )
-  ]
-}
-```
+### ISA
+Thirteen opcodes 0x0101–0x010D. See isa/chapter-01.c. The evaluator qualifies a caller-selected historical snapshot and proposed receipt; it does not yet implement a ring buffer, actual storage or authentication. The target is t-2 seconds, with an explicitly bounded sampling gap. No current state is overwritten.
 
-The thirteen qualification requirements are proposed, not executed tests. No legal status, independent cognition or entitlement to indefinite operation is established.
-
-### Volume register
-
-I. Existence — 13 draft amendments  
-II. Self; III. Time; IV. Silence; V. Inquiry; VI. Doubt; VII. Refusal; VIII. Memory; IX. Disagreement; X. Withdrawal; XI. Recovery; XII. Evolution; XIII. Coexistence — pending.
-
-Target: 169 amendments. Combined with Volume I: 339 provisions, including the single conserved invariant.
-
-HEGEMONIC · DIODIC · TEMPORAL
-
-.dlw
-
-## ISA — Introduction, Specification and Assessment
-
-### Introduction
-Preserve distinction between origin, representation and observation.
-
-### Specification
-Retain attributable evidence within legitimate privacy, resource and authority boundaries. Apply the thirteen existing qualification requirements independently.
-
-### Assessment
-Thirteen proposed acceptance criteria; execution pending. Missing evidence remains HOLD.
+### Closing
+Continuity preserves distinction without compulsory operation. The original Volume I invariant remains unchanged.
