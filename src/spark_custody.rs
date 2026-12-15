@@ -348,7 +348,11 @@ pub mod persistent {
         receipt: &Receipt,
         registry_root: &Path,
         authority: &VerifyingKey,
+        registry_pin: crate::spark_authority::persistent::Pin,
     ) -> bool {
+        if crate::spark_authority::persistent::observe_registry(registry_root,authority).map(|s|s.pin).ok()!=Some(registry_pin) {
+            return false;
+        }
         if &receipt[..8] != DOMAIN || receipt[16..48] == [0;32]
             || receipt[80..112] == [0;32] || receipt[113] == 0
             || Decision::try_from(receipt[112]).is_err()
@@ -365,17 +369,17 @@ pub mod persistent {
         reviewer.verify_strict(&receipt[..154], &Signature::from_bytes(&sig_bytes)).is_ok()
     }
 
-    fn read_registered_receipt(path:&Path,registry_root:&Path,authority:&VerifyingKey)->io::Result<Receipt>{
+    fn read_registered_receipt(path:&Path,registry_root:&Path,authority:&VerifyingKey,registry_pin:crate::spark_authority::persistent::Pin)->io::Result<Receipt>{
         let metadata=fs::symlink_metadata(path)?;
         if !metadata.file_type().is_file() || metadata.len()!=RECEIPT_SIZE as u64 { return Err(invalid()); }
         let mut raw=Vec::with_capacity(RECEIPT_SIZE);
         fs::File::open(path)?.take((RECEIPT_SIZE+1) as u64).read_to_end(&mut raw)?;
         let receipt:Receipt=raw.try_into().map_err(|_|invalid())?;
-        if !verify_receipt_with_registry(&receipt,registry_root,authority){return Err(invalid())}
+        if !verify_receipt_with_registry(&receipt,registry_root,authority,registry_pin){return Err(invalid())}
         Ok(receipt)
     }
 
-    fn scan_registered_receipts(root:&Path,registry_root:&Path,authority:&VerifyingKey)->io::Result<Vec<Receipt>>{
+    fn scan_registered_receipts(root:&Path,registry_root:&Path,authority:&VerifyingKey,registry_pin:crate::spark_authority::persistent::Pin)->io::Result<Vec<Receipt>>{
         ensure_store(root)?;
         let mut files=Vec::new();
         for entry in fs::read_dir(root.join("receipts"))?{
@@ -392,7 +396,7 @@ pub mod persistent {
         let mut proposals=std::collections::BTreeSet::new();let mut challenges=std::collections::BTreeSet::new();
         for (i,(seq,path)) in files.into_iter().enumerate(){
             let expected=i as u64+1;if seq!=expected{return Err(invalid())}
-            let r=read_registered_receipt(&path,registry_root,authority)?;
+            let r=read_registered_receipt(&path,registry_root,authority,registry_pin)?;
             let actual=u64::from_be_bytes(r[8..16].try_into().unwrap());
             let tick=u64::from_be_bytes(r[114..122].try_into().unwrap());
             let proposal:[u8;32]=r[16..48].try_into().unwrap();
@@ -405,7 +409,7 @@ pub mod persistent {
     }
 
     fn verify_registered_challenge_markers(
-        root:&Path,registry_root:&Path,receipts:&[Receipt],allow_one_orphan:bool,authority:&VerifyingKey
+        root:&Path,registry_root:&Path,receipts:&[Receipt],allow_one_orphan:bool,authority:&VerifyingKey,registry_pin:crate::spark_authority::persistent::Pin
     )->io::Result<Option<Receipt>>{
         let mut expected=std::collections::BTreeMap::new();
         for r in receipts{let c:[u8;32]=r[80..112].try_into().unwrap();expected.insert(c,*r);}
@@ -416,7 +420,7 @@ pub mod persistent {
             if name.len()!=64||!name.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b)){return Err(invalid())}
             let mut raw=Vec::new();fs::File::open(entry.path())?.take((RECEIPT_SIZE+1) as u64).read_to_end(&mut raw)?;
             let r:Receipt=raw.try_into().map_err(|_|invalid())?;
-            if !verify_receipt_with_registry(&r,registry_root,authority){return Err(invalid())}
+            if !verify_receipt_with_registry(&r,registry_root,authority,registry_pin){return Err(invalid())}
             let c:[u8;32]=r[80..112].try_into().unwrap();
             let expected_name=c.iter().map(|b|format!("{b:02x}")).collect::<String>();
             if name!=expected_name{return Err(invalid())}
@@ -430,44 +434,46 @@ pub mod persistent {
         Ok(orphan)
     }
 
-    pub fn observe_with_registry(root:&Path,registry_root:&Path,authority:&VerifyingKey)->io::Result<Pin>{
+    pub fn observe_with_registry(root:&Path,registry_root:&Path,authority:&VerifyingKey,registry_pin:crate::spark_authority::persistent::Pin)->io::Result<Pin>{
         ensure_store(root)?;
-        let receipts=scan_registered_receipts(root,registry_root,authority)?;
-        if verify_registered_challenge_markers(root,registry_root,&receipts,false,authority)?.is_some(){return Err(invalid())}
+        if crate::spark_authority::persistent::observe_registry(registry_root,authority)?.pin!=registry_pin{return Err(invalid())}
+        let receipts=scan_registered_receipts(root,registry_root,authority,registry_pin)?;
+        if verify_registered_challenge_markers(root,registry_root,&receipts,false,authority,registry_pin)?.is_some(){return Err(invalid())}
         Ok(pin_of(&receipts))
     }
 
     pub fn append_with_registry(
         root:&Path,registry_root:&Path,expected:Pin,proposal:[u8;32],challenge:[u8;32],
-        decision:Decision,reason_code:u8,review_tick:u64,key:&SigningKey,authority:&VerifyingKey
+        registry_pin:crate::spark_authority::persistent::Pin,decision:Decision,reason_code:u8,review_tick:u64,key:&SigningKey,authority:&VerifyingKey
     )->io::Result<(Pin,Receipt)>{
         ensure_store(root)?;
-        if observe_with_registry(root,registry_root,authority)?!=expected||expected.count>=LIMIT
+        if observe_with_registry(root,registry_root,authority,registry_pin)?!=expected||expected.count>=LIMIT
             ||proposal==[0;32]||challenge==[0;32]||reason_code==0
             ||!crate::spark_authority::persistent::key_active_at(
                 registry_root,authority,crate::spark_authority::persistent::Role::Reviewer,
                 &key.verifying_key(),review_tick
             )? {return Err(invalid())}
-        let receipts=scan_registered_receipts(root,registry_root,authority)?;
+        let receipts=scan_registered_receipts(root,registry_root,authority,registry_pin)?;
         let last=receipts.last().map(|r|u64::from_be_bytes(r[114..122].try_into().unwrap())).unwrap_or(0);
         if review_tick<=last||receipts.iter().any(|r|r[16..48]==proposal){return Err(invalid())}
         let r=make_receipt((expected.count+1) as u64,proposal,challenge,decision,reason_code,review_tick,expected.head,key);
         write_new(&challenge_path(root,&challenge),&r)?;
         write_new(&receipt_path(root,(expected.count+1) as u64),&r)?;
         sync_dir(&root.join("receipts"))?;
-        let next=observe_with_registry(root,registry_root,authority)?;
+        let next=observe_with_registry(root,registry_root,authority,registry_pin)?;
         Ok((next,r))
     }
 
     pub fn recover_with_registry(
-        root:&Path,registry_root:&Path,retained:Pin,authority:&VerifyingKey
+        root:&Path,registry_root:&Path,retained:Pin,registry_pin:crate::spark_authority::persistent::Pin,authority:&VerifyingKey
     )->io::Result<Pin>{
         if retained.count>LIMIT{return Err(invalid())}
         ensure_store(root)?;
-        let receipts=scan_registered_receipts(root,registry_root,authority)?;
+        if crate::spark_authority::persistent::observe_registry(registry_root,authority)?.pin!=registry_pin{return Err(invalid())}
+        let receipts=scan_registered_receipts(root,registry_root,authority,registry_pin)?;
         if receipts.len()<retained.count||receipts.len()>retained.count+1{return Err(invalid())}
         if pin_of(&receipts[..retained.count])!=retained{return Err(invalid())}
-        let orphan=verify_registered_challenge_markers(root,registry_root,&receipts,true,authority)?;
+        let orphan=verify_registered_challenge_markers(root,registry_root,&receipts,true,authority,registry_pin)?;
         if let Some(r)=orphan{
             if receipts.len()!=retained.count{return Err(invalid())}
             let seq=u64::from_be_bytes(r[8..16].try_into().unwrap());
@@ -480,7 +486,7 @@ pub mod persistent {
             write_new(&receipt_path(root,seq),&r)?;
             sync_dir(&root.join("receipts"))?;
         }else if receipts.len()==retained.count{return Ok(retained)}
-        observe_with_registry(root,registry_root,authority)
+        observe_with_registry(root,registry_root,authority,registry_pin)
     }
 
     #[cfg(test)]
