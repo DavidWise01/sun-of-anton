@@ -112,6 +112,8 @@ impl Network{
  fn component_of(&self,start:u16)->u16{
   self.groups().into_iter().find(|g|g.contains(&start)).and_then(|g|g.iter().copied().min()).unwrap_or(start)
  }
+}
+
 #[cfg(test)]mod tests{
  use super::*;
  #[test]fn exhaustive_1600_repair_qualifications(){
