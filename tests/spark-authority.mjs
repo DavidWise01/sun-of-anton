@@ -21,7 +21,7 @@ assert(rust.includes('one_key_cannot_be_enrolled_into_multiple_governance_roles'
 assert(rust.includes('one_key_cannot_be_enrolled_into_multiple_governance_roles'));
 assert(rust.includes('Revoke'));
 assert(rust.includes('registry_pin_at(&events,ack.registry_pin.count)'));
-assert(rust.includes('pub mod spark_authority;'));
+// Module registration belongs to src/lib.rs, not the module itself.
 assert(lib.includes('pub mod spark_authority;'));
 assert(workflow.includes('node tests/spark-authority.mjs'));
 assert(spark.includes('SPARK-005R1'));
