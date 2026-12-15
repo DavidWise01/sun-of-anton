@@ -169,13 +169,7 @@ pub mod persistent {
         sync_dir(parent)?;
         let result = (|| {
             for e in &entries {
-                let rel = e.path.split_once('/').map(|(_,rest)|rest).unwrap_or("");
-                let path = if e.path.ends_with('/') {
-                    stage.join(e.path.trim_end_matches('/').split('/').skip(1).collect::<PathBuf>())
-                } else {
-                    stage.join(e.path.split('/').skip(1).collect::<PathBuf>())
-                };
-                if rel.is_empty() { continue; }
+                let path = stage.join(e.path.trim_end_matches('/'));
                 if e.directory { fs::create_dir(&path)?; sync_dir(path.parent().ok_or_else(invalid)?)?; }
                 else { write_new(&path, &e.bytes)?; }
             }
