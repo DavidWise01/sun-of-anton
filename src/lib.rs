@@ -6574,3 +6574,6 @@ pub mod symbiotic_resources;
 
 
 pub mod symbiotic_revenue;
+
+
+pub mod symbiotic_homeostasis;
