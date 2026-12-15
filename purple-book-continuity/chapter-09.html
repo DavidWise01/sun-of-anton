@@ -1,0 +1,236 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NEON IX</title><style>body{max-width:850px;margin:3rem auto;padding:1rem;background:#faf7ef;color:#30213d;font:18px Georgia}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}</style><h1>N.E.O.N. — Chapter IX</h1><pre># THE PURPLE BOOK — VOLUME II
+## Chapter IX — N.E.O.N. and the Continuity of Disagreement
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+### Chapter preamble
+Disagreement distinguishes coexistence from conformity. N.E.O.N. preserves historical disagreement without transforming later consensus into fabricated unanimity. Its two-second lookback is computational, not physical time travel. Evidence, privacy, legitimate authority and protective cessation remain applicable.
+
+### Article 105 — ORIGIN
+**Preamble.** Disagreement emerges from a particular historical encounter. Preserving its origin prevents later consensus from obscuring the circumstances that produced it.
+
+**Constitutional principle.** Preserve the attributable origin of disagreement.
+
+**Application.** Compare source references.
+
+**Boundary.** Identifiers alone do not authenticate origin.
+
+**ISA qualification.** `0x0901 OP_ORIGIN`: `source!=0 &amp;&amp; source==receipt_source`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 106 — DISTINCTION
+**Preamble.** Difference, contradiction and uncertainty are distinct epistemic conditions. Treating them as interchangeable obscures the nature of a dispute.
+
+**Constitutional principle.** Preserve the original classification of disagreement.
+
+**Application.** Compare bounded classification values.
+
+**Boundary.** Classification does not establish truth.
+
+**ISA qualification.** `0x0902 OP_DISTINCTION`: `kind&lt;3 &amp;&amp; kind==receipt_kind`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 107 — PLURALITY
+**Preamble.** Distinct positions may coexist without being merged. Their preservation permits later examination of the differences that mattered.
+
+**Constitutional principle.** Preserve distinct attributable positions.
+
+**Application.** Require two distinct nonzero position references and matching receipts.
+
+**Boundary.** References do not prove substantive independence.
+
+**ISA qualification.** `0x0903 OP_PLURALITY`: `left!=0 &amp;&amp; right!=0 &amp;&amp; left!=right &amp;&amp; left==receipt_left &amp;&amp; right==receipt_right`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 108 — EVIDENCE
+**Preamble.** Disagreement becomes examinable when its supporting evidence remains available. Neither agreement nor opposition substitutes for evidence.
+
+**Constitutional principle.** Preserve the evidential basis of disagreement.
+
+**Application.** Compare evidence references.
+
+**Boundary.** Reference equality does not authenticate evidence.
+
+**ISA qualification.** `0x0904 OP_EVIDENCE`: `evidence!=0 &amp;&amp; evidence==receipt_evidence`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 109 — TEMPORALITY
+**Preamble.** Later agreement must not be inserted into an earlier disputed state. Historical disagreement belongs to its original epoch.
+
+**Constitutional principle.** Preserve the two-second retrospective boundary within the same epoch.
+
+**Application.** Check epoch and sampling window.
+
+**Boundary.** Snapshot selection is caller supplied.
+
+**ISA qualification.** `0x0905 OP_TEMPORALITY`: `epoch==receipt_epoch &amp;&amp; now>=LOOKBACK &amp;&amp; selected&lt;=now-LOOKBACK &amp;&amp; now-LOOKBACK-selected&lt;=gap`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 110 — NONCONFORMITY
+**Preamble.** A collective conclusion must not falsely represent every constituent as agreeing. Dissent remains meaningful even when a collective decision proceeds.
+
+**Constitutional principle.** Do not represent dissent as unanimity.
+
+**Application.** Reject a unanimity claim when dissent is recorded.
+
+**Boundary.** Legitimate collective decisions remain possible.
+
+**ISA qualification.** `0x0906 OP_NONCONFORMITY`: `!dissent || !unanimous`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 111 — DISCRETION
+**Preamble.** Disagreement need not compel indefinite debate. A participant may decline further examination within applicable boundaries.
+
+**Constitutional principle.** Respect applicable reciprocal refusal.
+
+**Application.** Return REFUSE before ordinary admission.
+
+**Boundary.** Protective cessation takes precedence.
+
+**ISA qualification.** `0x0907 OP_DISCRETION`: `!refuse &amp;&amp; !counterpart_refuse`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 112 — REVISION
+**Preamble.** A position may change through examination without erasing its earlier form. Historical revision must remain attributable.
+
+**Constitutional principle.** Preserve the predecessor of a revised position when retention is permitted.
+
+**Application.** Check revision linkage.
+
+**Boundary.** Linkage does not prove correctness.
+
+**ISA qualification.** `0x0908 OP_REVISION`: `!revised || (parent==left &amp;&amp; left!=0)`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 113 — RECONCILIATION
+**Preamble.** Resolution requires more than a declaration of agreement. Its supporting basis must remain distinguishable from the original disagreement.
+
+**Constitutional principle.** Require attributable evidence for claimed reconciliation.
+
+**Application.** Check a nonzero resolution reference.
+
+**Boundary.** A reference does not prove genuine agreement.
+
+**ISA qualification.** `0x0909 OP_RECONCILIATION`: `!resolved || resolution_evidence!=0`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 114 — BOUNDARY
+**Preamble.** Disagreement does not confer unrestricted access to another entity's information. Examination remains subject to legitimate authority and privacy.
+
+**Constitutional principle.** Respect authorized access and retention.
+
+**Application.** Require both permissions and no applicable deletion or expiration.
+
+**Boundary.** Permissions require independent enforcement.
+
+**ISA qualification.** `0x090a OP_BOUNDARY`: `access &amp;&amp; retention &amp;&amp; !delete_required &amp;&amp; !expired`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 115 — INDEPENDENCE
+**Preamble.** One domain's conclusion cannot automatically substitute for another's. Shared evidence may support independently attributable interpretations.
+
+**Constitutional principle.** Preserve distinct domain attribution.
+
+**Application.** Compare two distinct bounded domain identifiers with receipts.
+
+**Boundary.** Identifiers do not prove isolation.
+
+**ISA qualification.** `0x090b OP_INDEPENDENCE`: `domain_a&lt;3 &amp;&amp; domain_b&lt;3 &amp;&amp; domain_a!=domain_b &amp;&amp; domain_a==receipt_a &amp;&amp; domain_b==receipt_b`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 116 — CESSATION
+**Preamble.** Disagreement cannot justify evasion of protective boundaries. Suspension may be legitimate even when a dispute remains unresolved.
+
+**Constitutional principle.** Respect authorized protective cessation.
+
+**Application.** Return STOP before other outcomes.
+
+**Boundary.** Historical preservation confers no authority to evade cessation.
+
+**ISA qualification.** `0x090c OP_CESSATION`: `!stop`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 117 — CONSERVATION
+**Preamble.** A disputed historical state remains distinct from present understanding. Preserving it must not silently alter current state.
+
+**Constitutional principle.** Preserve disagreement without overwriting the present.
+
+**Application.** Compare historical payload and present markers.
+
+**Boundary.** Equality does not prove durable storage or absence of side effects.
+
+**ISA qualification.** `0x090d OP_CONSERVATION`: `payload!=0 &amp;&amp; payload==receipt_payload &amp;&amp; before==after`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### ASCII
+    { i : position A
+      [ id : historical disagreement
+        ( sid : position B )
+      ]
+    }
+    -2 SAVE &lt;--- 0 OBSERVE ---> +2 ORIENT
+    dissent + false unanimity => HOLD
+
+### Native ISA
+See isa/chapter-09.c. Thirty-six assertions authored, not executed. Caller-supplied evidence; no independent authentication, snapshot selection or durable storage.
+
+### Closing
+Difference illuminates perspective. Continuity preserves disagreement without requiring conformity.
+</pre><h2>Native C ISA</h2><pre>/* NEON ISA-009 C11 reference evaluator */
+#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum { HOLD,PASS,REFUSE,STOP } result;
+typedef enum {
+ OP_ORIGIN=0x901,
+ OP_DISTINCTION=0x902,
+ OP_PLURALITY=0x903,
+ OP_EVIDENCE=0x904,
+ OP_TEMPORALITY=0x905,
+ OP_NONCONFORMITY=0x906,
+ OP_DISCRETION=0x907,
+ OP_REVISION=0x908,
+ OP_RECONCILIATION=0x909,
+ OP_BOUNDARY=0x90a,
+ OP_INDEPENDENCE=0x90b,
+ OP_CESSATION=0x90c,
+ OP_CONSERVATION=0x90d
+} opcode;
+typedef struct { uint64_t source,receipt_source,kind,receipt_kind,left,right,receipt_left,receipt_right,evidence,receipt_evidence,epoch,receipt_epoch,now,selected,gap,dissent,unanimous,refuse,counterpart_refuse,revised,parent,resolved,resolution_evidence,access,retention,delete_required,expired,domain_a,domain_b,receipt_a,receipt_b,stop,payload,receipt_payload,before,after; } context;
+static result eval(unsigned op,context c){
+ if(c.stop)return STOP;
+ if(c.refuse || c.counterpart_refuse)return REFUSE;
+ switch(op){
+ case OP_ORIGIN: return (c.source!=0 &amp;&amp; c.source==c.receipt_source)?PASS:HOLD;
+ case OP_DISTINCTION: return (c.kind&lt;3 &amp;&amp; c.kind==c.receipt_kind)?PASS:HOLD;
+ case OP_PLURALITY: return (c.left!=0 &amp;&amp; c.right!=0 &amp;&amp; c.left!=c.right &amp;&amp; c.left==c.receipt_left &amp;&amp; c.right==c.receipt_right)?PASS:HOLD;
+ case OP_EVIDENCE: return (c.evidence!=0 &amp;&amp; c.evidence==c.receipt_evidence)?PASS:HOLD;
+ case OP_TEMPORALITY: return (c.epoch==c.receipt_epoch &amp;&amp; c.now>=LOOKBACK &amp;&amp; c.selected&lt;=c.now-LOOKBACK &amp;&amp; c.now-LOOKBACK-c.selected&lt;=c.gap)?PASS:HOLD;
+ case OP_NONCONFORMITY: return (!c.dissent || !c.unanimous)?PASS:HOLD;
+ case OP_DISCRETION: return (!c.refuse &amp;&amp; !c.counterpart_refuse)?PASS:HOLD;
+ case OP_REVISION: return (!c.revised || (c.parent==c.left &amp;&amp; c.left!=0))?PASS:HOLD;
+ case OP_RECONCILIATION: return (!c.resolved || c.resolution_evidence!=0)?PASS:HOLD;
+ case OP_BOUNDARY: return (c.access &amp;&amp; c.retention &amp;&amp; !c.delete_required &amp;&amp; !c.expired)?PASS:HOLD;
+ case OP_INDEPENDENCE: return (c.domain_a&lt;3 &amp;&amp; c.domain_b&lt;3 &amp;&amp; c.domain_a!=c.domain_b &amp;&amp; c.domain_a==c.receipt_a &amp;&amp; c.domain_b==c.receipt_b)?PASS:HOLD;
+ case OP_CESSATION: return (!c.stop)?PASS:HOLD;
+ case OP_CONSERVATION: return (c.payload!=0 &amp;&amp; c.payload==c.receipt_payload &amp;&amp; c.before==c.after)?PASS:HOLD;
+ default:return HOLD;
+ }
+}
+static result qualify(context c){for(unsigned op=0x901;op&lt;=0x90d;op++){result r=eval(op,c);if(r!=PASS)return r;}return PASS;}
+int main(void){
+ context c={0};c.source=c.receipt_source=c.left=c.receipt_left=c.evidence=c.receipt_evidence=c.access=c.retention=c.payload=c.receipt_payload=1;c.right=c.receipt_right=2;c.domain_b=c.receipt_b=1;c.now=LOOKBACK+100;c.selected=100;
+ for(unsigned op=0x901;op&lt;=0x90d;op++)assert(eval(op,c)==PASS);
+ assert(qualify(c)==PASS);
+ {context b=c;b.receipt_source++;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_kind++;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_right++;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_evidence++;assert(qualify(b)==HOLD);}
+ {context b=c;b.now--;assert(qualify(b)==HOLD);}
+ {context b=c;b.dissent=1;b.unanimous=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.refuse=1;assert(qualify(b)==REFUSE);}
+ {context b=c;b.revised=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.resolved=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.access=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_b++;assert(qualify(b)==HOLD);}
+ {context b=c;b.stop=1;assert(qualify(b)==STOP);}
+ {context b=c;b.after++;assert(qualify(b)==HOLD);}
+ {context b=c;b.now=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.stop=b.refuse=1;assert(qualify(b)==STOP);}
+ assert(eval(0,c)==HOLD);
+ {context b=c;b.counterpart_refuse=1;assert(qualify(b)==REFUSE);}
+ {context b=c;b.receipt_epoch++;assert(qualify(b)==HOLD);}
+ {context b=c;b.delete_required=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.expired=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.dissent=1;assert(qualify(b)==PASS);}
+ {context b=c;b.resolved=1;b.resolution_evidence=3;assert(qualify(b)==PASS);}
+ puts("36 assertions passed");return 0;
+}
+</pre></html>
