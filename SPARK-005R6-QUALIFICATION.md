@@ -86,7 +86,7 @@ To claim retainer acknowledgement of the archive digest itself, a later receipt-
 
 | Case | Required result |
 |---|---|
-| Canonical round trip into empty destination | PASS; exact archive bytes and all four pins match |
+| Canonical round trip into empty destination | Native fixture test implemented; CI pending |
 | Repeated export of unchanged sources | Identical bytes and digest |
 | Re-import into occupied destination | HOLD; no overwrite |
 | Modified archive byte / wrong trusted digest | HOLD before destination creation |
@@ -98,7 +98,7 @@ To claim retainer acknowledgement of the archive digest itself, a later receipt-
 | Competing archive for one generation | HOLD; preserve both evidences |
 | Stage interruption at each durable boundary | Recover exact trusted archive or HOLD |
 | Extra/missing/modified staging entry | HOLD; preserve stage |
-| Byte-for-byte source/reconstruction comparison | PASS |
+| Byte-for-byte source/reconstruction comparison | Native signed-ledger integration test implemented; CI pending |
 | Retainer quorum on reconstructed pin set | PASS only with required distinct enrolled keys |
 | Archive-digest signature by retainer | NOT CLAIMED by R5; requires receipt-format extension |
 | Cross-host recovery | UNVERIFIED until performed on a separately provisioned host |
@@ -110,3 +110,8 @@ To claim retainer acknowledgement of the archive digest itself, a later receipt-
 Report implementation, native tests, static contract tests, full Actions qualification, hosted Pages deployment, cross-host recovery, independent custody and external finality as separate states. A passing local fixture is not evidence of off-host recovery or independent operators.
 
 **Constitutional boundary:** the decision survives the reviewer; the witness survives the session; the retainer survives the interruption; and the archive must survive the original machine without rewriting its history.
+
+
+## Real-ledger integration fixture (qualification pending)
+
+A native test now constructs signed reviewer-registry events, a signed review receipt, two witness acknowledgements and two retainer acknowledgements using the existing production APIs. It exports all four real store layouts, reconstructs them into a fresh sibling directory, compares source and reconstructed canonical bytes, and invokes `verify_cross_session` through `verify_reconstruction` against the original expected pins. It explicitly asserts that cross-session custody and finality remain false. The fixture is source code only until CI completes.
