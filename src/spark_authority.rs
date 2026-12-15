@@ -124,10 +124,20 @@ pub mod persistent {
         create_dir(&key_dir(root))?;let vk=authority.verifying_key();let snap=observe_registry(root,&vk)?;
         if snap.pin!=expected||expected.count>=LIMIT||key.as_bytes()==vk.as_bytes()||tick==0{return Err(invalid())}
         let prior_tick=read_events(root,&vk)?.last().map(|(_,e)|e.tick).unwrap_or(0);if tick<=prior_tick{return Err(invalid())}
-        let active=snap.active_reviewers.contains(key.as_bytes())&&role==Role::Reviewer
-            ||snap.active_witnesses.contains(key.as_bytes())&&role==Role::Witness
-            ||snap.active_retainers.contains(key.as_bytes())&&role==Role::Retainer;
-        match action{Action::Enroll if active=>return Err(invalid()),Action::Revoke if !active=>return Err(invalid()),_=>{}}
+        let active_in_role=match role {
+            Role::Reviewer=>snap.active_reviewers.contains(key.as_bytes()),
+            Role::Witness=>snap.active_witnesses.contains(key.as_bytes()),
+            Role::Retainer=>snap.active_retainers.contains(key.as_bytes()),
+        };
+        let active_in_any=active_in_role
+            ||snap.active_reviewers.contains(key.as_bytes())
+            ||snap.active_witnesses.contains(key.as_bytes())
+            ||snap.active_retainers.contains(key.as_bytes());
+        match action {
+            Action::Enroll if active_in_any=>return Err(invalid()),
+            Action::Revoke if !active_in_role=>return Err(invalid()),
+            _=>{}
+        }
         let b=encode_key_event((expected.count+1) as u64,action,role,key.as_bytes(),tick,&expected.head,authority);
         write_new(&key_path(root,(expected.count+1) as u64),&b)?;
         let next=observe_registry(root,&vk)?;if next.pin.count!=expected.count+1{return Err(invalid())}Ok(next.pin)
