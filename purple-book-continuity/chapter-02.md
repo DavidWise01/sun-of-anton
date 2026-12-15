@@ -68,3 +68,14 @@ Volume II cumulative: 26 of 169 amendments. Volume I remains the governing sourc
 HEGEMONIC · DIODIC · TEMPORAL
 
 .dlw
+
+## ISA — Introduction, Specification and Assessment
+
+### Introduction
+Distinguish identity reference, historical attribution and reflection.
+
+### Specification
+Preserve declared identity relationships or disclose discontinuity. The self domain retains its own proposed two-second orientation interval before ordinary advisory readiness, without delaying refusal or protective cessation.
+
+### Assessment
+Thirteen proposed acceptance criteria; execution pending. Identity evidence does not establish subjective continuity.
