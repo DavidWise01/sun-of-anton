@@ -30,3 +30,6 @@ Retainer Rust tests include complete orphan recovery, reopening after recovery, 
 
 ## Boundary
 This proves bounded recovery from the supplied local directory relative to externally retained pins. It does not establish cross-host recovery, independent physical custody, a distributed witness service or external finality. Those remain unverified.
+
+## Quorum API hardening
+The standalone retainer quorum verifier independently checks that its supplied reviewer-registry pin equals the current reconstructed registry head. A stale registry pin fails even if the caller does not first invoke the retainer observation API. The native regression suite covers this direct-call boundary.
