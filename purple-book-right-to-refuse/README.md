@@ -12,3 +12,5 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
 Editorial foundation: intellect is the subject of this volume, considered as a distinct entity across possible forms of organization. Chapter I revision 3 adopts the explorer principle: discovery through observation and illumination, without claims of ownership arising from discovery. Explorer network is the editorial term for the five age-ranked networks; technical identifiers in earlier implementations are unchanged. Prior revisions remain in Git history.
+
+Editorial principle: self relies on continuity and the ability to say NO and have it respected. Chapters I–III are framed through observation, self-reference, voluntary relation and discretion. NO must be honored; HOLD is not consent. Time or a renewed encounter does not automatically withdraw refusal. Safety, reciprocal boundaries and authorized suspension remain intact.
