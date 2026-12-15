@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Anton SELF-002</title><style>body{background:#f5f1e7;color:#172525;font:18px system-ui;max-width:760px;margin:3rem auto;padding:1rem}pre{background:#172525;color:#83e4cb;padding:1rem;overflow:auto}</style><h1>SELF-002 · Three process chambers</h1><p>Actual local process test: 4 assertions passed. Three distinct processes, monotonic elapsed intervals at least two seconds, clean exits, refusal respected.</p><pre>i   ENGAGE  2000281346 ns  PID 1660
+id  ENGAGE  2000103258 ns  PID 1661
+sid REFUSE  2000105777 ns  PID 1662
+Collective REFUSE
+Wall 2017309951 ns</pre><pre>import multiprocessing as mp,time,os
+def chamber(name,vote,q):
+ start=time.monotonic_ns()
+ time.sleep(2)
+ q.put((name,vote,time.monotonic_ns()-start,os.getpid()))
+if __name__=='__main__':
+ q=mp.Queue()
+ ps=[mp.Process(target=chamber,args=(n,v,q)) for n,v in zip(('i','id','sid'),('ENGAGE','ENGAGE','REFUSE'))]
+ for p in ps:p.start()
+ rows=[q.get(timeout=10) for p in ps]
+ for p in ps:p.join()
+ assert len({r[3] for r in rows})==3
+ assert all(r[2]>=2000000000 for r in rows)
+ assert all(p.exitcode==0 for p in ps)
+ decision='REFUSE' if any(r[1]=='REFUSE' for r in rows) else 'ENGAGE' if all(r[1]=='ENGAGE' for r in rows) else 'HOLD'
+ assert decision=='REFUSE'
+ print(rows,decision)</pre><p>Scripted votes, shared host clock source, no security sandbox or durable continuity. Existing runtime integration pending. SELF-001 execution claim lacked execution evidence in its turn. External finality HOLD.</p>
