@@ -551,3 +551,6 @@ R6 specifies canonical four-ledger archive export, trusted archive digest verifi
 
 [SPARK-005R6 qualification](SPARK-005R6-QUALIFICATION.md) · [SPARK-005R6 chamber](spark-005r6.html) · [SPARK interface](spark.html)
 \n\nSPARK-005R6 implementation slice: `src/spark_archive.rs` defines the bounded `SPKAR006` canonical archive encoder/decoder, deterministic four-root export, path and entry validation, symlink rejection, create-only reconstruction, exact readback and exact archive re-export. Native filesystem fixtures and `tests/spark-archive.mjs` are included in qualification. This slice does not yet establish production four-ledger reconstruction, independent custody, cross-host recovery or external finality; full CI qualification is pending.\n
+
+## Universal Symbiotic Dividend (USD-001)
+[Constitution](USD-001.md) · [Simulation chamber](usd-001.html) · Native module `src/symbiotic_dividend.rs`. Observation only; qualification pending.
