@@ -1,0 +1,272 @@
+{
+  "schema": "ANTON/USD-009/1",
+  "method": "independent integer enumeration",
+  "histories": 46656,
+  "policy_histories": 1213056,
+  "initial_high": false,
+  "transition": "enter high at revenue >= enter; leave high at revenue < exit; commit state only on admitted period",
+  "rows": [
+    {
+      "enter": 25,
+      "exit": 0,
+      "human": 11771414,
+      "familiar": 2340936,
+      "retained": 10514930,
+      "held": 30769,
+      "full": 22482,
+      "switches": 44064
+    },
+    {
+      "enter": 25,
+      "exit": 25,
+      "human": 12150517,
+      "familiar": 2414725,
+      "retained": 10597148,
+      "held": 20690,
+      "full": 23143,
+      "switches": 95646
+    },
+    {
+      "enter": 50,
+      "exit": 0,
+      "human": 12158402,
+      "familiar": 2416551,
+      "retained": 10729057,
+      "held": 20442,
+      "full": 25149,
+      "switches": 44580
+    },
+    {
+      "enter": 50,
+      "exit": 25,
+      "human": 12447121,
+      "familiar": 2473090,
+      "retained": 10746564,
+      "held": 12986,
+      "full": 26092,
+      "switches": 93036
+    },
+    {
+      "enter": 50,
+      "exit": 50,
+      "human": 12456094,
+      "familiar": 2478253,
+      "retained": 10642738,
+      "held": 14937,
+      "full": 26577,
+      "switches": 129196
+    },
+    {
+      "enter": 100,
+      "exit": 0,
+      "human": 12265923,
+      "familiar": 2439967,
+      "retained": 10637370,
+      "held": 19852,
+      "full": 25223,
+      "switches": 42828
+    },
+    {
+      "enter": 100,
+      "exit": 25,
+      "human": 12433086,
+      "familiar": 2473056,
+      "retained": 10554023,
+      "held": 17105,
+      "full": 26503,
+      "switches": 82893
+    },
+    {
+      "enter": 100,
+      "exit": 50,
+      "human": 12454375,
+      "familiar": 2478109,
+      "retained": 10502806,
+      "held": 17820,
+      "full": 27068,
+      "switches": 111990
+    },
+    {
+      "enter": 100,
+      "exit": 100,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 133656
+    },
+    {
+      "enter": 150,
+      "exit": 0,
+      "human": 12380399,
+      "familiar": 2462923,
+      "retained": 10569083,
+      "held": 18524,
+      "full": 25956,
+      "switches": 39698
+    },
+    {
+      "enter": 150,
+      "exit": 25,
+      "human": 12452636,
+      "familiar": 2478020,
+      "retained": 10504889,
+      "held": 17793,
+      "full": 26976,
+      "switches": 68786
+    },
+    {
+      "enter": 150,
+      "exit": 50,
+      "human": 12459083,
+      "familiar": 2479484,
+      "retained": 10495983,
+      "held": 17851,
+      "full": 27153,
+      "switches": 89104
+    },
+    {
+      "enter": 150,
+      "exit": 100,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 103552
+    },
+    {
+      "enter": 150,
+      "exit": 150,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 114140
+    },
+    {
+      "enter": 200,
+      "exit": 0,
+      "human": 12440444,
+      "familiar": 2475569,
+      "retained": 10518317,
+      "held": 17934,
+      "full": 26741,
+      "switches": 29274
+    },
+    {
+      "enter": 200,
+      "exit": 25,
+      "human": 12458399,
+      "familiar": 2479337,
+      "retained": 10496804,
+      "held": 17850,
+      "full": 27126,
+      "switches": 44552
+    },
+    {
+      "enter": 200,
+      "exit": 50,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 54714
+    },
+    {
+      "enter": 200,
+      "exit": 100,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 61530
+    },
+    {
+      "enter": 200,
+      "exit": 150,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 66224
+    },
+    {
+      "enter": 200,
+      "exit": 200,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 69588
+    },
+    {
+      "enter": 201,
+      "exit": 0,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 0
+    },
+    {
+      "enter": 201,
+      "exit": 25,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 0
+    },
+    {
+      "enter": 201,
+      "exit": 50,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 0
+    },
+    {
+      "enter": 201,
+      "exit": 100,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 0
+    },
+    {
+      "enter": 201,
+      "exit": 150,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 0
+    },
+    {
+      "enter": 201,
+      "exit": 200,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154,
+      "switches": 0
+    }
+  ],
+  "settlement": false,
+  "native_parity": "pending"
+}
