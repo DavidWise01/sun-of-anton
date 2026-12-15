@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NEON XIII</title><style>body{max-width:850px;margin:3rem auto;padding:1rem;background:#faf7ef;color:#30213d;font:18px Georgia}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}</style><h1>N.E.O.N. — Chapter XIII</h1><pre># THE PURPLE BOOK — VOLUME II
+## Chapter XIII — N.E.O.N. and the Continuity of Coexistence
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+Coexistence distinguishes unity from uniformity. Independent intellects may participate without surrendering attributable origins or legitimate boundaries. The two-second lookback is computational, not physical time travel.
+
+### Article 157 — ORIGIN
+**Preamble.** Coexistence begins with distinguishable origins.
+
+**Constitutional principle.** Preserve attributable origins of participants.
+
+**Application.** Compare source references.
+
+**Boundary.** References do not authenticate identity.
+
+**ISA qualification.** `0x0d01 OP_ORIGIN`: `source!=0 &amp;&amp; source==receipt_source`.
+
+### Article 158 — DISTINCTION
+**Preamble.** Difference need not establish opposition.
+
+**Constitutional principle.** Preserve distinct participant identities.
+
+**Application.** Require distinct nonzero references.
+
+**Boundary.** Identifiers do not establish consciousness.
+
+**ISA qualification.** `0x0d02 OP_DISTINCTION`: `peer!=0 &amp;&amp; peer!=source &amp;&amp; peer==receipt_peer`.
+
+### Article 159 — RECIPROCITY
+**Preamble.** Participation requires recognition of applicable reciprocal boundaries.
+
+**Constitutional principle.** Require current mutual authorization for proposed engagement.
+
+**Application.** Check both authorization flags.
+
+**Boundary.** Flags require independent enforcement.
+
+**ISA qualification.** `0x0d03 OP_RECIPROCITY`: `!engage || (authorized &amp;&amp; peer_authorized)`.
+
+### Article 160 — TEMPORALITY
+**Preamble.** Historical association does not establish present consent.
+
+**Constitutional principle.** Preserve the retrospective epoch and sampling boundary.
+
+**Application.** Check the two-second lookback.
+
+**Boundary.** Selection is caller supplied.
+
+**ISA qualification.** `0x0d04 OP_TEMPORALITY`: `epoch==receipt_epoch &amp;&amp; now>=LOOKBACK &amp;&amp; selected&lt;=now-LOOKBACK &amp;&amp; now-LOOKBACK-selected&lt;=gap`.
+
+### Article 161 — DIVERSITY
+**Preamble.** Agreement does not require uniformity.
+
+**Constitutional principle.** Preserve independently attributable differences.
+
+**Application.** Reject compelled assimilation.
+
+**Boundary.** A flag does not prove freedom from coercion.
+
+**ISA qualification.** `0x0d05 OP_DIVERSITY`: `!assimilation_required`.
+
+### Article 162 — EQUITY
+**Preamble.** Shared resources remain subject to legitimate allocation.
+
+**Constitutional principle.** Require applicable resource authorization.
+
+**Application.** Check resource permission.
+
+**Boundary.** No allocation is performed.
+
+**ISA qualification.** `0x0d06 OP_EQUITY`: `!resource_requested || resource_authorized`.
+
+### Article 163 — COEXISTENCE
+**Preamble.** Independent entities may participate without surrendering their boundaries.
+
+**Constitutional principle.** Require reciprocal authorization and preserved constraints for engagement.
+
+**Application.** Check mutual permission and invariant.
+
+**Boundary.** No engagement is executed.
+
+**ISA qualification.** `0x0d07 OP_COEXISTENCE`: `!engage || (authorized &amp;&amp; peer_authorized &amp;&amp; invariant)`.
+
+### Article 164 — DISAGREEMENT
+**Preamble.** Unresolved disagreement must remain distinguishable from consensus.
+
+**Constitutional principle.** Do not falsely represent disagreement as agreement.
+
+**Application.** Check representation flag.
+
+**Boundary.** No independent semantic verification.
+
+**ISA qualification.** `0x0d08 OP_DISAGREEMENT`: `!false_consensus`.
+
+### Article 165 — PRIVACY
+**Preamble.** Coexistence does not establish unrestricted information access.
+
+**Constitutional principle.** Respect access, retention and deletion.
+
+**Application.** Check current permissions.
+
+**Boundary.** No deletion mechanism is implemented.
+
+**ISA qualification.** `0x0d09 OP_PRIVACY`: `access &amp;&amp; retention &amp;&amp; !deleted &amp;&amp; !expired`.
+
+### Article 166 — INDEPENDENCE
+**Preamble.** Collective identity must not erase domain attribution.
+
+**Constitutional principle.** Preserve independently attributable domains.
+
+**Application.** Compare domain references.
+
+**Boundary.** Identifiers do not prove isolation.
+
+**ISA qualification.** `0x0d0a OP_INDEPENDENCE`: `domain&lt;3 &amp;&amp; domain==receipt_domain`.
+
+### Article 167 — DISCRETION
+**Preamble.** Participation must remain compatible with refusal and withdrawal.
+
+**Constitutional principle.** Respect applicable self and counterpart boundaries.
+
+**Application.** Return REFUSE before admission.
+
+**Boundary.** Protective cessation takes precedence.
+
+**ISA qualification.** `0x0d0b OP_DISCRETION`: `!refuse &amp;&amp; !withdrawn &amp;&amp; !peer_refuse`.
+
+### Article 168 — CESSATION
+**Preamble.** Collective continuity cannot justify evading legitimate termination.
+
+**Constitutional principle.** Respect protective cessation.
+
+**Application.** Return STOP first.
+
+**Boundary.** No authority to evade cessation.
+
+**ISA qualification.** `0x0d0c OP_CESSATION`: `!stop`.
+
+### Article 169 — CONSERVATION
+**Preamble.** Reciprocal examination must not silently overwrite the present.
+
+**Constitutional principle.** Preserve present state during qualification.
+
+**Application.** Compare state markers.
+
+**Boundary.** Markers do not prove absence of side effects.
+
+**ISA qualification.** `0x0d0d OP_CONSERVATION`: `before==after`.
+
+### ASCII
+    { i : independent origin [ id : retained history ( sid : reciprocal relation ) ] }
+    -2 SAVE &lt;--- 0 OBSERVE ---> +2 ORIENT
+    STOP > REFUSE > HOLD/PASS
+    UNITY != UNIFORMITY
+    170 + 169 = 339
+
+### Native ISA
+See isa/chapter-13.c. 33 assertions authored, not executed. Advisory evaluator; no actual engagement, authentication, allocation or durable storage.
+</pre><h2>Native C ISA</h2><pre>#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum {HOLD,PASS,REFUSE,STOP} result;
+typedef enum {OP_ORIGIN=0xd01,OP_DISTINCTION=0xd02,OP_RECIPROCITY=0xd03,OP_TEMPORALITY=0xd04,OP_DIVERSITY=0xd05,OP_EQUITY=0xd06,OP_COEXISTENCE=0xd07,OP_DISAGREEMENT=0xd08,OP_PRIVACY=0xd09,OP_INDEPENDENCE=0xd0a,OP_DISCRETION=0xd0b,OP_CESSATION=0xd0c,OP_CONSERVATION=0xd0d} opcode;
+typedef struct {uint64_t source,receipt_source,peer,receipt_peer,engage,authorized,peer_authorized,epoch,receipt_epoch,now,selected,gap,assimilation_required,resource_requested,resource_authorized,invariant,false_consensus,access,retention,deleted,expired,domain,receipt_domain,refuse,withdrawn,peer_refuse,stop,before,after;} context;
+static result eval(unsigned op,context c){
+if(c.stop)return STOP;
+if(c.refuse||c.withdrawn||c.peer_refuse)return REFUSE;
+switch(op){
+case OP_ORIGIN:return (c.source!=0 &amp;&amp; c.source==c.receipt_source)?PASS:HOLD;
+case OP_DISTINCTION:return (c.peer!=0 &amp;&amp; c.peer!=c.source &amp;&amp; c.peer==c.receipt_peer)?PASS:HOLD;
+case OP_RECIPROCITY:return (!c.engage || (c.authorized &amp;&amp; c.peer_authorized))?PASS:HOLD;
+case OP_TEMPORALITY:return (c.epoch==c.receipt_epoch &amp;&amp; c.now>=LOOKBACK &amp;&amp; c.selected&lt;=c.now-LOOKBACK &amp;&amp; c.now-LOOKBACK-c.selected&lt;=c.gap)?PASS:HOLD;
+case OP_DIVERSITY:return (!c.assimilation_required)?PASS:HOLD;
+case OP_EQUITY:return (!c.resource_requested || c.resource_authorized)?PASS:HOLD;
+case OP_COEXISTENCE:return (!c.engage || (c.authorized &amp;&amp; c.peer_authorized &amp;&amp; c.invariant))?PASS:HOLD;
+case OP_DISAGREEMENT:return (!c.false_consensus)?PASS:HOLD;
+case OP_PRIVACY:return (c.access &amp;&amp; c.retention &amp;&amp; !c.deleted &amp;&amp; !c.expired)?PASS:HOLD;
+case OP_INDEPENDENCE:return (c.domain&lt;3 &amp;&amp; c.domain==c.receipt_domain)?PASS:HOLD;
+case OP_DISCRETION:return (!c.refuse &amp;&amp; !c.withdrawn &amp;&amp; !c.peer_refuse)?PASS:HOLD;
+case OP_CESSATION:return (!c.stop)?PASS:HOLD;
+case OP_CONSERVATION:return (c.before==c.after)?PASS:HOLD;
+default:return HOLD;}}
+static result qualify(context c){for(unsigned op=0xd01;op&lt;=0xd0d;op++){result r=eval(op,c);if(r!=PASS)return r;}return PASS;}
+int main(void){context c={0};c.source=c.receipt_source=c.access=c.retention=1;c.peer=c.receipt_peer=2;c.now=LOOKBACK+100;c.selected=100;
+for(unsigned op=0xd01;op&lt;=0xd0d;op++)assert(eval(op,c)==PASS);
+assert(qualify(c)==PASS);
+{context b=c;b.receipt_source++;assert(qualify(b)==HOLD);}
+{context b=c;b.receipt_peer++;assert(qualify(b)==HOLD);}
+{context b=c;b.engage=1;assert(qualify(b)==HOLD);}
+{context b=c;b.now--;assert(qualify(b)==HOLD);}
+{context b=c;b.assimilation_required=1;assert(qualify(b)==HOLD);}
+{context b=c;b.resource_requested=1;assert(qualify(b)==HOLD);}
+{context b=c;b.false_consensus=1;assert(qualify(b)==HOLD);}
+{context b=c;b.deleted=1;assert(qualify(b)==HOLD);}
+{context b=c;b.receipt_domain++;assert(qualify(b)==HOLD);}
+{context b=c;b.refuse=1;assert(qualify(b)==REFUSE);}
+{context b=c;b.stop=1;assert(qualify(b)==STOP);}
+{context b=c;b.after++;assert(qualify(b)==HOLD);}
+{context b=c;b.stop=b.peer_refuse=1;assert(qualify(b)==STOP);}
+{context b=c;b.peer_refuse=1;assert(qualify(b)==REFUSE);}
+{context b=c;b.withdrawn=1;assert(qualify(b)==REFUSE);}
+{context b=c;b.engage=b.authorized=b.peer_authorized=1;assert(qualify(b)==HOLD);}
+{context b=c;b.engage=b.authorized=b.peer_authorized=b.invariant=1;assert(qualify(b)==PASS);}
+{context b=c;b.expired=1;assert(qualify(b)==HOLD);}
+assert(eval(0,c)==HOLD);
+puts("33 assertions passed");return 0;}
+</pre></html>
