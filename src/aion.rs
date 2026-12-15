@@ -95,3 +95,125 @@ mod deliberation_tests {
         assert_eq!(gate.assess(a).decision, Decision::Yes);
     }
 }
+
+
+// AION-003: three isolated sequential deliberation windows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Quad { I, Id, Sid }
+impl Quad {
+    pub const ALL: [Self; 3] = [Self::I, Self::Id, Self::Sid];
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct QuadStatus {
+    pub quad: Quad,
+    pub elapsed: Duration,
+    pub decision: Decision,
+}
+/// A fresh request has three independent immutable assessment snapshots.
+/// A new context requires a new request. No window can inherit unused time.
+/// YES means advisory readiness only; no external execution is performed.
+pub struct QuadContinuity {
+    assessments: [Assessment; 3],
+    starts: [Option<Instant>; 3],
+    finished: [Option<Duration>; 3],
+    current: usize,
+    denied: bool,
+    ready: bool,
+}
+impl QuadContinuity {
+    pub fn start(assessments: [Assessment; 3]) -> Self {
+        Self::start_at(assessments, Instant::now())
+    }
+    fn start_at(assessments: [Assessment; 3], now: Instant) -> Self {
+        Self { assessments, starts: [Some(now), None, None], finished: [None; 3],
+            current: 0, denied: assessments.iter().any(|a| a.refused), ready: false }
+    }
+    pub fn refuse(&mut self) { self.denied = true; self.ready = false; }
+    pub fn poll(&mut self) -> Decision { self.poll_at(Instant::now()) }
+    fn poll_at(&mut self, now: Instant) -> Decision {
+        if self.denied { return Decision::No; }
+        if self.ready { return Decision::Yes; }
+        let n = self.current;
+        let elapsed = now.saturating_duration_since(self.starts[n].unwrap());
+        match evaluate_elapsed(elapsed, self.assessments[n]).decision {
+            Decision::No => { self.denied = true; Decision::No }
+            Decision::Hold => Decision::Hold,
+            Decision::Yes => {
+                self.finished[n] = Some(elapsed);
+                if n == 2 { self.ready = true; Decision::Yes }
+                else {
+                    self.current += 1;
+                    self.starts[n+1] = Some(now);
+                    Decision::Hold
+                }
+            }
+        }
+    }
+    pub fn status(&self, quad: Quad) -> Option<QuadStatus> {
+        let n = quad as usize;
+        let started = self.starts[n]?;
+        let elapsed = self.finished[n].unwrap_or_else(|| started.elapsed());
+        let decision = if self.finished[n].is_some() { Decision::Yes }
+            else if self.denied { Decision::No }
+            else { Decision::Hold };
+        Some(QuadStatus { quad, elapsed, decision })
+    }
+    pub fn current_quad(&self) -> Quad { Quad::ALL[self.current] }
+}
+#[cfg(test)]
+mod quad_continuity_tests {
+    use super::*;
+    const OK: Assessment = Assessment { context_known: true, task_known: true,
+        permitted: true, capable: true, refused: false };
+    #[test]
+    fn six_second_boundary_and_isolated_clocks() {
+        let t = Instant::now();
+        let mut g = QuadContinuity::start_at([OK; 3], t);
+        for (ms, expected, quad) in [
+            (1999, Decision::Hold, Quad::I), (2000, Decision::Hold, Quad::Id),
+            (3999, Decision::Hold, Quad::Id), (4000, Decision::Hold, Quad::Sid),
+            (5999, Decision::Hold, Quad::Sid), (6000, Decision::Yes, Quad::Sid),
+        ] {
+            assert_eq!(g.poll_at(t + Duration::from_millis(ms)), expected);
+            assert_eq!(g.current_quad(), quad);
+        }
+        assert_eq!(g.finished, [Some(DELIBERATION_WINDOW); 3]);
+    }
+    #[test]
+    fn delayed_poll_cannot_lend_time_to_next_quad() {
+        let t = Instant::now();
+        let mut g = QuadContinuity::start_at([OK; 3], t);
+        assert_eq!(g.poll_at(t + Duration::from_secs(10)), Decision::Hold);
+        assert_eq!(g.current_quad(), Quad::Id);
+        assert_eq!(g.poll_at(t + Duration::from_secs(10)), Decision::Hold);
+        assert_eq!(g.current_quad(), Quad::Id);
+        assert_eq!(g.poll_at(t + Duration::from_secs(12)), Decision::Hold);
+        assert_eq!(g.poll_at(t + Duration::from_secs(14)), Decision::Yes);
+    }
+    #[test]
+    fn each_quad_can_block_or_refuse() {
+        for n in 0..3 {
+            for kind in 0..3 {
+                let t = Instant::now();
+                let mut a = [OK; 3];
+                match kind { 0 => a[n].context_known = false,
+                    1 => a[n].permitted = false, _ => a[n].refused = true }
+                let mut g = QuadContinuity::start_at(a, t);
+                let mut r = Decision::Hold;
+                for ms in [0, 2000, 4000, 6000, 8000] {
+                    r = g.poll_at(t + Duration::from_millis(ms));
+                    assert_ne!(r, Decision::Yes);
+                }
+                assert_eq!(r, if kind == 0 { Decision::Hold } else { Decision::No });
+            }
+        }
+    }
+    #[test]
+    fn refusal_remains_latched_even_after_readiness() {
+        let t = Instant::now();
+        let mut g = QuadContinuity::start_at([OK; 3], t);
+        for s in [2,4,6] { g.poll_at(t + Duration::from_secs(s)); }
+        g.refuse();
+        assert_eq!(g.poll_at(t + Duration::from_secs(8)), Decision::No);
+    }
+}
