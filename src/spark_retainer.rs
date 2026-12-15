@@ -126,7 +126,7 @@ pub mod persistent {
             fs::File::open(path)?.take((RETAINER_RECORD_SIZE+1) as u64).read_to_end(&mut raw)?;
             let bytes:[u8;RETAINER_RECORD_SIZE]=raw.try_into().map_err(|_|invalid())?;
             let r=verify_one(&bytes,registry_root,root_authority)?;
-            let mut identity=Vec::with_capacity(144);
+            let mut identity=Vec::with_capacity(152);
             identity.extend_from_slice(&r.retainer_key);
             identity.extend_from_slice(&(r.review_pin.count as u64).to_be_bytes());
             identity.extend_from_slice(&r.review_pin.head);
@@ -180,7 +180,8 @@ pub mod persistent {
         }
         if found!=out.len(){return Err(invalid())}
         let marker_count=fs::read_dir(root.join("challenges"))?.count();
-        if marker_count!=out.len()+usize::from(orphan.is_some()){return Err(invalid())}
+        let allowed_markers=out.len()+if orphan.is_some(){1}else{0};
+        if marker_count!=allowed_markers{return Err(invalid())}
         Ok((out,orphan))
     }
 
@@ -259,7 +260,7 @@ pub mod persistent {
         root:&Path,registry_root:&Path,root_authority:&VerifyingKey,
         current_registry_pin:AuthorityPin,review_pin:CustodyPin,witness_pin:AuthorityPin,required:usize
     )->io::Result<Vec<[u8;32]>>{
-        if required<2{return Err(invalid())}
+        if required<2||authority::observe_registry(registry_root,root_authority)?.pin!=current_registry_pin{return Err(invalid())}
         let entries=scan(root,registry_root,root_authority)?;let mut distinct=BTreeSet::new();
         for r in entries{
             if r.review_pin==review_pin&&r.registry_pin==current_registry_pin&&r.witness_pin==witness_pin{
