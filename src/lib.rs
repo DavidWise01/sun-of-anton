@@ -6544,3 +6544,6 @@ pub mod spark_retainer;
 
 
 pub mod consensus;
+
+
+pub mod adjudication;

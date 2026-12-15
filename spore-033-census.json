@@ -1,0 +1,42 @@
+{
+  "phase": "SPORE-033 · Collective memory adjudication",
+  "reviewers": 5,
+  "cases": 80,
+  "conditions": {
+    "conflicting_claims": {
+      "observations": 400,
+      "distinct_claims": 2,
+      "majority_support": 3,
+      "dissent_support": 2,
+      "finding": "majority-supported candidate; dissent retained"
+    },
+    "duplicate_observations": {
+      "observations": 400,
+      "unique_digests": 1,
+      "duplicate_copies_detected": 4,
+      "finding": "duplicate set detected; no original deleted"
+    },
+    "chronology_disagreement": {
+      "observations": 400,
+      "chronology_conflicts": 5,
+      "finding": "HOLD"
+    },
+    "incomplete_evidence": {
+      "observations": 400,
+      "incomplete_records": 1,
+      "finding": "HOLD"
+    }
+  },
+  "review_observations": 1600,
+  "evidence_records_examined": 8000,
+  "findings": {
+    "majority_supported_claim": 400,
+    "duplicate_set_detected": 400,
+    "chronology_hold": 400,
+    "incomplete_evidence_hold": 400
+  },
+  "recommendation_binding": false,
+  "original_records_mutated": 0,
+  "source_evidence_deletions": 0,
+  "native_rust_execution": "unverified"
+}
