@@ -9,4 +9,5 @@ for (const token of ['SPKAR006','MAX_ARCHIVE_BYTES','MAX_ENTRIES','MAX_FILE_BYTE
 }
 assert(lib.includes('pub mod spark_archive;'));
 assert(workflow.includes('node tests/spark-archive.mjs'));
-console.log('SPARK-005R6 canonical archive contract: PASS');
+assert(rust.includes('reconstructs_real_signed_four_ledger_histories_and_verifies_pins'));
+console.log('SPARK-005R6 canonical archive and signed-ledger integration contract: PASS');
