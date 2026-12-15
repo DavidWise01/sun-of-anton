@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>USD-019 Recovery highwater</title><style>body{background:#f5f2e8;color:#183b35;font:18px system-ui;max-width:850px;margin:40px auto;padding:20px}label{display:block;margin:12px}pre{white-space:pre-wrap}</style><h1>USD-019 · Constitutional recovery highwater</h1><p>Abstract evidence model, not cryptographic verification. Trusted generation 3.</p><label>Recovered generation <input id="g" type="number" min="0" max="15" value="2"></label><label><input type="checkbox" id="c0"> Trusted pin present</label><label><input type="checkbox" id="c1"> Integrity verified</label><label><input type="checkbox" id="c2"> Authority verified</label><label><input type="checkbox" id="c3"> Exact state match</label><label><input type="checkbox" id="c4"> Successor lineage verified</label><button id="b">Evaluate</button><p id="o"></p><script>document.getElementById('b').onclick=()=>{const g=Number(document.getElementById('g').value),[p,i,a,m,l]=Array.from({length:5},(_,j)=>document.getElementById('c'+j).checked);const ok=Number.isSafeInteger(g)&&p&&i&&a&&(g===3?m:g>3&&l);document.getElementById('o').textContent=ok?'ELIGIBLE — MODEL ONLY':'HOLD'};</script><pre>{
+  "schema": "ANTON/USD-019/1",
+  "predecessor": "6613ccd86c5905ed7612d181243ce1af7e2beb6e",
+  "cases": 8192,
+  "checks": 40960,
+  "accepted": 272,
+  "denied": 7920,
+  "settlement": false,
+  "limitations": "Abstract Boolean evidence model; no cryptographic authentication, durable pin or actual recovery implemented."
+}</pre></html>
