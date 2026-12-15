@@ -24,5 +24,19 @@
   "provenance": "founder-specific birth tick and identity retained",
   "ranking": "read-only mean repair cost; denied strategy excluded; deterministic tie-breaking; no age or size preference",
   "durability": "in-memory append-only abstraction; durable external storage not established",
-  "native_rust_execution": "unverified"
+  "native_rust_execution": "unverified",
+  "alternative_repair_cost": {
+    "minimum_per_case": 2,
+    "maximum_per_case": 5,
+    "aggregate_across_400_cases": 1432,
+    "founder_average_costs": [
+      3.575,
+      3.575,
+      3.6125,
+      3.5625,
+      3.575
+    ],
+    "ranking_basis": "read-only arithmetic mean of accepted repair-cost observations; fixed deterministic tie-break"
+  },
+  "browser_demo": "alternative-path cost table reconciled with bounded route search"
 }
