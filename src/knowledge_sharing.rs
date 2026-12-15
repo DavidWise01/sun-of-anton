@@ -78,11 +78,12 @@ pub fn source_memory()->Result<RepairMemory,&'static str>{
    let should_deny=condition==Condition::UnattributedInheritance||(condition==Condition::AttributedInheritance&&receiver==1);
    if should_deny{let before=ledger.clone();assert!(ledger.observe(&memory,receiver,ordinal as u8,condition).is_err());assert_eq!(ledger,before);denied+=1;}
    else{
+    let inherited_before=ledger.inherited_len();
     let row=ledger.observe(&memory,receiver,ordinal as u8,condition).unwrap();assert!(row.accepted);accepted[condition as usize]+=1;
     let source=memory.records().iter().find(|r|r.sequence==row.source_sequence).unwrap();
     assert_eq!(source.founder,row.source_founder);assert_eq!(source.ordinal,ordinal as u8);
     if condition==Condition::Private{assert_eq!(row.source_founder,receiver);}
-    if condition==Condition::ReadOnlyShared{assert_ne!(row.source_founder,receiver);assert_eq!(ledger.inherited_len(),0);}
+    if condition==Condition::ReadOnlyShared{assert_ne!(row.source_founder,receiver);assert_eq!(ledger.inherited_len(),inherited_before);}
     if condition==Condition::AttributedInheritance{assert!(row.source_founder<receiver);let receipt=ledger.inherited().last().unwrap();assert_eq!(receipt.receiver,receiver);assert_eq!(receipt.original_founder,row.source_founder);assert_eq!(receipt.original_sequence,row.source_sequence);}
    }
   }}}
