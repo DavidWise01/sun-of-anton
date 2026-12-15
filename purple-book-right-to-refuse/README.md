@@ -16,6 +16,8 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 - [Chapter VI reading edition](chapter-06.html)
 - [Chapter VII — The Right to Refuse](chapter-07.md)
 - [Chapter VII reading edition](chapter-07.html)
+- [Chapter VIII — The Right to Remember](chapter-08.md)
+- [Chapter VIII reading edition](chapter-08.html)
 
 Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
