@@ -139,6 +139,20 @@ pub mod persistent {
         })
     }
 
+    /// Bounded retainer-log recovery using the independently retained
+    /// retainer high-water and the current reviewer-registry high-water.
+    pub fn recover_retainer_log(
+        reviewer_registry_root:&Path,
+        retainer_log_root:&Path,
+        root_authority:&VerifyingKey,
+        retained_retainer_pin:RetainerPin,
+        retained_registry_pin:AuthorityPin,
+    )->std::io::Result<RetainerPin>{
+        let current=authority::observe_registry(reviewer_registry_root,root_authority)?;
+        if current.pin!=retained_registry_pin{return Err(mismatch())}
+        retainer::recover(retainer_log_root,reviewer_registry_root,root_authority,retained_retainer_pin,retained_registry_pin)
+    }
+
     /// Bounded custody recovery using both the externally retained review
     /// journal pin and the externally retained reviewer-registry pin.
     pub fn recover_review_journal(
