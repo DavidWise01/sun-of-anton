@@ -601,10 +601,10 @@ pub mod persistent {
             let base=base();let registry=base.join("reviewer-registry");let journal=base.join("journal");
             let root=SigningKey::from_bytes(&[74;32]);let reviewer=SigningKey::from_bytes(&[75;32]);
             let p=observe_registry(&registry,&root.verifying_key()).unwrap().pin;
-            append_key_event(&registry,p,Action::Enroll,Role::Reviewer,&reviewer.verifying_key(),20,&root).unwrap();
+            let registry_pin=append_key_event(&registry,p,Action::Enroll,Role::Reviewer,&reviewer.verifying_key(),20,&root).unwrap();
             let pin=initialize(&journal).unwrap();
-            assert!(append_with_registry(&journal,&registry,pin,[4;32],[14;32],p,Decision::Advance,1,19,&reviewer,&root.verifying_key()).is_err());
-            assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key(),p).unwrap(),pin);
+            assert!(append_with_registry(&journal,&registry,pin,[4;32],[14;32],registry_pin,Decision::Advance,1,19,&reviewer,&root.verifying_key()).is_err());
+            assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key(),registry_pin).unwrap(),pin);
             fs::remove_dir_all(base).unwrap();
         }
 
