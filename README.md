@@ -508,3 +508,5 @@ The SPARK-004 receipt chain now supports registry-aware reviewer succession. Sig
 
 
 SPARK-005R2 current checkpoint (2026-12-14): multi-reviewer SPARK-004 receipt verification, append, observation and recovery require an externally retained current reviewer-registry Pin. Reviewer key history is evaluated at each receipt's review tick; historical signatures survive later revocation; new actions must advance beyond the latest signed key-registry event tick. A single key cannot simultaneously occupy Reviewer/Witness/Retainer roles. Witness acknowledgements bind the exact key-registry prefix effective at their signing tick, and historical acknowledgements survive later revocation. Regression tests cover stale pins, no-backdating, role exclusivity, multi-reviewer chains and post-revocation behavior. Fresh full CI is required before qualification is claimed.
+
+SPARK-005R2 retest note: CI run 990 reached cargo test --all-targets and found one stale test invocation of the registry-pinned receipt verifier. The source/test call now supplies the externally retained reviewer-registry Pin; full requalification is required.
