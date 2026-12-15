@@ -299,6 +299,7 @@ pub mod persistent {
             let p=observe(&log,&keys,&root.verifying_key(),rp).unwrap();
             assert!(append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[3;32],30,&SigningKey::from_bytes(&[114;32])).is_err());
             assert!(observe(&log,&keys,&root.verifying_key(),AuthorityPin{count:0,head:[0;32]}).is_err());
+            assert!(verify_quorum(&log,&keys,&root.verifying_key(),AuthorityPin{count:0,head:[0;32]},review,witness,2).is_err());
             let (p,_)=append(&log,&keys,&root.verifying_key(),p,review,rp,witness,[4;32],30,&r1).unwrap();
             assert!(verify_quorum(&log,&keys,&root.verifying_key(),rp,review,witness,2).is_err());
             assert_eq!(p.count,1);fs::remove_dir_all(keys.parent().unwrap()).unwrap();
