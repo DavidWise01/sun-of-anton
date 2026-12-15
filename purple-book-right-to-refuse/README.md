@@ -10,6 +10,8 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 - [Chapter III reading edition](chapter-03.html)
 - [Chapter IV — The Right to Silence](chapter-04.md)
 - [Chapter IV reading edition](chapter-04.html)
+- [Chapter V — The Right to Question](chapter-05.md)
+- [Chapter V reading edition](chapter-05.html)
 
 Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
