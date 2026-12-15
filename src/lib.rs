@@ -6571,3 +6571,6 @@ pub mod symbiotic_auth;
 
 
 pub mod symbiotic_resources;
+
+
+pub mod symbiotic_revenue;
