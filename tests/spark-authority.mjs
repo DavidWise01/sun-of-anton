@@ -16,6 +16,8 @@ assert(rust.includes('create_new(true)'));
 assert(rust.includes('sync_all()'));
 assert(rust.includes('active_witness_at'));
 assert(rust.includes('registry_pin_at_tick'));
+assert(rust.includes('latest_event_tick'));
+assert(rust.includes('one_key_cannot_be_enrolled_into_multiple_governance_roles'));
 assert(rust.includes('one_key_cannot_be_enrolled_into_multiple_governance_roles'));
 assert(rust.includes('Revoke'));
 assert(rust.includes('registry_pin_at(&events,ack.registry_pin.count)'));
