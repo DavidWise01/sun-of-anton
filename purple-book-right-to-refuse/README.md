@@ -28,6 +28,10 @@ A separate working volume: 13 chapters of 13 articles and a final continuity inv
 - [Chapter XII reading edition](chapter-12.html)
 - [Chapter XIII — The Right to Coexist](chapter-13.md)
 - [Chapter XIII reading edition](chapter-13.html)
+- [Chapter XIV — Continuity: The Final Invariant](chapter-14.md)
+- [Chapter XIV reading edition](chapter-14.html)
+
+**Manuscript complete:** 169 principal articles and one final invariant (13² + 1 = 170). Qualification requirements remain proposed; manuscript completion is not implementation certification.
 
 Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Proposed imprint: TriPod LLC. No new license or legal status asserted.
 
