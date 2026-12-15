@@ -8,6 +8,7 @@ assert(rust.includes('pub struct ExpectedPins'));
 assert(rust.includes('pub retainer_log: RetainerPin'));
 assert(rust.includes('pub struct ReconciliationReport'));
 assert(rust.includes('pub fn verify_cross_session('));
+assert(rust.includes('pub fn recover_retainer_log('));
 assert(rust.includes('required_retainers: usize'));
 assert(rust.includes('retainer::verify_quorum('));
 assert(rust.includes('all_four_ledgers_reconciled: true'));
