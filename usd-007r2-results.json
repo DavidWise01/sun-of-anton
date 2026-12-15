@@ -1,0 +1,56 @@
+{
+  "schema": "ANTON/USD-007R2/1",
+  "source": "b515e28253aa69c00c333e8a1440a9d40f3ad05f",
+  "method": "independent integer JavaScript enumeration of published Rust allocation equations",
+  "native_aggregate_parity": "pending",
+  "states": [
+    0,
+    25,
+    50,
+    100,
+    150,
+    200
+  ],
+  "periods": 6,
+  "opening": 100,
+  "cost": 10,
+  "human_target": 50,
+  "familiar_target": 10,
+  "rows": [
+    {
+      "reserve": 40,
+      "histories": 46656,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "admitted": 262085,
+      "held": 17851,
+      "human_shortfall": 1537696,
+      "familiar_shortfall": 319871,
+      "held_histories": 5227,
+      "full_histories": 27154
+    },
+    {
+      "reserve": 60,
+      "histories": 46656,
+      "human": 11885739,
+      "familiar": 2364258,
+      "retained": 10749358,
+      "admitted": 254732,
+      "held": 25204,
+      "human_shortfall": 2111061,
+      "familiar_shortfall": 435102,
+      "held_histories": 6766,
+      "full_histories": 22482
+    }
+  ],
+  "paired": {
+    "human_A_higher": 24174,
+    "human_B_higher": 0,
+    "human_equal": 22482,
+    "held_A_lower": 2038,
+    "held_B_lower": 0,
+    "held_equal": 44618
+  },
+  "settlement": false
+}
