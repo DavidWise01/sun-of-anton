@@ -114,8 +114,16 @@ pub mod persistent {
             let mut raw=Vec::new();fs::File::open(path)?.take((RETAINER_RECORD_SIZE+1) as u64).read_to_end(&mut raw)?;
             let bytes:[u8;RETAINER_RECORD_SIZE]=raw.try_into().map_err(|_|invalid())?;
             let r=verify_one(&bytes,registry_root,root_authority)?;
+            let mut identity=Vec::with_capacity(144);
+            identity.extend_from_slice(&r.retainer_key);
+            identity.extend_from_slice(&(r.review_pin.count as u64).to_be_bytes());
+            identity.extend_from_slice(&r.review_pin.head);
+            identity.extend_from_slice(&(r.registry_pin.count as u64).to_be_bytes());
+            identity.extend_from_slice(&r.registry_pin.head);
+            identity.extend_from_slice(&(r.witness_pin.count as u64).to_be_bytes());
+            identity.extend_from_slice(&r.witness_pin.head);
             if r.sequence!=expected||r.previous_hash!=prior||r.tick<=last_tick||!challenges.insert(r.challenge)
-                ||!pins.insert((r.retainer_key,r.review_pin,r.registry_pin,r.witness_pin)){return Err(invalid())}
+                ||!pins.insert(digest(&identity)){return Err(invalid())}
             let marker=challenge_path(root,&r.challenge);
             if fs::read(marker)?.as_slice()!=bytes.as_slice(){return Err(invalid())}
             prior=digest(&bytes);last_tick=r.tick;out.push(r);
