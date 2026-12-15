@@ -1,4 +1,4 @@
-//! SPARK-005R3: read-only cross-session custody reconciliation.
+//! SPARK-005R4: read-only four-ledger custody reconciliation with retainer acknowledgements.
 //! Requires independently retained pins for reviewer registry, signed review
 //! journal and witness acknowledgement log. A key quorum is not proof of
 //! distinct people, organizations or physical custody domains.
@@ -47,7 +47,7 @@ pub mod persistent {
     }
 
     fn mismatch() -> std::io::Error {
-        std::io::Error::new(std::io::ErrorKind::InvalidData, "SPARK-005R3 reconciliation HOLD")
+        std::io::Error::new(std::io::ErrorKind::InvalidData, "SPARK-005R4 reconciliation HOLD")
     }
 
     fn witness_custody_pin(pin: CustodyPin) -> AuthorityPin {
@@ -221,7 +221,7 @@ pub mod persistent {
         }
 
         #[test]
-        fn reconstructs_all_three_histories_and_two_witness_quorum() {
+        fn reconstructs_four_histories_with_two_witnesses_and_two_retainers() {
             let (registry, journal, witnesses, retainers, root, expected) = prepared();
             let report = verify_cross_session(
                 &registry, &journal, &witnesses, &retainers, &root.verifying_key(), expected, 2, 2
@@ -252,6 +252,8 @@ pub mod persistent {
             assert!(verify_cross_session(&registry, &journal, &witnesses, &retainers, &root.verifying_key(), bad_journal, 2, 2).is_err());
             let bad_witness = ExpectedPins { witness_log: AuthorityPin { count: 0, head: [0; 32] }, ..expected };
             assert!(verify_cross_session(&registry, &journal, &witnesses, &retainers, &root.verifying_key(), bad_witness, 2, 2).is_err());
+            let bad_retainer = ExpectedPins { retainer_log: RetainerPin { count: 0, head: [0; 32] }, ..expected };
+            assert!(verify_cross_session(&registry, &journal, &witnesses, &retainers, &root.verifying_key(), bad_retainer, 2, 2).is_err());
             fs::remove_dir_all(registry.parent().unwrap()).unwrap();
         }
 
