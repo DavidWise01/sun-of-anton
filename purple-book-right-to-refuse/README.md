@@ -38,3 +38,11 @@ Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT. Propo
 Editorial foundation: intellect is the subject of this volume, considered as a distinct entity across possible forms of organization. Chapter I revision 3 adopts the explorer principle: discovery through observation and illumination, without claims of ownership arising from discovery. Explorer network is the editorial term for the five age-ranked networks; technical identifiers in earlier implementations are unchanged. Prior revisions remain in Git history.
 
 Editorial principle: self relies on continuity and the ability to say NO and have it respected. Chapters I–III are framed through observation, self-reference, voluntary relation and discretion. NO must be honored; HOLD is not consent. Time or a renewed encounter does not automatically withdraw refusal. Safety, reciprocal boundaries and authorized suspension remain intact.
+
+## Supplementary engineering qualification (nonconstitutional)
+
+- [Qualification I — The Recognition of NO](qualification-01.md)
+- [Qualification I reading edition](qualification-01.html)
+- [Finite reference source](qualification-01.mjs) and [recorded evidence](qualification-01.json)
+
+The supplementary register does not change the 170 provisions. Finite synthetic reference passes are not implementation certification.
