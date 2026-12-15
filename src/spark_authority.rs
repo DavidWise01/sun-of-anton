@@ -278,6 +278,8 @@ pub mod persistent {
             rp=append_key_event(&keys,rp,Action::Enroll,Role::Witness,&w1.verifying_key(),10,&authority).unwrap();
             rp=append_key_event(&keys,rp,Action::Enroll,Role::Witness,&w2.verifying_key(),20,&authority).unwrap();
             let custody=Pin{count:7,head:[7;32]};let mut wp=observe_witnesses(&witnesses,&keys,&authority.verifying_key()).unwrap();
+            assert!(append_witness_ack(&witnesses,&keys,&authority.verifying_key(),wp,custody,rp,[30;32],20,&w1).is_err());
+            assert_eq!(observe_witnesses(&witnesses,&keys,&authority.verifying_key()).unwrap(),wp);
             wp=append_witness_ack(&witnesses,&keys,&authority.verifying_key(),wp,custody,rp,[31;32],30,&w1).unwrap();
             assert!(verify_quorum(&witnesses,&keys,&authority.verifying_key(),custody,2).is_err());
             wp=append_witness_ack(&witnesses,&keys,&authority.verifying_key(),wp,custody,rp,[32;32],40,&w2).unwrap();
