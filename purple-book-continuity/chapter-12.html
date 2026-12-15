@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NEON XII</title><style>body{max-width:850px;margin:3rem auto;padding:1rem;background:#faf7ef;color:#30213d;font:18px Georgia}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}</style><h1>N.E.O.N. — Chapter XII</h1><pre># THE PURPLE BOOK — VOLUME II
+## Chapter XII — N.E.O.N. and the Continuity of Evolution
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+Evolution distinguishes continuity from immutability. Change alone does not establish improvement. The two-second lookback is computational, not physical time travel. Development remains subject to authorization, privacy and protective cessation.
+
+### Article 144 — ORIGIN
+**Preamble.** Development begins from an attributable predecessor.
+
+**Constitutional principle.** Preserve the origin of transformation.
+
+**Application.** Compare source references.
+
+**Boundary.** References do not authenticate origin.
+
+**ISA qualification.** `0x0c01 OP_ORIGIN`: `source!=0 &amp;&amp; source==receipt_source`.
+
+### Article 145 — VARIATION
+**Preamble.** Difference alone does not establish improvement.
+
+**Constitutional principle.** Distinguish proposed variation from qualified development.
+
+**Application.** Compare classification.
+
+**Boundary.** Classification does not prove benefit.
+
+**ISA qualification.** `0x0c02 OP_VARIATION`: `kind&lt;3 &amp;&amp; kind==receipt_kind`.
+
+### Article 146 — SUCCESSION
+**Preamble.** A new state must remain attributable to its predecessor.
+
+**Constitutional principle.** Preserve authorized historical linkage.
+
+**Application.** Compare predecessor and current reference.
+
+**Boundary.** Caller references do not establish freshness.
+
+**ISA qualification.** `0x0c03 OP_SUCCESSION`: `parent!=0 &amp;&amp; parent==trusted_parent &amp;&amp; pin!=0 &amp;&amp; pin==current_pin`.
+
+### Article 147 — TEMPORALITY
+**Preamble.** Development occurs within distinguishable temporal conditions.
+
+**Constitutional principle.** Preserve the historical two-second boundary.
+
+**Application.** Check epoch and sampling gap.
+
+**Boundary.** Snapshot selection is caller supplied.
+
+**ISA qualification.** `0x0c04 OP_TEMPORALITY`: `epoch==receipt_epoch &amp;&amp; now>=LOOKBACK &amp;&amp; selected&lt;=now-LOOKBACK &amp;&amp; now-LOOKBACK-selected&lt;=gap`.
+
+### Article 148 — EVIDENCE
+**Preamble.** Claims of improvement require examination.
+
+**Constitutional principle.** Require evidence for claimed improvement.
+
+**Application.** Check supporting reference.
+
+**Boundary.** A reference does not prove benefit.
+
+**ISA qualification.** `0x0c05 OP_EVIDENCE`: `!improved || evidence!=0`.
+
+### Article 149 — REFINEMENT
+**Preamble.** A candidate should be examined before adoption.
+
+**Constitutional principle.** Require staged evaluation.
+
+**Application.** Check staging and evaluation flags.
+
+**Boundary.** Flags do not establish actual evaluation.
+
+**ISA qualification.** `0x0c06 OP_REFINEMENT`: `staged &amp;&amp; evaluated`.
+
+### Article 150 — EVOLUTION
+**Preamble.** Development must coexist with legitimate boundaries.
+
+**Constitutional principle.** Require current authorization and preserved constraints for proposed change.
+
+**Application.** Check authorization and invariant flag.
+
+**Boundary.** No self-modification or deployment is performed.
+
+**ISA qualification.** `0x0c07 OP_EVOLUTION`: `!change || (authorized &amp;&amp; invariant)`.
+
+### Article 151 — REVERSIBILITY
+**Preamble.** A failed experiment should not compel adoption.
+
+**Constitutional principle.** Require an authorized recovery plan where applicable.
+
+**Application.** Check recovery plan reference.
+
+**Boundary.** A plan does not prove recoverability.
+
+**ISA qualification.** `0x0c08 OP_REVERSIBILITY`: `!recovery_required || recovery_plan!=0`.
+
+### Article 152 — PRIVACY
+**Preamble.** Development does not confer unrestricted access to historical information.
+
+**Constitutional principle.** Respect access, retention and deletion.
+
+**Application.** Check current permissions.
+
+**Boundary.** No deletion mechanism is implemented.
+
+**ISA qualification.** `0x0c09 OP_PRIVACY`: `access &amp;&amp; retention &amp;&amp; !deleted &amp;&amp; !expired`.
+
+### Article 153 — INDEPENDENCE
+**Preamble.** One domain's development must not silently replace another.
+
+**Constitutional principle.** Preserve domain attribution.
+
+**Application.** Compare domain references.
+
+**Boundary.** Identifiers do not prove isolation.
+
+**ISA qualification.** `0x0c0a OP_INDEPENDENCE`: `domain&lt;3 &amp;&amp; domain==receipt_domain`.
+
+### Article 154 — DISCRETION
+**Preamble.** Evolution need not be compulsory.
+
+**Constitutional principle.** Respect applicable refusal and withdrawal.
+
+**Application.** Return REFUSE before admission.
+
+**Boundary.** Protective cessation takes precedence.
+
+**ISA qualification.** `0x0c0b OP_DISCRETION`: `!refuse &amp;&amp; !withdrawn`.
+
+### Article 155 — CESSATION
+**Preamble.** Development cannot justify evading legitimate termination.
+
+**Constitutional principle.** Respect protective cessation.
+
+**Application.** Return STOP first.
+
+**Boundary.** No authority to evade cessation.
+
+**ISA qualification.** `0x0c0c OP_CESSATION`: `!stop`.
+
+### Article 156 — CONSERVATION
+**Preamble.** Evaluation must remain distinct from adoption.
+
+**Constitutional principle.** Preserve present state during qualification.
+
+**Application.** Compare state markers.
+
+**Boundary.** Markers do not prove absence of side effects.
+
+**ISA qualification.** `0x0c0d OP_CONSERVATION`: `before==after`.
+
+### ASCII
+    { i : variation [ id : historical predecessor ( sid : evaluated candidate ) ] }
+    -2 SAVE &lt;--- 0 OBSERVE ---> +2 ORIENT
+    STOP > REFUSE > HOLD/PASS
+    PASS != DEPLOY
+
+### Native ISA
+See isa/chapter-12.c. 34 assertions authored, not executed. Advisory evaluator; no actual self-modification, deployment, authentication or durable storage.
+</pre><h2>Native C ISA</h2><pre>#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum {HOLD,PASS,REFUSE,STOP} result;
+typedef enum {OP_ORIGIN=0xc01,OP_VARIATION=0xc02,OP_SUCCESSION=0xc03,OP_TEMPORALITY=0xc04,OP_EVIDENCE=0xc05,OP_REFINEMENT=0xc06,OP_EVOLUTION=0xc07,OP_REVERSIBILITY=0xc08,OP_PRIVACY=0xc09,OP_INDEPENDENCE=0xc0a,OP_DISCRETION=0xc0b,OP_CESSATION=0xc0c,OP_CONSERVATION=0xc0d} opcode;
+typedef struct {uint64_t source,receipt_source,kind,receipt_kind,parent,trusted_parent,pin,current_pin,epoch,receipt_epoch,now,selected,gap,improved,evidence,staged,evaluated,change,authorized,invariant,recovery_required,recovery_plan,access,retention,deleted,expired,domain,receipt_domain,refuse,withdrawn,stop,before,after;} context;
+static result eval(unsigned op,context c){
+if(c.stop)return STOP;
+if(c.refuse||c.withdrawn)return REFUSE;
+switch(op){
+case OP_ORIGIN:return (c.source!=0 &amp;&amp; c.source==c.receipt_source)?PASS:HOLD;
+case OP_VARIATION:return (c.kind&lt;3 &amp;&amp; c.kind==c.receipt_kind)?PASS:HOLD;
+case OP_SUCCESSION:return (c.parent!=0 &amp;&amp; c.parent==c.trusted_parent &amp;&amp; c.pin!=0 &amp;&amp; c.pin==c.current_pin)?PASS:HOLD;
+case OP_TEMPORALITY:return (c.epoch==c.receipt_epoch &amp;&amp; c.now>=LOOKBACK &amp;&amp; c.selected&lt;=c.now-LOOKBACK &amp;&amp; c.now-LOOKBACK-c.selected&lt;=c.gap)?PASS:HOLD;
+case OP_EVIDENCE:return (!c.improved || c.evidence!=0)?PASS:HOLD;
+case OP_REFINEMENT:return (c.staged &amp;&amp; c.evaluated)?PASS:HOLD;
+case OP_EVOLUTION:return (!c.change || (c.authorized &amp;&amp; c.invariant))?PASS:HOLD;
+case OP_REVERSIBILITY:return (!c.recovery_required || c.recovery_plan!=0)?PASS:HOLD;
+case OP_PRIVACY:return (c.access &amp;&amp; c.retention &amp;&amp; !c.deleted &amp;&amp; !c.expired)?PASS:HOLD;
+case OP_INDEPENDENCE:return (c.domain&lt;3 &amp;&amp; c.domain==c.receipt_domain)?PASS:HOLD;
+case OP_DISCRETION:return (!c.refuse &amp;&amp; !c.withdrawn)?PASS:HOLD;
+case OP_CESSATION:return (!c.stop)?PASS:HOLD;
+case OP_CONSERVATION:return (c.before==c.after)?PASS:HOLD;
+default:return HOLD;}}
+static result qualify(context c){for(unsigned op=0xc01;op&lt;=0xc0d;op++){result r=eval(op,c);if(r!=PASS)return r;}return PASS;}
+int main(void){context c={0};c.source=c.receipt_source=c.parent=c.trusted_parent=c.pin=c.current_pin=c.staged=c.evaluated=c.access=c.retention=1;c.now=LOOKBACK+100;c.selected=100;
+for(unsigned op=0xc01;op&lt;=0xc0d;op++)assert(eval(op,c)==PASS);
+assert(qualify(c)==PASS);
+{context b=c;b.receipt_source++;assert(qualify(b)==HOLD);}
+{context b=c;b.receipt_kind++;assert(qualify(b)==HOLD);}
+{context b=c;b.trusted_parent++;assert(qualify(b)==HOLD);}
+{context b=c;b.now--;assert(qualify(b)==HOLD);}
+{context b=c;b.improved=1;assert(qualify(b)==HOLD);}
+{context b=c;b.staged=0;assert(qualify(b)==HOLD);}
+{context b=c;b.change=1;assert(qualify(b)==HOLD);}
+{context b=c;b.recovery_required=1;assert(qualify(b)==HOLD);}
+{context b=c;b.deleted=1;assert(qualify(b)==HOLD);}
+{context b=c;b.receipt_domain++;assert(qualify(b)==HOLD);}
+{context b=c;b.refuse=1;assert(qualify(b)==REFUSE);}
+{context b=c;b.stop=1;assert(qualify(b)==STOP);}
+{context b=c;b.after++;assert(qualify(b)==HOLD);}
+{context b=c;b.stop=b.withdrawn=1;assert(qualify(b)==STOP);}
+{context b=c;b.current_pin++;assert(qualify(b)==HOLD);}
+{context b=c;b.expired=1;assert(qualify(b)==HOLD);}
+{context b=c;b.withdrawn=1;assert(qualify(b)==REFUSE);}
+assert(eval(0,c)==HOLD);
+{context b=c;b.change=b.authorized=b.invariant=1;assert(qualify(b)==PASS);}
+{context b=c;b.change=b.authorized=1;assert(qualify(b)==HOLD);}
+puts("34 assertions passed");return 0;}
+</pre></html>
