@@ -275,7 +275,12 @@ pub mod persistent {
             wp=append_witness_ack(&witnesses,&keys,&authority.verifying_key(),wp,custody,rp,[31;32],30,&w1).unwrap();
             assert!(verify_quorum(&witnesses,&keys,&authority.verifying_key(),custody,2).is_err());
             wp=append_witness_ack(&witnesses,&keys,&authority.verifying_key(),wp,custody,rp,[32;32],40,&w2).unwrap();
-            assert_eq!(wp.count,2);assert_eq!(verify_quorum(&witnesses,&keys,&authority.verifying_key(),custody,2).unwrap().len(),2);
+            assert_eq!(wp.count,2);
+            let pinned_registry=rp;
+            rp=append_key_event(&keys,rp,Action::Revoke,Role::Witness,&w1.verifying_key(),50,&authority).unwrap();
+            assert_eq!(verify_quorum(&witnesses,&keys,&authority.verifying_key(),custody,2).unwrap().len(),2);
+            assert!(append_witness_ack(&witnesses,&keys,&authority.verifying_key(),wp,custody,rp,[33;32],60,&w1).is_err());
+            assert!(append_witness_ack(&witnesses,&keys,&authority.verifying_key(),wp,custody,pinned_registry,[34;32],60,&w2).is_err());
             fs::remove_dir_all(base).unwrap();
         }
         #[test]
