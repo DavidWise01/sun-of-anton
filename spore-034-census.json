@@ -1,0 +1,45 @@
+{
+  "phase": "SPORE-034 · Evidence provenance and chain of custody",
+  "reviewers": 5,
+  "cases": 80,
+  "adjudication_conditions": 4,
+  "receipts": 1600,
+  "checks_per_receipt": 5,
+  "check_observations": 8000,
+  "check_types": [
+    "author identity",
+    "event chronology",
+    "fingerprint integrity",
+    "completeness",
+    "original repair-memory linkage"
+  ],
+  "expected_check_results": {
+    "author_identity": {
+      "pass": 1600,
+      "hold": 0
+    },
+    "event_chronology": {
+      "pass": 1200,
+      "hold": 400
+    },
+    "fingerprint_integrity": {
+      "pass": 1200,
+      "duplicate_detected": 400
+    },
+    "completeness": {
+      "pass": 1200,
+      "hold": 400
+    },
+    "original_record_linkage": {
+      "pass": 1600,
+      "hold": 0
+    }
+  },
+  "source_memory_records": 8000,
+  "source_memory_mutations": 0,
+  "receipt_sequence": "monotonic contiguous u32",
+  "duplicate_receipts_admitted": 0,
+  "external_cryptographic_verification": "not implemented",
+  "independent_external_custody": "not established",
+  "native_rust_execution": "unverified"
+}
