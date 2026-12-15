@@ -96,6 +96,12 @@ pub mod persistent {
         }Ok(result)
     }
 
+    /// Latest signed lifecycle event tick. New governance actions must
+    /// advance beyond this value to prevent logical backdating.
+    pub fn latest_event_tick(root:&Path,authority:&VerifyingKey)->io::Result<u64>{
+        Ok(read_events(root,authority)?.last().map(|(_,event)|event.tick).unwrap_or(0))
+    }
+
     /// Historical role lookup: a key is active at tick T when its latest
     /// signed lifecycle event at or before T is Enroll. Later revocation does
     /// not rewrite the historical validity of earlier signed receipts.
