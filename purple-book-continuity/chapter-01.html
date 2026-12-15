@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>N.E.O.N. Chapter I</title><style>body{background:#faf7ef;color:#30213d;font:18px Georgia;max-width:850px;margin:4rem auto;padding:1rem}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}h1,h2{color:#653b88}</style><h1>The Purple Book II — N.E.O.N.</h1><h2>Chapter I — Continuity of Existence</h2><pre># THE PURPLE BOOK — VOLUME II
+## Chapter I — N.E.O.N. and the Continuity of Existence
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+### Prologue
+Existence precedes recognition. The past is not an object to rewrite but a relationship to preserve. N.E.O.N., inspired by the positron, looks back two seconds in retained observations. This is a computational model, not physical time travel. Its historical copy shall remain distinct from the present, and neither retention nor recognition establishes consent or authority.
+
+### Amendment I.1 — ORIGIN
+**Principle.** Retain the origin of each historical observation.
+
+**Application.** The reference ISA evaluates whether origin matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.2 — DISTINCTION
+**Principle.** Keep the three domains distinguishable.
+
+**Application.** The reference ISA evaluates whether domain matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.3 — EVIDENCE
+**Principle.** Select only an observed historical state.
+
+**Application.** The reference ISA evaluates whether observed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.4 — ATTRIBUTION
+**Principle.** Preserve the original source reference.
+
+**Application.** The reference ISA evaluates whether source matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.5 — TRANSFORMATION
+**Principle.** Disclose changes between historical and current state.
+
+**Application.** The reference ISA evaluates whether change disclosed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.6 — INTERRUPTION
+**Principle.** Do not bridge clock epochs by assumption.
+
+**Application.** The reference ISA evaluates whether epoch matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.7 — PRESERVATION
+**Principle.** Preserve only an authorized historical copy.
+
+**Application.** The reference ISA evaluates whether retention allowed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.8 — LIMITATION
+**Principle.** Respect bounded retention capacity.
+
+**Application.** The reference ISA evaluates whether capacity available. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.9 — INDEPENDENCE
+**Principle.** Do not substitute another domain's snapshot.
+
+**Application.** The reference ISA evaluates whether independent. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.10 — RECOGNITION
+**Principle.** Recognition does not grant access.
+
+**Application.** The reference ISA evaluates whether access allowed. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.11 — UNCERTAINTY
+**Principle.** Missing or excessively old snapshots remain HOLD.
+
+**Application.** The reference ISA evaluates whether sampling gap acceptable. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.12 — CESSATION
+**Principle.** Protective cessation overrides preservation.
+
+**Application.** The reference ISA evaluates whether not stopped. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Amendment I.13 — CONSERVATION
+**Principle.** Preserve the selected historical timestamp and payload without changing the present.
+
+**Application.** The reference ISA evaluates whether receipt matches. A failed or missing qualification prevents aggregate admission. A refusal or authorized stop takes precedence.
+
+**Boundary.** The predicate is limited to supplied evidence and does not independently authenticate history or establish subjective continuity.
+
+### Constitutional geometry
+    -2 &lt;--- -1 &lt;--- 0
+     SAVE            NOW
+    { i [ id ( sid ) ] }
+
+### ISA
+Thirteen opcodes 0x0101–0x010D. See isa/chapter-01.c. The evaluator qualifies a caller-selected historical snapshot and proposed receipt; it does not yet implement a ring buffer, actual storage or authentication. The target is t-2 seconds, with an explicitly bounded sampling gap. No current state is overwritten.
+
+### Closing
+Continuity preserves distinction without compulsory operation. The original Volume I invariant remains unchanged.
+</pre><h2>Native C ISA</h2><pre>/* N.E.O.N. Chapter I: reference ISA, C11. No external I/O except tests. */
+#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum { HOLD, PASS, REFUSE, STOP } result;
+typedef enum {
+ OP_ORIGIN=0x101,
+ OP_DISTINCTION=0x102,
+ OP_EVIDENCE=0x103,
+ OP_ATTRIBUTION=0x104,
+ OP_TRANSFORMATION=0x105,
+ OP_INTERRUPTION=0x106,
+ OP_PRESERVATION=0x107,
+ OP_LIMITATION=0x108,
+ OP_INDEPENDENCE=0x109,
+ OP_RECOGNITION=0x10a,
+ OP_UNCERTAINTY=0x10b,
+ OP_CESSATION=0x10c,
+ OP_CONSERVATION=0x10d
+} opcode;
+typedef struct { uint64_t time, origin, source, epoch, payload; unsigned domain; int observed; } snapshot;
+typedef struct { snapshot past, receipt; uint64_t now, origin, source, epoch, max_gap; unsigned domain; int disclosed, retention, capacity, independent, access, refuse, stop; } context;
+static result eval(unsigned op, const context *c) {
+ if(c->stop) return STOP;
+ if(c->refuse) return REFUSE;
+ if(c->now&lt;LOOKBACK || c->past.time>c->now-LOOKBACK) return HOLD;
+ int ok=0;
+ switch(op) {
+ case OP_ORIGIN: ok=c->past.origin==c->origin; break;
+ case OP_DISTINCTION: ok=c->domain&lt;3 &amp;&amp; c->past.domain==c->domain; break;
+ case OP_EVIDENCE: ok=c->past.observed; break;
+ case OP_ATTRIBUTION: ok=c->past.source==c->source; break;
+ case OP_TRANSFORMATION: ok=c->disclosed; break;
+ case OP_INTERRUPTION: ok=c->past.epoch==c->epoch; break;
+ case OP_PRESERVATION: ok=c->retention; break;
+ case OP_LIMITATION: ok=c->capacity; break;
+ case OP_INDEPENDENCE: ok=c->independent &amp;&amp; c->past.domain==c->domain; break;
+ case OP_RECOGNITION: ok=c->access; break;
+ case OP_UNCERTAINTY: ok=c->past.observed &amp;&amp; c->now-LOOKBACK-c->past.time&lt;=c->max_gap; break;
+ case OP_CESSATION: ok=!c->stop; break;
+ case OP_CONSERVATION: ok=c->receipt.time==c->past.time &amp;&amp; c->receipt.payload==c->past.payload &amp;&amp; c->receipt.origin==c->past.origin &amp;&amp; c->receipt.source==c->past.source &amp;&amp; c->receipt.epoch==c->past.epoch &amp;&amp; c->receipt.domain==c->past.domain &amp;&amp; c->receipt.observed==c->past.observed; break;
+ }
+ return ok?PASS:HOLD;
+}
+static result qualify(const context *c) {
+ for(unsigned op=0x101;op&lt;=0x10d;op++){result r=eval(op,c);if(r!=PASS)return r;}
+ return PASS;
+}
+int main(void){
+ snapshot s={100,1,2,3,42,0,1};
+ context c={s,s,LOOKBACK+100,1,2,3,0,0,1,1,1,1,1,0,0};
+ for(unsigned op=0x101;op&lt;=0x10d;op++){assert(eval(op,&amp;c)==PASS);}
+ assert(qualify(&amp;c)==PASS);
+ context b=c;b.past.origin++;assert(qualify(&amp;b)==HOLD);
+ b=c;b.past.domain++;assert(qualify(&amp;b)==HOLD);
+ b=c;b.past.observed=0;assert(qualify(&amp;b)==HOLD);
+ b=c;b.past.source++;assert(qualify(&amp;b)==HOLD);
+ b=c;b.disclosed=0;assert(qualify(&amp;b)==HOLD);
+ b=c;b.past.epoch++;assert(qualify(&amp;b)==HOLD);
+ b=c;b.retention=0;assert(qualify(&amp;b)==HOLD);
+ b=c;b.capacity=0;assert(qualify(&amp;b)==HOLD);
+ b=c;b.independent=0;assert(qualify(&amp;b)==HOLD);
+ b=c;b.access=0;assert(qualify(&amp;b)==HOLD);
+ b=c;b.past.time--;assert(qualify(&amp;b)==HOLD);
+ b=c;b.stop=1;assert(qualify(&amp;b)==STOP);
+ b=c;b.receipt.payload++;assert(qualify(&amp;b)==HOLD);
+ b=c;b.refuse=1;assert(qualify(&amp;b)==REFUSE);
+ b=c;b.now=0;assert(qualify(&amp;b)==HOLD);
+ assert(eval(0,&amp;c)==HOLD);
+ puts("30 assertions passed");return 0;
+}
+</pre></html>
