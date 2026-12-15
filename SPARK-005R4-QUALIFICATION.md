@@ -44,6 +44,6 @@ Expected pins include all four stores. The report sets all_four_ledgers_reconcil
 - No payment, legal entitlement, or settlement authority is granted.
 
 ## Tests
-Four Rust tests cover signed retainer acknowledgements binding all upstream pins, persistence/reopen and two-key quorum; missing/unregistered key and stale registry rejection; wrong pins, replay and backdating; record and challenge mutation. The static contract test is tests/spark-retainer.mjs. Four-ledger Rust integration tests live in src/spark_finality.rs.
+Five Rust tests cover signed retainer acknowledgements binding all upstream pins, persistence/reopen and two-key quorum; missing/unregistered key and stale registry rejection; wrong pins, replay and backdating; record and challenge mutation, and historical retainer validity after revocation with post-revocation signing denial. The static contract test is tests/spark-retainer.mjs. Four-ledger Rust integration tests live in src/spark_finality.rs.
 
 Full Cargo, all static/browser qualification steps and Pages deployment must pass before R4 is qualified.
