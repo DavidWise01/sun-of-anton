@@ -96,6 +96,22 @@ pub mod persistent {
         }Ok(result)
     }
 
+    /// Historical role lookup: a key is active at tick T when its latest
+    /// signed lifecycle event at or before T is Enroll. Later revocation does
+    /// not rewrite the historical validity of earlier signed receipts.
+    pub fn key_active_at(root:&Path,authority:&VerifyingKey,role:Role,key:&VerifyingKey,tick:u64)->io::Result<bool>{
+        if tick==0 || key.as_bytes()==authority.as_bytes(){return Ok(false)}
+        let events=read_events(root,authority)?;
+        let mut active=false;
+        for (_,event) in events {
+            if event.tick>tick { break; }
+            if event.role==role && event.key==*key.as_bytes() {
+                active=event.action==Action::Enroll;
+            }
+        }
+        Ok(active)
+    }
+
     pub fn observe_registry(root:&Path,authority:&VerifyingKey)->io::Result<RegistrySnapshot>{
         let events=read_events(root,authority)?;let mut active=BTreeMap::<(Role,[u8;32]),bool>::new();
         for (_,e) in &events{active.insert((e.role,e.key),e.action==Action::Enroll);}
