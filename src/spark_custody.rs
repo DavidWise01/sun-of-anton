@@ -579,13 +579,13 @@ pub mod persistent {
             rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&first.verifying_key(),10,&root).unwrap();
             rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&second.verifying_key(),20,&root).unwrap();
             let p0=initialize(&journal).unwrap();
-            let (p1,_)=append_with_registry(&journal,&registry,p0,[1;32],[11;32],Decision::Advance,1,15,&first,&root.verifying_key()).unwrap();
+            let (p1,_)=append_with_registry(&journal,&registry,p0,[1;32],[11;32],rp,Decision::Advance,1,15,&first,&root.verifying_key()).unwrap();
             rp=append_key_event(&registry,rp,Action::Revoke,Role::Reviewer,&first.verifying_key(),30,&root).unwrap();
-            let (p2,_)=append_with_registry(&journal,&registry,p1,[2;32],[12;32],Decision::Defer,2,35,&second,&root.verifying_key()).unwrap();
+            let (p2,_)=append_with_registry(&journal,&registry,p1,[2;32],[12;32],rp,Decision::Defer,2,35,&second,&root.verifying_key()).unwrap();
             assert_eq!(p2.count,2);
-            assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key()).unwrap(),p2);
-            assert!(append_with_registry(&journal,&registry,p2,[3;32],[13;32],Decision::Advance,1,40,&first,&root.verifying_key()).is_err());
-            assert_eq!(recover_with_registry(&journal,&registry,p2,&root.verifying_key()).unwrap(),p2);
+            assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key(),rp).unwrap(),p2);
+            assert!(append_with_registry(&journal,&registry,p2,[3;32],[13;32],rp,Decision::Advance,1,40,&first,&root.verifying_key()).is_err());
+            assert_eq!(recover_with_registry(&journal,&registry,p2,rp,&root.verifying_key()).unwrap(),p2);
             assert!(verify_receipt_with_registry(&read_receipt(&receipt_path(&journal,1),&first.verifying_key()).unwrap(),&registry,&root.verifying_key()));
             assert_eq!(observe_registry(&registry,&root.verifying_key()).unwrap().pin,rp);
             fs::remove_dir_all(base).unwrap();
@@ -599,8 +599,8 @@ pub mod persistent {
             let p=observe_registry(&registry,&root.verifying_key()).unwrap().pin;
             append_key_event(&registry,p,Action::Enroll,Role::Reviewer,&reviewer.verifying_key(),20,&root).unwrap();
             let pin=initialize(&journal).unwrap();
-            assert!(append_with_registry(&journal,&registry,pin,[4;32],[14;32],Decision::Advance,1,19,&reviewer,&root.verifying_key()).is_err());
-            assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key()).unwrap(),pin);
+            assert!(append_with_registry(&journal,&registry,pin,[4;32],[14;32],p,Decision::Advance,1,19,&reviewer,&root.verifying_key()).is_err());
+            assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key(),p).unwrap(),pin);
             fs::remove_dir_all(base).unwrap();
         }
 
