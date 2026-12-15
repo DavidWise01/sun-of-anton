@@ -99,19 +99,31 @@ pub mod persistent {
         Ok(r)
     }
 
-    fn scan(root:&Path,registry_root:&Path,root_authority:&VerifyingKey)->io::Result<Vec<RetainerReceipt>>{
-        ensure(root)?;let mut files=Vec::new();
+    fn scan_with_orphan(
+        root:&Path,registry_root:&Path,root_authority:&VerifyingKey,allow_one_orphan:bool
+    )->io::Result<(Vec<RetainerReceipt>,Option<RetainerReceipt>)>{
+        ensure(root)?;
+        let mut files=Vec::new();
         for entry in fs::read_dir(root.join("records"))?{
-            let entry=entry?;if !entry.file_type()?.is_file(){return Err(invalid())}
+            let entry=entry?;
+            if !entry.file_type()?.is_file(){return Err(invalid())}
             let name=entry.file_name().into_string().map_err(|_|invalid())?;
             if name.len()!=24||!name.ends_with(".ret")||!name[..20].bytes().all(|b|b.is_ascii_digit()){return Err(invalid())}
-            let seq:u64=name[..20].parse().map_err(|_|invalid())?;files.push((seq,entry.path()));
+            let seq:u64=name[..20].parse().map_err(|_|invalid())?;
+            files.push((seq,entry.path()));
         }
-        files.sort_by_key(|x|x.0);if files.len()>LIMIT{return Err(invalid())}
-        let mut out=Vec::new();let mut prior=[0u8;32];let mut last_tick=0;let mut challenges=BTreeSet::new();let mut pins=BTreeSet::new();
+        files.sort_by_key(|x|x.0);
+        if files.len()>LIMIT{return Err(invalid())}
+        let mut out=Vec::new();
+        let mut prior=[0u8;32];
+        let mut last_tick=0u64;
+        let mut challenges=BTreeSet::new();
+        let mut identities=BTreeSet::new();
         for (i,(seq,path)) in files.into_iter().enumerate(){
-            let expected=i as u64+1;if seq!=expected{return Err(invalid())}
-            let mut raw=Vec::new();fs::File::open(path)?.take((RETAINER_RECORD_SIZE+1) as u64).read_to_end(&mut raw)?;
+            let expected=i as u64+1;
+            if seq!=expected{return Err(invalid())}
+            let mut raw=Vec::new();
+            fs::File::open(path)?.take((RETAINER_RECORD_SIZE+1) as u64).read_to_end(&mut raw)?;
             let bytes:[u8;RETAINER_RECORD_SIZE]=raw.try_into().map_err(|_|invalid())?;
             let r=verify_one(&bytes,registry_root,root_authority)?;
             let mut identity=Vec::with_capacity(144);
@@ -122,16 +134,98 @@ pub mod persistent {
             identity.extend_from_slice(&r.registry_pin.head);
             identity.extend_from_slice(&(r.witness_pin.count as u64).to_be_bytes());
             identity.extend_from_slice(&r.witness_pin.head);
-            if r.sequence!=expected||r.previous_hash!=prior||r.tick<=last_tick||!challenges.insert(r.challenge)
-                ||!pins.insert(digest(&identity)){return Err(invalid())}
-            let marker=challenge_path(root,&r.challenge);
-            if fs::read(marker)?.as_slice()!=bytes.as_slice(){return Err(invalid())}
-            prior=digest(&bytes);last_tick=r.tick;out.push(r);
+            if r.sequence!=expected||r.previous_hash!=prior||r.tick<=last_tick
+                ||!challenges.insert(r.challenge)||!identities.insert(digest(&identity)){return Err(invalid())}
+            prior=digest(&bytes);
+            last_tick=r.tick;
+            out.push(r);
         }
-        let markers=fs::read_dir(root.join("challenges"))?.filter_map(Result::ok)
-            .filter(|e|e.file_type().map(|t|t.is_file()).unwrap_or(false)).count();
-        if markers!=out.len(){return Err(invalid())}
-        Ok(out)
+
+        let mut expected_markers=std::collections::BTreeMap::new();
+        for r in &out{expected_markers.insert(r.challenge,r.bytes);}
+        let mut orphan:Option<RetainerReceipt>=None;
+        let mut found=0usize;
+        for entry in fs::read_dir(root.join("challenges"))?{
+            let entry=entry?;
+            if !entry.file_type()?.is_file(){return Err(invalid())}
+            let name=entry.file_name().into_string().map_err(|_|invalid())?;
+            if name.len()!=64||!name.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b)){return Err(invalid())}
+            let mut raw=Vec::new();
+            fs::File::open(entry.path())?.take((RETAINER_RECORD_SIZE+1) as u64).read_to_end(&mut raw)?;
+            let bytes:[u8;RETAINER_RECORD_SIZE]=raw.try_into().map_err(|_|invalid())?;
+            let r=verify_one(&bytes,registry_root,root_authority)?;
+            let expected_name=r.challenge.iter().map(|b|format!("{b:02x}")).collect::<String>();
+            if name!=expected_name{return Err(invalid())}
+            match expected_markers.get(&r.challenge){
+                Some(existing) if existing==&bytes=>{found+=1;}
+                Some(_)=>return Err(invalid()),
+                None=>{
+                    if !allow_one_orphan||orphan.is_some(){return Err(invalid())}
+                    let expected_sequence=(out.len()+1) as u64;
+                    let previous=out.last().map(|x|digest(&x.bytes)).unwrap_or([0;32]);
+                    let previous_tick=out.last().map(|x|x.tick).unwrap_or(0);
+                    let mut identity=Vec::with_capacity(144);
+                    identity.extend_from_slice(&r.retainer_key);
+                    identity.extend_from_slice(&(r.review_pin.count as u64).to_be_bytes());
+                    identity.extend_from_slice(&r.review_pin.head);
+                    identity.extend_from_slice(&(r.registry_pin.count as u64).to_be_bytes());
+                    identity.extend_from_slice(&r.registry_pin.head);
+                    identity.extend_from_slice(&(r.witness_pin.count as u64).to_be_bytes());
+                    identity.extend_from_slice(&r.witness_pin.head);
+                    if r.sequence!=expected_sequence||r.previous_hash!=previous||r.tick<=previous_tick
+                        ||identities.contains(&digest(&identity)){return Err(invalid())}
+                    orphan=Some(r);
+                }
+            }
+        }
+        if found!=out.len(){return Err(invalid())}
+        let marker_count=fs::read_dir(root.join("challenges"))?.count();
+        if marker_count!=out.len()+usize::from(orphan.is_some()){return Err(invalid())}
+        Ok((out,orphan))
+    }
+
+    fn scan(root:&Path,registry_root:&Path,root_authority:&VerifyingKey)->io::Result<Vec<RetainerReceipt>>{
+        let (entries,orphan)=scan_with_orphan(root,registry_root,root_authority,false)?;
+        if orphan.is_some(){return Err(invalid())}
+        Ok(entries)
+    }
+
+    fn pin_of(entries:&[RetainerReceipt])->RetainerPin{
+        RetainerPin{count:entries.len(),head:entries.last().map(|r|digest(&r.bytes)).unwrap_or([0;32])}
+    }
+
+    /// Recover at most one complete, signed challenge marker that was durably
+    /// consumed before its numbered receipt file was committed. Partial markers,
+    /// multiple orphans, stale pins and competing successors fail closed.
+    pub fn recover(
+        root:&Path,registry_root:&Path,root_authority:&VerifyingKey,
+        retained:RetainerPin,current_registry_pin:AuthorityPin
+    )->io::Result<RetainerPin>{
+        if retained.count>LIMIT||authority::observe_registry(registry_root,root_authority)?.pin!=current_registry_pin{
+            return Err(invalid())
+        }
+        let (entries,orphan)=scan_with_orphan(root,registry_root,root_authority,true)?;
+        if entries.len()<retained.count||entries.len()>retained.count+1{
+            return Err(invalid())
+        }
+        if pin_of(&entries[..retained.count])!=retained{return Err(invalid())}
+        if let Some(r)=orphan{
+            if entries.len()!=retained.count{return Err(invalid())}
+            let expected=(retained.count+1) as u64;
+            if r.sequence!=expected||r.previous_hash!=retained.head
+                ||r.tick<=entries.last().map(|x|x.tick).unwrap_or(0){return Err(invalid())}
+            write_new(&record_path(root,expected),&r.bytes)?;
+            sync_dir(&root.join("records"))?;
+        }else if entries.len()==retained.count{
+            return Ok(retained)
+        }
+        let recovered=observe(root,registry_root,root_authority,current_registry_pin)?;
+        if recovered.count!=retained.count+usize::from(entries.len()==retained.count+1 || recovered.count==retained.count+1){
+            // The count is bounded above by the retained pin plus one. This
+            // guard keeps an unexpected second successor from being accepted.
+            if recovered.count>retained.count+1{return Err(invalid())}
+        }
+        Ok(recovered)
     }
 
     pub fn observe(
