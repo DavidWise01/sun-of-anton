@@ -540,3 +540,6 @@ SPARK-005R5 current change: the retainer journal now supports bounded recovery a
 The retainer store now offers bounded recovery against an externally retained retainer-log Pin and current reviewer-registry Pin. It can promote one complete signed orphan challenge marker or recognize one already-committed successor. Partial markers, multiple competing orphans, stale pins, invalid signatures and second successors fail closed. The four-ledger verifier exposes recover_retainer_log. This is local filesystem recovery, not verified cross-host or independent physical custody.
 
 [SPARK-005R5 specification](SPARK-005R5-QUALIFICATION.md) · [Retainer source](src/spark_retainer.rs) · [Four-ledger verifier](src/spark_finality.rs)
+
+
+SPARK-005R5 hardening: standalone retainer quorum verification now independently checks the caller-supplied reviewer-registry pin against the current signed registry head. The R5 tests exercise both bounded recovery and the stale-pin quorum API boundary.
