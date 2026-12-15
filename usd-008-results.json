@@ -1,0 +1,67 @@
+{
+  "schema": "ANTON/USD-008/1",
+  "method": "independent integer enumeration",
+  "histories": 46656,
+  "policy_histories": 326592,
+  "thresholds": [
+    {
+      "threshold": 0,
+      "human": 11885739,
+      "familiar": 2364258,
+      "retained": 10749358,
+      "held": 25204,
+      "full": 22482
+    },
+    {
+      "threshold": 25,
+      "human": 12150517,
+      "familiar": 2414725,
+      "retained": 10597148,
+      "held": 20690,
+      "full": 23143
+    },
+    {
+      "threshold": 50,
+      "human": 12456094,
+      "familiar": 2478253,
+      "retained": 10642738,
+      "held": 14937,
+      "full": 26577
+    },
+    {
+      "threshold": 100,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154
+    },
+    {
+      "threshold": 150,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154
+    },
+    {
+      "threshold": 200,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154
+    },
+    {
+      "threshold": 201,
+      "human": 12459104,
+      "familiar": 2479489,
+      "retained": 10495957,
+      "held": 17851,
+      "full": 27154
+    }
+  ],
+  "settlement": false,
+  "native_parity": "pending",
+  "scope": "synthetic six-period histories; reserve 60 if current cleared revenue >= threshold, otherwise 40"
+}
