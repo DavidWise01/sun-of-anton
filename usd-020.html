@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>USD-020 Constitutional memory</title><style>body{background:#f5f2e8;color:#183b35;font:18px system-ui;max-width:850px;margin:40px auto;padding:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>USD-020 · Cryptographically committed memory</h1><p>Local execution: 1,024 assertions passed. Test keys are ephemeral. This page is a receipt, not a live signature verifier.</p><pre>{
+  "schema": "ANTON/USD-020/1",
+  "predecessor": "f143ba9ff3cc8f631f61f580c78ffbb926cbde46",
+  "records": 128,
+  "checks": 1024,
+  "tip": "7ba2eb0ab5f819cf85a0805c33895aafb98749dafa59ddf0f22c841e953ab920",
+  "execution": "Python cryptography Ed25519; ephemeral test keys; 128 valid signatures, 768 field mutations, 128 wrong-key checks",
+  "settlement": false
+}</pre><h2>Reproduction harness</h2><pre>import json,hashlib
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.exceptions import InvalidSignature
+k=Ed25519PrivateKey.generate()
+other=Ed25519PrivateKey.generate()
+pub=k.public_key()
+prev='0'*64
+checks=0
+for g in range(128):
+ r=['silicon',g,g%2==0,g,g+10,prev]
+ h=hashlib.sha256(json.dumps(r,separators=(',',':')).encode()).digest()
+ s=k.sign(h)
+ pub.verify(s,h)
+ checks+=1
+ for i in range(len(r)):
+  m=r.copy()
+  m[i]=str(m[i])+'!'
+  mh=hashlib.sha256(json.dumps(m,separators=(',',':')).encode()).digest()
+  try:
+   pub.verify(s,mh)
+   raise AssertionError('mutation accepted')
+  except InvalidSignature:
+   checks+=1
+ try:
+  other.public_key().verify(s,h)
+  raise AssertionError('wrong key')
+ except InvalidSignature:
+  checks+=1
+ prev=h.hex()
+print(checks,prev)</pre><p>Independent custody, trusted clock, durable recovery and financial finality remain unverified.</p></html>
