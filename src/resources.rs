@@ -93,7 +93,7 @@ impl ResourceBook{
   let mut b=ResourceBook::new(accounts).unwrap();let before=b.clone();
   let q=TransferRequest{from:1,to:2,site:84,kind:ResourceKind::Water,amount:1,consent:[true,true],tick:1};
   assert!(b.transfer(&networks,&junctions,q).is_err());assert_eq!(b,before);
-  accounts[0].balances=[20;5];accounts[0].reserves=[0;5];accounts[1].balances=[10;5];
+  accounts[0].balances=[20;5];accounts[0].reserves=[0;5];accounts[0].capacities=[30;5];accounts[1].balances=[10;5];
   let mut b=ResourceBook::new(accounts).unwrap();let before=b.clone();
   assert!(b.transfer(&networks,&junctions,q).is_err());assert_eq!(b,before);
   let mut b=ResourceBook::standard();let empty=JunctionLedger::default();
