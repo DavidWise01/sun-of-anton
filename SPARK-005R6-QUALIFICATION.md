@@ -2,7 +2,7 @@
 
 ## Status
 
-**Specification committed; implementation and qualification pending.** This document defines the next bounded acceptance target. It does not claim that archive export, independent reconstruction, cross-host recovery, independent custody, or Pages deployment has passed.
+**Specification and initial archive engine committed; qualification pending.** The native canonical encoder/decoder and fresh-destination reconstruction path are implemented in `src/spark_archive.rs`. Native tests and a static CI contract are added. They are not yet qualified until the complete GitHub Actions run passes. Four-ledger signature/quorum verification remains a separate required gate.
 
 ## Objective
 
@@ -82,7 +82,7 @@ After reconstruction and verification, a retainer acknowledgement may be appende
 
 To claim retainer acknowledgement of the archive digest itself, a later receipt-format extension must explicitly sign the archive digest and generation, with a new domain separator and backward-compatible verification. Do not imply that R5 receipt signatures already cover those fields.
 
-## Qualification matrix
+## Implemented slice (qualification pending)\n\nThe first implementation slice provides deterministic SHA-256-bound `SPKAR006` encoding, bounded path/file/archive/entry sizes, strict sorted-entry and parent-directory validation, explicit directory entries, symlink rejection during export, full-input decode with truncation/trailing-byte rejection, create-only file reconstruction, exact readback and exact re-export comparison. A cooperating-writer lock serializes destination publication; failed staging and lock evidence are preserved. The native fixtures are synthetic filesystem fixtures and do not yet prove successful reconstruction of a production four-ledger archive or successful `verify_cross_session` on the reconstructed tree. Native qualification, hostile filesystem race analysis, interruption-boundary qualification, and retainer binding to archive digest remain pending.\n\n## Qualification matrix
 
 | Case | Required result |
 |---|---|
