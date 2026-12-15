@@ -33,6 +33,7 @@ pub mod persistent {
         pub review_journal_pin_match: bool,
         pub witness_log_pin_match: bool,
         pub witness_quorum_match: bool,
+        pub all_three_ledgers_reconciled: bool,
         pub cross_session_recovery_verified: bool,
         pub finality_verified: bool,
     }
@@ -96,11 +97,11 @@ pub mod persistent {
             review_journal_pin_match: true,
             witness_log_pin_match: true,
             witness_quorum_match: true,
-            // The three directories are re-read from the current process.
-            // Cross-session continuity is only evidenced relative to caller-
-            // retained external pins; independent physical custody is not proven.
-            cross_session_recovery_verified: true,
-            finality_verified: true,
+            all_three_ledgers_reconciled: true,
+            // Supplied pin equality does not prove that pins were independently
+            // retained off-host, nor that key holders are independent operators.
+            cross_session_recovery_verified: false,
+            finality_verified: false,
         })
     }
 
@@ -186,8 +187,9 @@ pub mod persistent {
             assert!(report.review_journal_pin_match);
             assert!(report.witness_log_pin_match);
             assert!(report.witness_quorum_match);
-            assert!(report.cross_session_recovery_verified);
-            assert!(report.finality_verified);
+            assert!(report.all_three_ledgers_reconciled);
+            assert!(!report.cross_session_recovery_verified);
+            assert!(!report.finality_verified);
             assert_eq!(report.active_reviewers, 1);
             assert_eq!(report.active_witnesses, 2);
             assert_eq!(report.distinct_witnesses_for_journal, 2);
