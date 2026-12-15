@@ -1,4 +1,5 @@
-//! AION-001: bounded, advisory continuity model.
+//! AION-001: Artificial Intelligence Organismic Network; symbolic tachyon identity.
+//! Bounded advisory continuity model, not physical faster-than-light computation.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub enum State { Active, Interrupted, Delegated, Recovery }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
