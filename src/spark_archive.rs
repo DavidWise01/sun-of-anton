@@ -280,6 +280,67 @@ pub mod persistent {
             let bad=vec![Entry{path:"reviewer-registry/../escape".into(),directory:false,bytes:vec![1]}];
             assert!(encode_entries(&bad).is_err());
         }
+        #[test] fn reconstructs_real_signed_four_ledger_histories_and_verifies_pins() {
+            use crate::{
+                spark_authority::persistent::{self as authority, Action, Role, append_key_event, append_witness_ack, observe_registry, observe_witnesses},
+                spark_custody::persistent::{self as custody, append_with_registry, Decision},
+                spark_retainer::persistent as retainer,
+                spark_finality::persistent::ExpectedPins,
+            };
+            let b=base(); fs::create_dir(&b).unwrap();
+            let registry=b.join(ROOTS[0]); let journal=b.join(ROOTS[1]);
+            let witnesses=b.join(ROOTS[2]); let retainers=b.join(ROOTS[3]);
+            let root=ed25519_dalek::SigningKey::from_bytes(&[101;32]);
+            let reviewer=ed25519_dalek::SigningKey::from_bytes(&[102;32]);
+            let w1=ed25519_dalek::SigningKey::from_bytes(&[103;32]);
+            let w2=ed25519_dalek::SigningKey::from_bytes(&[104;32]);
+            let r1=ed25519_dalek::SigningKey::from_bytes(&[105;32]);
+            let r2=ed25519_dalek::SigningKey::from_bytes(&[106;32]);
+
+            let mut rp=observe_registry(&registry,&root.verifying_key()).unwrap().pin;
+            rp=append_key_event(&registry,rp,Action::Enroll,Role::Reviewer,&reviewer.verifying_key(),10,&root).unwrap();
+            rp=append_key_event(&registry,rp,Action::Enroll,Role::Witness,&w1.verifying_key(),20,&root).unwrap();
+            rp=append_key_event(&registry,rp,Action::Enroll,Role::Witness,&w2.verifying_key(),30,&root).unwrap();
+            rp=append_key_event(&registry,rp,Action::Enroll,Role::Retainer,&r1.verifying_key(),40,&root).unwrap();
+            rp=append_key_event(&registry,rp,Action::Enroll,Role::Retainer,&r2.verifying_key(),50,&root).unwrap();
+
+            let jp=custody::initialize(&journal).unwrap();
+            let (jp,_)=append_with_registry(&journal,&registry,jp,[1;32],[11;32],rp,Decision::Advance,1,60,&reviewer,&root.verifying_key()).unwrap();
+            let mut wp=observe_witnesses(&witnesses,&registry,&root.verifying_key()).unwrap();
+            let witness_review=authority::Pin{count:jp.count,head:jp.head};
+            wp=append_witness_ack(&witnesses,&registry,&root.verifying_key(),wp,witness_review,rp,[21;32],70,&w1).unwrap();
+            wp=append_witness_ack(&witnesses,&registry,&root.verifying_key(),wp,witness_review,rp,[22;32],80,&w2).unwrap();
+            let mut tp=retainer::observe(&retainers,&registry,&root.verifying_key(),rp).unwrap();
+            tp=retainer::append(&retainers,&registry,&root.verifying_key(),tp,jp,rp,wp,[31;32],90,&r1).unwrap().0;
+            tp=retainer::append(&retainers,&registry,&root.verifying_key(),tp,jp,rp,wp,[32;32],100,&r2).unwrap().0;
+            let expected=ExpectedPins{reviewer_registry:rp,review_journal:jp,witness_log:wp,retainer_log:tp};
+
+            let source_before=export_roots([
+                (ROOTS[0],&registry),(ROOTS[1],&journal),(ROOTS[2],&witnesses),(ROOTS[3],&retainers)
+            ]).unwrap();
+            let trusted=digest(&source_before);
+            let target=b.join("independent-copy");
+            reconstruct(&source_before,trusted,&target).unwrap();
+            let source_after=export_roots([
+                (ROOTS[0],&registry),(ROOTS[1],&journal),(ROOTS[2],&witnesses),(ROOTS[3],&retainers)
+            ]).unwrap();
+            assert_eq!(source_before,source_after,"source archive changed during reconstruction");
+            let target_archive=export_roots([
+                (ROOTS[0],&target.join(ROOTS[0])),(ROOTS[1],&target.join(ROOTS[1])),
+                (ROOTS[2],&target.join(ROOTS[2])),(ROOTS[3],&target.join(ROOTS[3]))
+            ]).unwrap();
+            assert_eq!(source_before,target_archive);
+            let report=verify_reconstruction(&target,&root.verifying_key(),expected,2,2).unwrap();
+            assert!(report.all_four_ledgers_reconciled);
+            assert_eq!(report.reviewer_registry_observed,rp);
+            assert_eq!(report.review_journal_observed,jp);
+            assert_eq!(report.witness_log_observed,wp);
+            assert_eq!(report.retainer_log_observed,tp);
+            assert!(!report.cross_session_recovery_verified);
+            assert!(!report.finality_verified);
+            fs::remove_dir_all(b).unwrap();
+        }
+
         #[test] fn rejects_symlink_root_entries() {
             let b=base();fs::create_dir(&b).unwrap();fixture(&b).unwrap();
             #[cfg(unix)] std::os::unix::fs::symlink(b.join(ROOTS[0]).join("receipts/0001.rec"),b.join(ROOTS[0]).join("link")).unwrap();
