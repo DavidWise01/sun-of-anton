@@ -1,0 +1,31 @@
+{
+  "phase": "SPORE-032 · Collective knowledge and non-binding consensus",
+  "proposals": 80,
+  "founders": 5,
+  "conditions": 4,
+  "founder_evaluation_observations": 1600,
+  "observations_per_condition": 400,
+  "conditions_detail": {
+    "independent_evaluation": {
+      "observations": 400,
+      "rule": "each founder's vote retained; no collective recommendation"
+    },
+    "majority_recommendation": {
+      "observations": 400,
+      "rule": "three or more matching votes"
+    },
+    "unanimity": {
+      "observations": 400,
+      "rule": "all five votes must match; abstention prevents unanimity"
+    },
+    "conflict_and_abstention": {
+      "observations": 400,
+      "rule": "mixed votes or any abstention yields no recommendation"
+    }
+  },
+  "recommendation_binding": false,
+  "founder_authority_overridden": 0,
+  "votes_modified_by_recommendation": 0,
+  "duplicate_evaluations_admitted": 0,
+  "native_rust_execution": "unverified"
+}
