@@ -6526,3 +6526,6 @@ pub mod phase_homeostasis;
 
 
 pub mod regeneration;
+
+
+pub mod adaptive_regeneration;

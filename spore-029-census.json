@@ -1,0 +1,40 @@
+{
+  "phase": "SPORE-029 · Adaptive regeneration",
+  "network_founders": 5,
+  "damage_cases": 400,
+  "strategies_per_case": 4,
+  "qualifications": 1600,
+  "strategies": {
+    "direct_restoration": {
+      "cases": 400,
+      "accepted": 400,
+      "new_nodes": 0,
+      "new_segments": 400
+    },
+    "alternative_path": {
+      "cases": 400,
+      "accepted": 400,
+      "new_nodes": 400,
+      "new_segments": 1432,
+      "per_case_new_segments_min": 2,
+      "per_case_new_segments_max": 5
+    },
+    "anastomosis": {
+      "cases": 400,
+      "accepted": 400,
+      "new_nodes": 0,
+      "new_segments": 400
+    },
+    "denial": {
+      "cases": 400,
+      "accepted": 0,
+      "network_mutations": 0
+    }
+  },
+  "functional_reconnections": 1200,
+  "denied_mutations": 0,
+  "founder_identity_preserved": 1600,
+  "damaged_state_components": 2,
+  "alternative_paths_use_existing_nodes_plus_at_least_one_new_lattice_cell": true,
+  "native_rust_execution": "unverified"
+}
