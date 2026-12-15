@@ -6529,3 +6529,6 @@ pub mod regeneration;
 
 
 pub mod adaptive_regeneration;
+
+
+pub mod repair_memory;

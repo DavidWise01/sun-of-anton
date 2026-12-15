@@ -1,0 +1,28 @@
+{
+  "phase": "SPORE-030 · Append-only repair memory",
+  "repair_cases": 1600,
+  "facets_per_case": 5,
+  "memory_observations": 8000,
+  "founders": 5,
+  "damage_scenarios_per_founder": 80,
+  "strategies": [
+    "direct restoration",
+    "alternative-path extension",
+    "anastomosis",
+    "denial"
+  ],
+  "facets": [
+    "damage snapshot",
+    "repair outcome",
+    "repair cost",
+    "connectivity outcome",
+    "founder provenance"
+  ],
+  "records_mutable_after_append": false,
+  "duplicate_case_strategy_rejected": true,
+  "sequence": "monotonic contiguous u32",
+  "provenance": "founder-specific birth tick and identity retained",
+  "ranking": "read-only mean repair cost; denied strategy excluded; deterministic tie-breaking; no age or size preference",
+  "durability": "in-memory append-only abstraction; durable external storage not established",
+  "native_rust_execution": "unverified"
+}
