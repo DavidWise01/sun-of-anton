@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>USD-018 Consent registry</title><style>body{background:#f5f2e8;color:#183b35;font:18px system-ui;max-width:850px;margin:40px auto;padding:20px}pre{white-space:pre-wrap}</style><h1>USD-018 · Constitutional consent registry</h1><p>Illustrative in-memory registry; retained generation 3, refusal.</p><label>Incoming generation <input id="g" type="number" min="0" max="15" value="2"></label><label><input id="a" type="checkbox"> Consent</label><button id="b">Evaluate record</button><p id="o"></p><script>let retained={g:3,a:false};document.getElementById('b').onclick=()=>{const g=Number(document.getElementById('g').value),a=document.getElementById('a').checked,ok=Number.isSafeInteger(g)&&g>=0&&g>retained.g;if(ok)retained={g,a};document.getElementById('o').textContent=(ok?'ADMIT':'HOLD')+' · retained generation '+retained.g+' · '+(retained.a?'CONSENT':'REFUSAL')};</script><p>Generation ordering is not authentication. Reload resets demonstration. No real settlement.</p><pre>{
+  "schema": "ANTON/USD-018/1",
+  "predecessor": "fdc004e5a2fb01b0930abdc5f2beaa72af32357f",
+  "cases": 49152,
+  "checks": 344064,
+  "settlement": false,
+  "limitations": "JSON snapshot roundtrip only; no durable storage, authentication, trusted clock or rollback resistance"
+}</pre></html>
