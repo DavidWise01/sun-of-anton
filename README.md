@@ -533,3 +533,10 @@ SPARK-005R4 regression added: historical retainer receipts remain verifiable aft
 
 
 SPARK-005R5 current change: the retainer journal now supports bounded recovery against an externally retained retainer Pin and current reviewer-registry Pin. It promotes one complete signed orphan challenge marker or recognizes one already-committed successor; partial markers, multiple orphans, stale pins and competing successors fail closed. Three recovery tests were added. Run 1038's Cargo suite compiled R4 and ran 329 tests (328 passed); the sole failure was an unrelated knowledge-sharing test that incorrectly expected the cumulative inherited count to remain zero during each read-only observation. The assertion now compares against the pre-observation count, testing the intended no-increment invariant. A fresh complete CI run is required.
+
+
+## SPARK-005R5 — Retainer interrupted-write recovery
+
+The retainer store now offers bounded recovery against an externally retained retainer-log Pin and current reviewer-registry Pin. It can promote one complete signed orphan challenge marker or recognize one already-committed successor. Partial markers, multiple competing orphans, stale pins, invalid signatures and second successors fail closed. The four-ledger verifier exposes recover_retainer_log. This is local filesystem recovery, not verified cross-host or independent physical custody.
+
+[SPARK-005R5 specification](SPARK-005R5-QUALIFICATION.md) · [Retainer source](src/spark_retainer.rs) · [Four-ledger verifier](src/spark_finality.rs)
