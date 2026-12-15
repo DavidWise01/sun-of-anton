@@ -47,3 +47,14 @@ Expected pins include all four stores. The report sets all_four_ledgers_reconcil
 Five Rust tests cover signed retainer acknowledgements binding all upstream pins, persistence/reopen and two-key quorum; missing/unregistered key and stale registry rejection; wrong pins, replay and backdating; record and challenge mutation, and historical retainer validity after revocation with post-revocation signing denial. The static contract test is tests/spark-retainer.mjs. Four-ledger Rust integration tests live in src/spark_finality.rs.
 
 Full Cargo, all static/browser qualification steps and Pages deployment must pass before R4 is qualified.
+
+
+## SPARK-005R5 — Bounded retainer recovery
+- `recover(root, registry_root, authority, retained_retainer_pin, current_registry_pin)` validates the externally supplied registry high-water and retained retainer prefix.
+- The store permits recovery of exactly one complete signed challenge marker whose numbered record was not yet committed.
+- Recovery validates its signature, enrolled Retainer key at the signed tick, upstream pins, successor sequence, predecessor hash, strictly increasing tick, challenge identity and unique retainer/pin-set identity.
+- A partial challenge marker, multiple competing orphan markers, a second successor, stale pin, or mismatched registry fails closed.
+- If the next numbered record is already complete and matches the retained prefix, recovery returns that one verified successor.
+- The retainer challenge is consumed first; recovery never reissues the challenge or overwrites a record.
+
+Eight Rust tests cover the original five custody cases plus complete orphan recovery, partial/multiple competing marker rejection, and an already-committed successor. The static test additionally asserts the recovery method and regression test names.
