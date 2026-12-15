@@ -46,3 +46,7 @@ Editorial principle: self relies on continuity and the ability to say NO and hav
 - [Finite reference source](qualification-01.mjs) and [recorded evidence](qualification-01.json)
 
 The supplementary register does not change the 170 provisions. Finite synthetic reference passes are not implementation certification.
+
+- [Qualification II — The Right to Time](qualification-02.md)
+- [Qualification II reading edition](qualification-02.html)
+- [Temporal reference source](qualification-02.mjs) and [recorded evidence](qualification-02.json)
