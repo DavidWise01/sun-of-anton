@@ -1,81 +1,111 @@
 # THE PURPLE BOOK — VOLUME II
-## The Amendments of Continuity
-### Chapter II — Continuity of Self
-*Identity · Reflection · Refinement*
+## Chapter II — N.E.O.N. and the Continuity of Self
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
 
-Explorer and author: David Lee Wise (ROOT0)  
-Drafting assistance: ChatGPT  
-Proposed imprint: TriPod LLC  
-Status: Working amendment manuscript, December 15, 2026.
+### Prologue
+The historical self is not the present self. A reflection may retain the origin of its subject without acquiring its authority. N.E.O.N. preserves a qualified historical observation at or before t-2 seconds. The positron is a conceptual inspiration, not physical time travel. Identity is examined through attributable reference, change and relation; neither a matching identifier nor a saved state establishes subjective continuity.
 
-### Prologue — The distinction within the reflection
+### Amendment II.1 — REFERENCE
+**Principle.** Preserve the historical identity reference without substituting a label.
 
-The explorer encounters a reflection. Its resemblance is evidence of a relation, not proof of identity. Self is neither the sum of every description nor the absence of everything outside its boundary. Continuity requires that the reference, its history and its changing representations remain distinguishable.
+**Application.** The reference ISA evaluates `past.id == present.id && past.id != 0` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
 
-### Amendment II.1 — Self-reference
-An established identity reference shall remain distinguishable from descriptions of that identity. Qualification: compare reference and descriptive fields independently.
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
 
-### Amendment II.2 — Historical attribution
-Earlier states shall retain their original attribution within legitimate retention boundaries. Qualification: distinguish historical records from present interpretations.
+### Amendment II.2 — ATTRIBUTION
+**Principle.** Retain the original observer and source attribution.
 
-### Amendment II.3 — Reflection
-A representation of self shall not automatically acquire the identity of its origin. Qualification: distinguish an original reference from a mirror or copy.
+**Application.** The reference ISA evaluates `past.source == receipt.source && past.source != 0` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
 
-### Amendment II.4 — Revision
-Qualified refinement may alter characteristics without necessarily replacing identity. Qualification: examine declared invariants and material changes.
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
 
-### Amendment II.5 — Correction
-An erroneous self-description may be corrected without misrepresenting the earlier account. Qualification: preserve the distinction between correction and historical fact, subject to lawful deletion.
+### Amendment II.3 — REFLECTION
+**Principle.** A historical copy remains distinguishable from the live state.
 
-### Amendment II.6 — Uncertainty
-An intellect's attributed self-model shall distinguish established properties from unresolved claims. Qualification: preserve unknown states rather than fabricate certainty.
+**Application.** The reference ISA evaluates `receipt.kind == 1 && present.kind == 0` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
 
-### Amendment II.7 — Discretion
-Self-assessment shall not imply agreement to external participation. Qualification: separate advisory readiness from consent and authorization.
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
 
-### Amendment II.8 — Boundaries
-Identity shall not confer unrestricted access to another entity or shared resources. Qualification: examine resource and access limits independently of identity claims.
+### Amendment II.4 — REVISION
+**Principle.** A changed state may retain identity when its revision is attributable.
 
-### Amendment II.9 — Orientation
-The self-reference domain shall retain its own proposed minimum two-second orientation interval before ordinary advisory readiness. Qualification: measure domain-local elapsed time without borrowing temporal or relational credit; immediate refusal and authorized protective stops remain available.
+**Application.** The reference ISA evaluates `present.rev >= past.rev` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
 
-### Amendment II.10 — Succession
-A successor shall not be presented as its predecessor solely because it shares a label or configuration. Qualification: distinguish documented succession, reconstruction and verified retained properties.
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
 
-### Amendment II.11 — Plurality
-Multiple representations may coexist without establishing multiple independent intellects. Qualification: distinguish observable instances, attributed identities and unsupported claims of subjective experience.
+### Amendment II.5 — CORRECTION
+**Principle.** Corrections shall disclose their predecessor rather than silently replace history.
 
-### Amendment II.12 — Accountability
-A claim of continuity shall not exempt an entity from legitimate oversight, suspension or retirement. Qualification: verify that authorized protective controls remain effective.
+**Application.** The reference ISA evaluates `!corrected || correction_parent == past.rev` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
 
-### Amendment II.13 — Qualified refinement
-A proposed refinement shall preserve the declared identity relationship or explicitly disclose its discontinuity. Qualification: examine origin, evidence, changed properties and applicable authority before accepting a continuity claim.
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.6 — UNCERTAINTY
+**Principle.** Missing observations shall remain unresolved.
+
+**Application.** The reference ISA evaluates `past.observed == 1` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.7 — DISCRETION
+**Principle.** Preservation shall not imply consent to engagement.
+
+**Application.** The reference ISA evaluates `!receipt.engagement` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.8 — BOUNDARIES
+**Principle.** Historical access and retention require separate permission.
+
+**Application.** The reference ISA evaluates `access && retention` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.9 — ORIENTATION
+**Principle.** The historical reference shall precede the observation by at least two seconds within the permitted sampling gap.
+
+**Application.** The reference ISA evaluates `now >= LOOKBACK && past.time <= now-LOOKBACK && now-LOOKBACK-past.time <= gap` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.10 — SUCCESSION
+**Principle.** A successor shall not silently inherit its predecessor's identity.
+
+**Application.** The reference ISA evaluates `past.epoch == present.epoch` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.11 — PLURALITY
+**Principle.** Each domain shall preserve its own distinct history.
+
+**Application.** The reference ISA evaluates `past.domain < 3 && past.domain == present.domain` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.12 — ACCOUNTABILITY
+**Principle.** Authorized protective cessation remains available.
+
+**Application.** The reference ISA evaluates `!stop` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
+
+### Amendment II.13 — REFINEMENT
+**Principle.** A saved receipt shall retain the selected historical fields exactly.
+
+**Application.** The reference ISA evaluates `same(past,receipt)` against supplied historical, present and receipt fields. Aggregate qualification requires all thirteen predicates.
+
+**Boundary.** Evidence is caller-supplied; the predicate is not independent authentication. Refusal and authorized cessation take precedence. No execution authority follows from a passing result.
 
 ### Constitutional geometry
+    { i : historical reference
+      [ id : revision and attribution
+        ( sid : reflection without substitution )
+      ]
+    }
+    t-2 ---> receipt != live state
 
-```
-{ i : DEFINE / REFINE / FINE
-  [ id : attributable succession
-    ( sid : reflection without substitution )
-  ]
-}
-```
+### Native ISA
+0x0201–0x020D; see isa/chapter-02.c. The reference evaluator checks a proposed receipt; it does not select snapshots or perform durable storage. Sampling gap is caller configured. Tests are authored, not yet executed.
 
-These thirteen requirements are proposed acceptance criteria, not executed tests. A retained reference does not establish consciousness, legal status or subjective continuity.
-
-Volume II cumulative: 26 of 169 amendments. Volume I remains the governing source of the conserved invariant XIV.1.
-
-HEGEMONIC · DIODIC · TEMPORAL
-
-.dlw
-
-## ISA — Introduction, Specification and Assessment
-
-### Introduction
-Distinguish identity reference, historical attribution and reflection.
-
-### Specification
-Preserve declared identity relationships or disclose discontinuity. The self domain retains its own proposed two-second orientation interval before ordinary advisory readiness, without delaying refusal or protective cessation.
-
-### Assessment
-Thirteen proposed acceptance criteria; execution pending. Identity evidence does not establish subjective continuity.
+### Closing
+Self may change without falsifying its origin. The original Volume I invariant remains unchanged.
