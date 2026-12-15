@@ -36,7 +36,13 @@ try {
   assert.equal(proposal.schema,'SPARK/PROPOSAL/2');
   assert.equal(proposal.status,'REQUEST_DRAFT_ONLY');
   assert.equal(proposal.total_sources,proposal.total_uses);
-  assert.equal(proposal.closing_pool_balance,400);
+  assert.equal(proposal.opening_pool_balance,1000);
+  assert.equal(proposal.utility_surplus_proposed,500);
+  assert.equal(proposal.proposed_dividend_distribution,900);
+  assert.equal(proposal.protected_reserve,400);
+  assert.equal(proposal.closing_pool_balance,600);
+  assert.equal(proposal.closing_pool_balance-proposal.protected_reserve,200);
+  assert.equal(proposal.closing_pool_balance,proposal.opening_pool_balance+proposal.utility_surplus_proposed-proposal.proposed_dividend_distribution);
   assert.equal(proposal.settlement_executed,false);
   assert.equal(proposal.native_engine_invoked,false);
 
