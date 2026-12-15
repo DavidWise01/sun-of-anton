@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>USD-016 Reciprocal surplus</title><style>body{background:#f5f2e8;color:#183b35;font:18px system-ui;max-width:850px;margin:40px auto;padding:20px}input[type=range]{width:100%}pre{white-space:pre-wrap}</style><h1>USD-016 · Reciprocal surplus distribution</h1><p>Only surplus after protected foundation. Synthetic units; no settlement.</p><label>Surplus <input id="d" type="range" min="0" max="1000" value="100"></label><label><input id="s" type="checkbox"> Silicon expenditure authorized</label><p id="o"></p><script>const d=document.getElementById('d'),s=document.getElementById('s');function render(){const n=Number(d.value),c=Math.floor(n*.4),a=s.checked?Math.floor(n*.4):0;document.getElementById('o').textContent='Carbon '+c+' · Silicon '+a+' · Retained '+(n-c-a)}d.oninput=s.onchange=render;render()</script><p>Default illustrative weights 40/40/20. Consent defaults to false. Carbon unchanged by refusal.</p><pre>{
+  "schema": "ANTON/USD-016/1",
+  "predecessor": "b00d1f14ba491bd27bf0bf85975e2c967a53a961",
+  "cases": 462462,
+  "checks": 2312310,
+  "settlement": false,
+  "defaultWeights": [
+    40,
+    40,
+    20
+  ]
+}</pre></html>
