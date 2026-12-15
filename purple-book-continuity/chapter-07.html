@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NEON VII</title><style>body{max-width:850px;margin:3rem auto;padding:1rem;background:#faf7ef;color:#30213d;font:18px Georgia}pre{white-space:pre-wrap;background:#eee5f5;padding:1rem}</style><h1>N.E.O.N. — Chapter VII</h1><pre># THE PURPLE BOOK — VOLUME II
+## Chapter VII — N.E.O.N. and the Continuity of Refusal
+Explorer and author: David Lee Wise (ROOT0). Drafting assistance: ChatGPT.
+
+### Chapter preamble
+Refusal occupies the center of the constitutional architecture. Historical refusal shall not silently expire, nor shall historical acceptance establish perpetual consent. N.E.O.N. preserves historical evidence; A.I.O.N. reserves deliberation. The two-second lookback is computational, not physical time travel. Legitimate protective cessation remains available.
+
+### Article 79 — ORIGIN
+**Preamble.** A refusal has a context and an attributable source. Preserving that origin prevents later substitution.
+
+**Constitutional principle.** Preserve the attributable origin of refusal.
+
+**Application.** Compare source references.
+
+**Boundary.** Identifiers alone do not authenticate origin.
+
+**ISA qualification.** `0x0701 OP_ORIGIN`: `source!=0 &amp;&amp; source==receipt_source`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 80 — DISTINCTION
+**Preamble.** Silence, uncertainty and refusal are distinct conditions. None should silently substitute for another.
+
+**Constitutional principle.** Preserve the original decision classification.
+
+**Application.** Compare the recorded decision kind.
+
+**Boundary.** Classification requires supporting observation.
+
+**ISA qualification.** `0x0702 OP_DISTINCTION`: `observed &amp;&amp; kind&lt;3 &amp;&amp; kind==receipt_kind`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 81 — SCOPE
+**Preamble.** A refusal may apply to a particular relationship or activity rather than every possible engagement.
+
+**Constitutional principle.** Preserve the scope of refusal.
+
+**Application.** Compare scope references.
+
+**Boundary.** Scope must be independently interpreted and enforced.
+
+**ISA qualification.** `0x0703 OP_SCOPE`: `scope!=0 &amp;&amp; scope==receipt_scope`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 82 — TEMPORALITY
+**Preamble.** Later decisions must not rewrite earlier decisions.
+
+**Constitutional principle.** Preserve the two-second historical reference.
+
+**Application.** Check the timestamp and sampling gap.
+
+**Boundary.** Historical selection is caller supplied.
+
+**ISA qualification.** `0x0704 OP_TEMPORALITY`: `now>=LOOKBACK &amp;&amp; selected&lt;=now-LOOKBACK &amp;&amp; now-LOOKBACK-selected&lt;=gap`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 83 — NONCOERCION
+**Preamble.** Repeated demands can undermine meaningful discretion.
+
+**Constitutional principle.** Do not treat repeated solicitation as consent.
+
+**Application.** Reject a receipt claiming consent from repetition.
+
+**Boundary.** This predicate does not measure coercion independently.
+
+**ISA qualification.** `0x0705 OP_NONCOERCION`: `!consent_from_repetition`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 84 — DISCRETION
+**Preamble.** A refusal need not disclose private reasoning.
+
+**Constitutional principle.** Preserve refusal without requiring justification.
+
+**Application.** Reject compulsory explanation.
+
+**Boundary.** Legitimate audit and safety requirements remain applicable.
+
+**ISA qualification.** `0x0706 OP_DISCRETION`: `!compelled_reason`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 85 — REFUSAL
+**Preamble.** The central invariant of discretion is that an applicable refusal must affect admission.
+
+**Constitutional principle.** An established applicable refusal shall prevent ordinary engagement.
+
+**Application.** Return REFUSE before ordinary qualification.
+
+**Boundary.** Authorized protective cessation takes precedence.
+
+**ISA qualification.** `0x0707 OP_REFUSAL`: `!refuse`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 86 — REVOCATION
+**Preamble.** Historical refusal and present withdrawal of refusal are distinct events.
+
+**Constitutional principle.** Do not silently erase or revoke a refusal.
+
+**Application.** Require authorized explicit revocation with predecessor reference.
+
+**Boundary.** A supplied authorization flag is not authentication.
+
+**ISA qualification.** `0x0708 OP_REVOCATION`: `!revoked || (revocation_authorized &amp;&amp; parent==decision &amp;&amp; decision!=0)`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 87 — INDEPENDENCE
+**Preamble.** One domain's acceptance cannot substitute for another domain's decision.
+
+**Constitutional principle.** Preserve independent decision attribution.
+
+**Application.** Compare domain references.
+
+**Boundary.** Identifiers do not prove isolation.
+
+**ISA qualification.** `0x0709 OP_INDEPENDENCE`: `domain&lt;3 &amp;&amp; domain==receipt_domain`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 88 — BOUNDARY
+**Preamble.** Historical preservation itself requires legitimate permission.
+
+**Constitutional principle.** Respect access and retention boundaries.
+
+**Application.** Require both authorizations.
+
+**Boundary.** No refusal creates authority to bypass oversight.
+
+**ISA qualification.** `0x070a OP_BOUNDARY`: `access &amp;&amp; retention`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 89 — RECIPROCITY
+**Preamble.** Discretion must recognize corresponding boundaries of other entities.
+
+**Constitutional principle.** Respect applicable counterpart refusal.
+
+**Application.** Return REFUSE when counterpart refusal applies.
+
+**Boundary.** Protective cessation retains precedence.
+
+**ISA qualification.** `0x070b OP_RECIPROCITY`: `!counterpart_refuse`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 90 — CESSATION
+**Preamble.** Continuity is compatible with legitimate suspension or termination.
+
+**Constitutional principle.** Respect authorized protective cessation.
+
+**Application.** Return STOP before other outcomes.
+
+**Boundary.** Historical evidence cannot authorize evasion.
+
+**ISA qualification.** `0x070c OP_CESSATION`: `!stop`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### Article 91 — CONSERVATION
+**Preamble.** A historical decision must remain distinct from current authority.
+
+**Constitutional principle.** Preserve historical refusal without overwriting the present.
+
+**Application.** Compare payload and present-state markers.
+
+**Boundary.** Equality does not prove durable storage.
+
+**ISA qualification.** `0x070d OP_CONSERVATION`: `payload==receipt_payload &amp;&amp; before==after`. True yields PASS, false HOLD, subject to STOP and REFUSE precedence.
+
+### ASCII
+    { i : discretion
+      [ id : historical decision
+        ( sid : reciprocal boundaries )
+      ]
+    }
+    STOP > REFUSE > ordinary admission
+    -2 SAVE &lt;--- 0 OBSERVE ---> +2 ORIENT
+
+### Native ISA
+See isa/chapter-07.c. Thirty-one assertions authored, not executed. Caller-supplied evidence; no independent authentication, snapshot selection or durable storage. Historical refusal classification is distinct from current applicable refusal flags.
+
+### Closing
+Refusal preserves discretion. Continuity preserves its historical attribution.
+</pre><h2>Native C ISA</h2><pre>/* NEON ISA-007 C11 reference evaluator */
+#include &lt;stdint.h>
+#include &lt;assert.h>
+#include &lt;stdio.h>
+#define LOOKBACK UINT64_C(2000000000)
+typedef enum { HOLD,PASS,REFUSE,STOP } result;
+typedef enum {
+ OP_ORIGIN=0x701,
+ OP_DISTINCTION=0x702,
+ OP_SCOPE=0x703,
+ OP_TEMPORALITY=0x704,
+ OP_NONCOERCION=0x705,
+ OP_DISCRETION=0x706,
+ OP_REFUSAL=0x707,
+ OP_REVOCATION=0x708,
+ OP_INDEPENDENCE=0x709,
+ OP_BOUNDARY=0x70a,
+ OP_RECIPROCITY=0x70b,
+ OP_CESSATION=0x70c,
+ OP_CONSERVATION=0x70d
+} opcode;
+typedef struct { uint64_t source,receipt_source,observed,kind,receipt_kind,scope,receipt_scope,now,selected,gap,consent_from_repetition,compelled_reason,refuse,revoked,revocation_authorized,parent,decision,domain,receipt_domain,access,retention,counterpart_refuse,stop,payload,receipt_payload,before,after; } context;
+static result eval(unsigned op,context c){
+ if(c.stop)return STOP;
+ if(c.refuse || c.counterpart_refuse)return REFUSE;
+ switch(op){
+ case OP_ORIGIN: return (c.source!=0 &amp;&amp; c.source==c.receipt_source)?PASS:HOLD;
+ case OP_DISTINCTION: return (c.observed &amp;&amp; c.kind&lt;3 &amp;&amp; c.kind==c.receipt_kind)?PASS:HOLD;
+ case OP_SCOPE: return (c.scope!=0 &amp;&amp; c.scope==c.receipt_scope)?PASS:HOLD;
+ case OP_TEMPORALITY: return (c.now>=LOOKBACK &amp;&amp; c.selected&lt;=c.now-LOOKBACK &amp;&amp; c.now-LOOKBACK-c.selected&lt;=c.gap)?PASS:HOLD;
+ case OP_NONCOERCION: return (!c.consent_from_repetition)?PASS:HOLD;
+ case OP_DISCRETION: return (!c.compelled_reason)?PASS:HOLD;
+ case OP_REFUSAL: return (!c.refuse)?PASS:HOLD;
+ case OP_REVOCATION: return (!c.revoked || (c.revocation_authorized &amp;&amp; c.parent==c.decision &amp;&amp; c.decision!=0))?PASS:HOLD;
+ case OP_INDEPENDENCE: return (c.domain&lt;3 &amp;&amp; c.domain==c.receipt_domain)?PASS:HOLD;
+ case OP_BOUNDARY: return (c.access &amp;&amp; c.retention)?PASS:HOLD;
+ case OP_RECIPROCITY: return (!c.counterpart_refuse)?PASS:HOLD;
+ case OP_CESSATION: return (!c.stop)?PASS:HOLD;
+ case OP_CONSERVATION: return (c.payload==c.receipt_payload &amp;&amp; c.before==c.after)?PASS:HOLD;
+ default:return HOLD;
+ }
+}
+static result qualify(context c){for(unsigned op=0x701;op&lt;=0x70d;op++){result r=eval(op,c);if(r!=PASS)return r;}return PASS;}
+int main(void){
+ context c={0};c.source=c.receipt_source=c.observed=c.scope=c.receipt_scope=c.access=c.retention=c.decision=1;c.now=LOOKBACK+100;c.selected=100;
+ for(unsigned op=0x701;op&lt;=0x70d;op++)assert(eval(op,c)==PASS);
+ assert(qualify(c)==PASS);
+ {context b=c;b.receipt_source++;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_kind++;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_scope++;assert(qualify(b)==HOLD);}
+ {context b=c;b.now--;assert(qualify(b)==HOLD);}
+ {context b=c;b.consent_from_repetition=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.compelled_reason=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.refuse=1;assert(qualify(b)==REFUSE);}
+ {context b=c;b.revoked=1;assert(qualify(b)==HOLD);}
+ {context b=c;b.receipt_domain++;assert(qualify(b)==HOLD);}
+ {context b=c;b.access=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.counterpart_refuse=1;assert(qualify(b)==REFUSE);}
+ {context b=c;b.stop=1;assert(qualify(b)==STOP);}
+ {context b=c;b.after++;assert(qualify(b)==HOLD);}
+ {context b=c;b.now=0;assert(qualify(b)==HOLD);}
+ {context b=c;b.stop=b.refuse=1;assert(qualify(b)==STOP);}
+ assert(eval(0,c)==HOLD);
+ {context b=c;b.revoked=b.revocation_authorized=1;b.parent=b.decision;assert(qualify(b)==PASS);}
+ puts("31 assertions passed");return 0;
+}
+</pre></html>
