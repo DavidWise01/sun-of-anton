@@ -93,9 +93,12 @@ pub fn source_memory()->Result<RepairMemory,&'static str>{
  #[test]fn attribution_cannot_be_erased_or_reassigned(){
   let memory=source_memory().unwrap();let mut ledger=KnowledgeLedger::default();
   let before=memory.records().to_vec();
-  for f in 1..=5{for o in 0..80{ledger.observe(&memory,f,o,Condition::AttributedInheritance).unwrap();}}
+  for f in 1..=5{for o in 0..80{
+   if f==1{let prior=ledger.clone();assert!(ledger.observe(&memory,f,o,Condition::AttributedInheritance).is_err());assert_eq!(ledger,prior);}
+   else{ledger.observe(&memory,f,o,Condition::AttributedInheritance).unwrap();}
+  }}
   assert_eq!(memory.records(),before.as_slice());
-  for r in ledger.inherited(){assert_ne!(r.receiver,r.original_founder);assert!(r.original_founder>=1&&r.original_founder<=5);}
+  for r in ledger.inherited(){assert!(r.original_founder<r.receiver);assert!(r.original_founder>=1&&r.original_founder<=5);}
   assert_eq!(ledger.inherited_len(),320);
  }
  #[test]fn private_shared_and_invalid_boundaries(){
