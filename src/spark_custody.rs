@@ -604,6 +604,8 @@ pub mod persistent {
             let registry_pin=append_key_event(&registry,p,Action::Enroll,Role::Reviewer,&reviewer.verifying_key(),20,&root).unwrap();
             let pin=initialize(&journal).unwrap();
             assert!(append_with_registry(&journal,&registry,pin,[4;32],[14;32],registry_pin,Decision::Advance,1,19,&reviewer,&root.verifying_key()).is_err());
+            let outsider=SigningKey::from_bytes(&[78;32]);
+            assert!(append_with_registry(&journal,&registry,pin,[5;32],[15;32],registry_pin,Decision::Advance,1,21,&outsider,&root.verifying_key()).is_err());
             assert_eq!(observe_with_registry(&journal,&registry,&root.verifying_key(),registry_pin).unwrap(),pin);
             fs::remove_dir_all(base).unwrap();
         }
