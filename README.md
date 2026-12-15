@@ -554,3 +554,7 @@ R6 specifies canonical four-ledger archive export, trusted archive digest verifi
 
 ## Universal Symbiotic Dividend (USD-001)
 [Constitution](USD-001.md) · [Simulation chamber](usd-001.html) · Native module `src/symbiotic_dividend.rs`. Observation only; qualification pending.
+
+
+### USD-002 — Temporal revenue reconciliation
+[Specification](USD-002.md) · [Chamber](usd-002.html) · `src/symbiotic_ledger.rs`. In-memory proposals only.
