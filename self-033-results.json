@@ -1,0 +1,10 @@
+{
+  "assertions": 288,
+  "failed": 0,
+  "epochs": 32,
+  "positive": 32,
+  "negative": 256,
+  "tip": "65902b2b14dfe3418b29bc7e01cfd1925b6c3d1fdbfd1e659152bcf8a6b5d2ab",
+  "synthetic": true,
+  "external_finality": "HOLD"
+}
