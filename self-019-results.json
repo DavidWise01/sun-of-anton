@@ -1,0 +1,26 @@
+{
+  "accepted": 9,
+  "assertions": 42,
+  "bodies": 3,
+  "categories": {
+    "absent checkpoint": 3,
+    "absent witness": 3,
+    "bad checkpoint signature": 3,
+    "coherent rogue bundle vs replaced witness (limitation)": 3,
+    "cross-body reference substitution": 6,
+    "cross-body rogue receipt": 6,
+    "exact recovery": 3,
+    "full local replacement vs retained witness": 3,
+    "original after attacks": 3,
+    "prefix rollback": 3,
+    "record mutation": 3,
+    "witness byte-preservation": 3
+  },
+  "external_finality": "HOLD",
+  "failed": 0,
+  "physical_cold_recovery": "UNVERIFIED",
+  "records": 9,
+  "rejected": 30,
+  "trust_boundary": "two directories on the same host, no external custody",
+  "version": "SELF-019"
+}
