@@ -1,0 +1,2811 @@
+{
+  "allocation_cases": 45000,
+  "annual_contribution": 2850000000,
+  "checks": {
+    "age_eligibility": true,
+    "age_specific_bound": true,
+    "allocation_census": true,
+    "cross_uuid_duplicate_rejected": true,
+    "duplicate_uuid_rejected": true,
+    "eligible_cohort_count": true,
+    "full_annual_revenue": true,
+    "full_income_target": true,
+    "half_revenue_extras": true,
+    "half_revenue_foundation": true,
+    "normal_closing_cash": true,
+    "normal_target_funded": true,
+    "optional_enrollment": true,
+    "rebuild_no_initial_enhancement": true,
+    "rotation_tie_cycle": true,
+    "six_month_floor_funded": true,
+    "six_month_zero_cash": true,
+    "three_predecessor_digests": true,
+    "twelve_month_floor_deficit": true,
+    "twelve_month_no_extra": true
+  },
+  "cohort_targets": [
+    10000,
+    16500,
+    20000
+  ],
+  "currency": "USD cents",
+  "examples": {
+    "half_revenue": {
+      "closing_cash": 690000000,
+      "goal": 690000000,
+      "months": 12,
+      "opening_cash": 690000000,
+      "records": [
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 1,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 2,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 3,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 4,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 5,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 6,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 7,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 8,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 9,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 10,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 11,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 103750000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10424,
+              "minimum": 10424,
+              "paid_total": 52120000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10652,
+              "minimum": 10652,
+              "paid_total": 26630000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 3750000,
+          "floor_shortfall": 0,
+          "inflow": 118750000,
+          "mandatory_shortfall": 0,
+          "month": 12,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 53750000
+        }
+      ],
+      "revenue_level_bps": 5000,
+      "summary": {
+        "carbon_floor": 1200000000,
+        "carbon_total": 1245000000,
+        "enhancement": 45000000,
+        "floor_shortfall": 0,
+        "inflow": 1425000000,
+        "mandatory_shortfall": 0,
+        "operations": 60000000,
+        "silicon": 120000000,
+        "target_shortfall": 645000000
+      }
+    },
+    "normal": {
+      "closing_cash": 1470000000,
+      "goal": 690000000,
+      "months": 12,
+      "opening_cash": 690000000,
+      "records": [
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 755000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 1,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 820000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 2,
+          "opening": 755000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 885000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 3,
+          "opening": 820000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 950000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 4,
+          "opening": 885000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1015000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 5,
+          "opening": 950000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1080000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 6,
+          "opening": 1015000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1145000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 7,
+          "opening": 1080000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1210000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 8,
+          "opening": 1145000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1275000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 9,
+          "opening": 1210000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1340000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 10,
+          "opening": 1275000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1405000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 11,
+          "opening": 1340000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1470000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 12,
+          "opening": 1405000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        }
+      ],
+      "revenue_level_bps": 10000,
+      "summary": {
+        "carbon_floor": 1200000000,
+        "carbon_total": 1890000000,
+        "enhancement": 690000000,
+        "floor_shortfall": 0,
+        "inflow": 2850000000,
+        "mandatory_shortfall": 0,
+        "operations": 60000000,
+        "silicon": 120000000,
+        "target_shortfall": 0
+      }
+    },
+    "quarter_revenue": {
+      "closing_cash": 22500000,
+      "goal": 690000000,
+      "months": 12,
+      "opening_cash": 690000000,
+      "records": [
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 634375000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 1,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 578750000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 2,
+          "opening": 634375000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 523125000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 3,
+          "opening": 578750000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 467500000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 4,
+          "opening": 523125000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 411875000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 5,
+          "opening": 467500000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 356250000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 6,
+          "opening": 411875000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 300625000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 7,
+          "opening": 356250000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 245000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 8,
+          "opening": 300625000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 189375000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 9,
+          "opening": 245000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 133750000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 10,
+          "opening": 189375000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 78125000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 11,
+          "opening": 133750000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 22500000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 59375000,
+          "mandatory_shortfall": 0,
+          "month": 12,
+          "opening": 78125000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        }
+      ],
+      "revenue_level_bps": 2500,
+      "summary": {
+        "carbon_floor": 1200000000,
+        "carbon_total": 1200000000,
+        "enhancement": 0,
+        "floor_shortfall": 0,
+        "inflow": 712500000,
+        "mandatory_shortfall": 0,
+        "operations": 60000000,
+        "silicon": 120000000,
+        "target_shortfall": 690000000
+      }
+    },
+    "rebuild_reserve": {
+      "closing_cash": 1080000000,
+      "goal": 690000000,
+      "months": 12,
+      "opening_cash": 0,
+      "records": [
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 122500000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 1,
+          "opening": 0,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 245000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 2,
+          "opening": 122500000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 367500000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 3,
+          "opening": 245000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 490000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 4,
+          "opening": 367500000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 612500000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 5,
+          "opening": 490000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 145000000,
+          "closing_cash": 690000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 15087,
+              "minimum": 15087,
+              "paid_total": 75435000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 17826,
+              "minimum": 17826,
+              "paid_total": 44565000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 45000000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 6,
+          "opening": 612500000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 12500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 755000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 7,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 820000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 8,
+          "opening": 755000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 885000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 9,
+          "opening": 820000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 950000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 10,
+          "opening": 885000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1015000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 11,
+          "opening": 950000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 157500000,
+          "closing_cash": 1080000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 16500,
+              "minimum": 16500,
+              "paid_total": 82500000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 20000,
+              "minimum": 20000,
+              "paid_total": 50000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 57500000,
+          "floor_shortfall": 0,
+          "inflow": 237500000,
+          "mandatory_shortfall": 0,
+          "month": 12,
+          "opening": 1015000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 0
+        }
+      ],
+      "revenue_level_bps": 10000,
+      "summary": {
+        "carbon_floor": 1200000000,
+        "carbon_total": 1590000000,
+        "enhancement": 390000000,
+        "floor_shortfall": 0,
+        "inflow": 2850000000,
+        "mandatory_shortfall": 0,
+        "operations": 60000000,
+        "silicon": 120000000,
+        "target_shortfall": 300000000
+      }
+    },
+    "six_month_interruption": {
+      "closing_cash": 0,
+      "goal": 690000000,
+      "months": 6,
+      "opening_cash": 690000000,
+      "records": [
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 575000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 1,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 460000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 2,
+          "opening": 575000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 345000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 3,
+          "opening": 460000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 230000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 4,
+          "opening": 345000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 115000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 5,
+          "opening": 230000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 6,
+          "opening": 115000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        }
+      ],
+      "revenue_level_bps": 0,
+      "summary": {
+        "carbon_floor": 600000000,
+        "carbon_total": 600000000,
+        "enhancement": 0,
+        "floor_shortfall": 0,
+        "inflow": 0,
+        "mandatory_shortfall": 0,
+        "operations": 30000000,
+        "silicon": 60000000,
+        "target_shortfall": 345000000
+      }
+    },
+    "twelve_month_interruption": {
+      "closing_cash": 0,
+      "goal": 690000000,
+      "months": 12,
+      "opening_cash": 690000000,
+      "records": [
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 575000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 1,
+          "opening": 690000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 460000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 2,
+          "opening": 575000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 345000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 3,
+          "opening": 460000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 230000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 4,
+          "opening": 345000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 115000000,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 5,
+          "opening": 230000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 100000000,
+          "carbon_total": 100000000,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 50000000,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 10000,
+              "minimum": 10000,
+              "paid_total": 25000000,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 0,
+          "inflow": 0,
+          "mandatory_shortfall": 0,
+          "month": 6,
+          "opening": 115000000,
+          "operations": 5000000,
+          "silicon": 10000000,
+          "target_shortfall": 57500000
+        },
+        {
+          "carbon_floor": 0,
+          "carbon_total": 0,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 100000000,
+          "inflow": 0,
+          "mandatory_shortfall": 115000000,
+          "month": 7,
+          "opening": 0,
+          "operations": 0,
+          "silicon": 0,
+          "target_shortfall": 157500000
+        },
+        {
+          "carbon_floor": 0,
+          "carbon_total": 0,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 100000000,
+          "inflow": 0,
+          "mandatory_shortfall": 115000000,
+          "month": 8,
+          "opening": 0,
+          "operations": 0,
+          "silicon": 0,
+          "target_shortfall": 157500000
+        },
+        {
+          "carbon_floor": 0,
+          "carbon_total": 0,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 100000000,
+          "inflow": 0,
+          "mandatory_shortfall": 115000000,
+          "month": 9,
+          "opening": 0,
+          "operations": 0,
+          "silicon": 0,
+          "target_shortfall": 157500000
+        },
+        {
+          "carbon_floor": 0,
+          "carbon_total": 0,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 100000000,
+          "inflow": 0,
+          "mandatory_shortfall": 115000000,
+          "month": 10,
+          "opening": 0,
+          "operations": 0,
+          "silicon": 0,
+          "target_shortfall": 157500000
+        },
+        {
+          "carbon_floor": 0,
+          "carbon_total": 0,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 100000000,
+          "inflow": 0,
+          "mandatory_shortfall": 115000000,
+          "month": 11,
+          "opening": 0,
+          "operations": 0,
+          "silicon": 0,
+          "target_shortfall": 157500000
+        },
+        {
+          "carbon_floor": 0,
+          "carbon_total": 0,
+          "closing_cash": 0,
+          "cohorts": [
+            {
+              "age": 18,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 10000
+            },
+            {
+              "age": 40,
+              "count": 5000,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 16500
+            },
+            {
+              "age": 62,
+              "count": 2500,
+              "maximum": 0,
+              "minimum": 0,
+              "paid_total": 0,
+              "target": 20000
+            }
+          ],
+          "enhancement": 0,
+          "floor_shortfall": 100000000,
+          "inflow": 0,
+          "mandatory_shortfall": 115000000,
+          "month": 12,
+          "opening": 0,
+          "operations": 0,
+          "silicon": 0,
+          "target_shortfall": 157500000
+        }
+      ],
+      "revenue_level_bps": 0,
+      "summary": {
+        "carbon_floor": 600000000,
+        "carbon_total": 600000000,
+        "enhancement": 0,
+        "floor_shortfall": 600000000,
+        "inflow": 0,
+        "mandatory_shortfall": 690000000,
+        "operations": 30000000,
+        "silicon": 60000000,
+        "target_shortfall": 1290000000
+      }
+    }
+  },
+  "external_finality": "HOLD",
+  "limitations": "Synthetic prequalified cohort targets; no real identity proof, personal tracking, settlement, or arrears recovery. Operating and silicon costs are modeled mandatory and precede carbon floor. Reserve goal gates enhancements only. BTC mark excluded from spendable cash. Consent withdrawal applies prospectively; no real accrued entitlements adjudicated.",
+  "monthly_carbon_target": 157500000,
+  "monthly_mandatory": 115000000,
+  "monthly_operations": 5000000,
+  "monthly_silicon": 10000000,
+  "named_passed": 20,
+  "participants": 10000,
+  "pins": {
+    "usd-029": "1f5e58d8ac6b24ece6cf4bf12993675cef0141352ed859a4fd118184b2242207",
+    "usd-030": "1c2bf3e3bd9a2daeb56901ae6e8853d73357b8a913705b22913223b76ee46d7d",
+    "usd-031": "00f43ca27e339b379435182a15e5b8441e411a539af872fae74946592f2bb706"
+  },
+  "real_payments": 0,
+  "reserve_goal": 690000000,
+  "schema": "USD-032",
+  "synthetic": true
+}
