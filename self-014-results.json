@@ -1,0 +1,28 @@
+{
+  "assertions": 47,
+  "categories": {
+    "altered checkpoint rejected": 3,
+    "competing valid chain rejected": 3,
+    "cross-body history rejected": 3,
+    "empty history rejected": 3,
+    "exact recovery": 3,
+    "foreign public key rejected": 3,
+    "forged signature rejected": 3,
+    "incorrect challenge rejected": 3,
+    "local-key competing receipt accepted (limitation)": 3,
+    "missing witness rejected": 3,
+    "modified record rejected": 3,
+    "original ledger unchanged": 3,
+    "original witness unchanged": 3,
+    "prefix rollback rejected": 3,
+    "refusal retained": 3,
+    "three body witnesses": 1,
+    "total retained records": 1
+  },
+  "failed": 0,
+  "model_sha256": "09d86c0868f61be5584db0c952c43a26702ae3f59a3ec2792b0c9834f2bcac0f",
+  "records": 9,
+  "signed_checkpoints": 3,
+  "trust_boundary": "Same-host simulated witness and locally controlled private keys; external independent custody HOLD",
+  "version": "SELF-014"
+}
