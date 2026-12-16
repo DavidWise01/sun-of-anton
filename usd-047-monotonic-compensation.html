@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USD-047 · Monotonic compensation</title>
+<style>
+:root{color-scheme:dark;--paper:#101720;--card:#192431;--ink:#f4efe6;--muted:#adbdc9;--line:#344856;--good:#69dec1;--bad:#ff9685}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:32px 20px}header{padding:0 0 20px;border-bottom:1px solid var(--line)}a{color:var(--good)}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.035em;line-height:1.12;margin:12px 0}h2{font-size:21px;margin:0 0 12px}p{color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;font-weight:600}input{display:block;width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;accent-color:var(--good)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:10px 5px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}.good{color:var(--good)}.bad{color:var(--bad)}.meter{height:6px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--good)}.muted{font-size:14px;color:var(--muted)}.scroll{overflow:auto}.money{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}@media(max-width:640px){.columns{grid-template-columns:1fr}main{padding:20px 12px}.panel{padding:14px}}
+</style></head><body><main><header><a href="usd-046-equitable-shortfall.html">USD-046 / Equitable shortfall</a><h1>Monotonic compensation</h1><p>USD-047 · Fixed entitlements · Exact integer-cent conservation</p></header>
+<section class="panel"><h2>Can an extra cent reduce someone's allocation?</h2><p>Three illustrative claims: A = 5 cents, B = 3 cents, C = 1 cent. Compare the selected budget against the next cent.</p><label for="budget">Budget: <output id="budgetValue">4</output> cents</label><input id="budget" type="range" min="0" max="8" step="1" value="4"><div class="scroll"><table><thead><tr><th>Claimant</th><th>Largest remainder</th><th>Next cent</th><th>Midpoint order</th><th>Next cent</th></tr></thead><tbody id="demo"></tbody></table></div><p id="outcome" aria-live="polite"></p></section>
+<section class="panel"><h2>100-pair treasury</h2><div class="columns"><label>Available liquid funds (USD)<input id="cash" type="number" min="0" max="1000000" step=".01" value="80000"></label><label>Fixed tie-rotation epoch<input id="epoch" type="number" min="0" max="99" step="1" value="0"></label></div><p>Mandatory allocations precede the $66,000 reserve gate; enhancement and dividend allocations use surplus.</p><div class="columns"><div><div class="muted">Closing treasury</div><div id="closing" class="money">—</div></div><div><div class="muted">Participants losing at next cent</div><div id="losers" class="money good">—</div></div></div><div class="scroll"><table><thead><tr><th>Tier</th><th>Entitlement</th><th>Funded</th><th>Shortfall</th></tr></thead><tbody id="tiers"></tbody></table></div></section>
+<p class="muted">Monotonicity holds only while claims, participant identities, tier priorities and tie epoch stay fixed. No real payments. <a href="usd-047.py">Python model</a> · <a href="usd-047-results.json">Qualification</a></p></main>
+<script>
+const gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function allocate(claim,budget,epoch){
+ const total=sum(claim),b=Math.min(budget,total),n=claim.length;
+ if(!b)return claim.map(()=>0);if(b===total)return claim.slice();
+ let D=1n;for(const c of claim)if(c){let s=2n*BigInt(c);D=D/gcd(D,s)*s}
+ const steps=claim.map(c=>c?D/(2n*BigInt(c)):0n);
+ const counts=t=>claim.map((c,i)=>steps[i]&&t>=0n?Math.min(c,Number((t/steps[i]+1n)/2n)):0);
+ let lo=0n,hi=D;while(lo<hi){let m=(lo+hi)/2n;if(sum(counts(m))>=b)hi=m;else lo=m+1n}
+ const a=counts(lo-1n),at=counts(lo);let left=b-sum(a);
+ for(let j=0;j<n;j++){let i=(epoch+j)%n;if(left&&at[i]>a[i]){a[i]++;left--}}
+ if(left)throw Error("allocation invariant");return a;
+}
+function hamilton(claim,budget,epoch){
+ const total=sum(claim),b=Math.min(budget,total),n=claim.length;
+ if(!total)return claim.map(()=>0);
+ let a=claim.map(c=>Math.floor(b*c/total)),left=b-sum(a);
+ let rank=claim.map((_,i)=>i).sort((i,j)=>(b*claim[j]%total)-(b*claim[i]%total)||((i-epoch%n+n)%n)-((j-epoch%n+n)%n));
+ for(let j=0;j<left;j++)a[rank[j]]++;return a;
+}
+const claims=Array.from({length:100},(_,i)=>[1000,10000,[3000,6000,9000,12000][Math.floor(i/25)],5850]);
+const caps=[100000,1000000,750000,585000],names=["Silicon","Foundation","Enhancement","Dividend"],reserve=6600000;
+function settle(cash,e){
+ let totals=[],allocations=[];
+ for(let j=0;j<4;j++){
+   let a=allocate(claims.map(c=>c[j]),j<2?cash:Math.max(0,cash-reserve),e);
+   let t=sum(a);cash-=t;totals.push(t);allocations.push(a);
+ }
+ return {totals,allocations,closing:cash};
+}
+const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+const el=id=>document.getElementById(id);
+function renderDemo(){
+ let b=Number(el("budget").value),v=[5,3,1],h=hamilton(v,b,0),hn=hamilton(v,b+1,0),m=allocate(v,b,0),mn=allocate(v,b+1,0);
+ el("budgetValue").textContent=b;
+ el("demo").innerHTML=v.map((c,i)=>'<tr><td>'+String.fromCharCode(65+i)+' · '+c+'¢</td><td>'+h[i]+'¢</td><td class="'+(hn[i]<h[i]?"bad":"")+'">'+hn[i]+'¢</td><td>'+m[i]+'¢</td><td class="good">'+mn[i]+'¢</td></tr>').join("");
+ el("outcome").textContent=hn.some((x,i)=>x<h[i])?"Largest remainder reduces a participant's allocation. Midpoint order does not.":"No loss in this step; try budget 4 to see the difference.";
+}
+function renderTreasury(){
+ let a=el("cash"),e=el("epoch");if(!a.checkValidity()||!e.checkValidity()||a.value===""||e.value==="")return;
+ let cash=Math.round(Number(a.value)*100),epoch=Number(e.value),r=settle(cash,epoch),next=settle(cash+1,epoch);
+ el("closing").textContent=money(r.closing);
+ el("losers").textContent=claims.filter((_,i)=>r.allocations.some((v,j)=>next.allocations[j][i]<v[i])).length;
+ el("tiers").innerHTML=names.map((name,j)=>'<tr><td>'+name+'<div class="meter"><i style="width:'+r.totals[j]/caps[j]*100+'%"></i></div></td><td>'+money(caps[j])+'</td><td>'+money(r.totals[j])+'</td><td>'+money(caps[j]-r.totals[j])+'</td></tr>').join("");
+}
+if(typeof document!=="undefined"){el("budget").addEventListener("input",renderDemo);["cash","epoch"].forEach(id=>el(id).addEventListener("input",renderTreasury));renderDemo();renderTreasury()}
+</script></body></html>
