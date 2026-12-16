@@ -1,0 +1,20 @@
+{
+  "assertions": 320,
+  "failed": 0,
+  "trials": 32,
+  "counts": {
+    "empty": 32,
+    "first": 32,
+    "duplicate": 32,
+    "foreign": 32,
+    "wrong_parent": 32,
+    "refusal": 32,
+    "late_sibling": 32,
+    "sticky_hold": 32,
+    "parent_retained": 32,
+    "reverse": 32
+  },
+  "synthetic": true,
+  "persistence": "UNTESTED",
+  "external_finality": "HOLD"
+}
