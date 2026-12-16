@@ -1,0 +1,210 @@
+{
+  "algorithm": "capped midpoint ticket order / fixed epoch tie rotation",
+  "annual": {
+    "six_month_outage": {
+      "closing": 7730000,
+      "foundation_shortfall": 0,
+      "paid": {
+        "dividend": 1700000,
+        "enhancement": 2250000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "steady": {
+      "closing": 13660000,
+      "foundation_shortfall": 0,
+      "paid": {
+        "dividend": 7020000,
+        "enhancement": 9000000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "twelve_month_outage": {
+      "closing": 0,
+      "foundation_shortfall": 5820000,
+      "paid": {
+        "dividend": 0,
+        "enhancement": 0,
+        "foundation": 6180000,
+        "silicon": 700000
+      }
+    },
+    "variable": {
+      "closing": 7165000,
+      "foundation_shortfall": 0,
+      "paid": {
+        "dividend": 2340000,
+        "enhancement": 3375000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    }
+  },
+  "annual_months": 48,
+  "example": [
+    {
+      "budget": 0,
+      "largest_remainder": {
+        "a": 0,
+        "b": 0,
+        "c": 0
+      },
+      "monotonic": {
+        "a": 0,
+        "b": 0,
+        "c": 0
+      }
+    },
+    {
+      "budget": 1,
+      "largest_remainder": {
+        "a": 1,
+        "b": 0,
+        "c": 0
+      },
+      "monotonic": {
+        "a": 1,
+        "b": 0,
+        "c": 0
+      }
+    },
+    {
+      "budget": 2,
+      "largest_remainder": {
+        "a": 1,
+        "b": 1,
+        "c": 0
+      },
+      "monotonic": {
+        "a": 1,
+        "b": 1,
+        "c": 0
+      }
+    },
+    {
+      "budget": 3,
+      "largest_remainder": {
+        "a": 2,
+        "b": 1,
+        "c": 0
+      },
+      "monotonic": {
+        "a": 2,
+        "b": 1,
+        "c": 0
+      }
+    },
+    {
+      "budget": 4,
+      "largest_remainder": {
+        "a": 2,
+        "b": 1,
+        "c": 1
+      },
+      "monotonic": {
+        "a": 3,
+        "b": 1,
+        "c": 0
+      }
+    },
+    {
+      "budget": 5,
+      "largest_remainder": {
+        "a": 3,
+        "b": 2,
+        "c": 0
+      },
+      "monotonic": {
+        "a": 3,
+        "b": 2,
+        "c": 0
+      }
+    },
+    {
+      "budget": 6,
+      "largest_remainder": {
+        "a": 3,
+        "b": 2,
+        "c": 1
+      },
+      "monotonic": {
+        "a": 3,
+        "b": 2,
+        "c": 1
+      }
+    },
+    {
+      "budget": 7,
+      "largest_remainder": {
+        "a": 4,
+        "b": 2,
+        "c": 1
+      },
+      "monotonic": {
+        "a": 4,
+        "b": 2,
+        "c": 1
+      }
+    },
+    {
+      "budget": 8,
+      "largest_remainder": {
+        "a": 4,
+        "b": 3,
+        "c": 1
+      },
+      "monotonic": {
+        "a": 4,
+        "b": 3,
+        "c": 1
+      }
+    },
+    {
+      "budget": 9,
+      "largest_remainder": {
+        "a": 5,
+        "b": 3,
+        "c": 1
+      },
+      "monotonic": {
+        "a": 5,
+        "b": 3,
+        "c": 1
+      }
+    }
+  ],
+  "expected_rejections": 6,
+  "external_finality": "HOLD",
+  "first_quota_violation": {
+    "allocation": {
+      "a": 1,
+      "b": 1,
+      "c": 1,
+      "d": 1
+    },
+    "budget": 4,
+    "claims": [
+      1,
+      1,
+      1,
+      3
+    ],
+    "epoch": 0
+  },
+  "largest_remainder_loss_transitions": 1224,
+  "limitations": "Fixed claims, population, priority and epoch. No guarantee across changed claims or rotations. Midpoint order can violate strict proportional quota for unequal entitlements. LCM arithmetic is exact, not benchmarked at massive heterogeneous scale.",
+  "max_abs_quota_error_cents": "9/8",
+  "monotonic_loss_transitions": 0,
+  "predecessor_commit": "5a53c38cc22338a4436b28042c887c6f809cb6fe",
+  "predecessor_result_blob": "155672ad33aa05eb31fa89474ef41335505663c8",
+  "quota_violating_participant_cases": 40,
+  "real_payments": 0,
+  "rotation_allocations": 800,
+  "schema": "USD-047",
+  "small_adjacent_budget_checks": 57024,
+  "small_allocations": 62208,
+  "synthetic": true,
+  "treasury_adjacent_budget_checks": 2206
+}
