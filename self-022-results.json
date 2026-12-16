@@ -1,0 +1,29 @@
+{
+  "version": "SELF-022",
+  "assertions": 47,
+  "failed": 0,
+  "bodies": 3,
+  "records": 9,
+  "witness_restart": true,
+  "signed_original_recovery": 3,
+  "rejected_old_nonce": 3,
+  "rejected_truncation": 3,
+  "rejected_competing": 3,
+  "rejected_cross_body": 3,
+  "rejected_rogue_under_trusted_pin": 3,
+  "rogue_accepted_under_rogue_pin": 3,
+  "external_custody": "HOLD",
+  "physical_cold_recovery": "UNVERIFIED",
+  "source_sha256": "fdeae5becf8ed8aa2668b8a715e71c395eeca43f6ca8a17fc26e1fa88ffd5269",
+  "raw_result_sha256": "cefbc908b530b497311be9154e17278bb5620aa8319d437877ff71560ab63007",
+  "source_status": "Full executed self022.py available as conversation attachment; not yet pushed as byte-identical Git source.",
+  "initial_run": "Stopped on syntax error; corrected rerun executed 47/47",
+  "limitations": [
+    "separate OS processes share one host",
+    "SQLite witness private key on same host",
+    "verifier pinned public key locally replaceable",
+    "no physical power-loss test",
+    "no separate operator or network",
+    "Anton production integration not verified"
+  ]
+}
