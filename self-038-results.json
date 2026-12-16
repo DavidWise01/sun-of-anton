@@ -1,0 +1,19 @@
+{
+  "trials": 32,
+  "assertions": 320,
+  "failed": 0,
+  "counts": {
+    "foreign_key": 32,
+    "wrong_binding": 32,
+    "rollback": 32,
+    "rollback_nonce": 32,
+    "rollback_hold": 32,
+    "authorized": 32,
+    "replay": 32,
+    "durable_nonce": 32,
+    "durable_state": 32,
+    "history": 32
+  },
+  "synthetic": true,
+  "external_finality": "HOLD"
+}
