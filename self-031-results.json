@@ -1,0 +1,18 @@
+{
+  "assertions": 90,
+  "bodies": 3,
+  "by_stage": {
+    "after_commit": 28,
+    "after_prepare": 31,
+    "before_commit": 31
+  },
+  "external_custody": "HOLD",
+  "failed": 0,
+  "failures": [],
+  "physical_cold_recovery": "UNVERIFIED",
+  "records": 9,
+  "refusal_preserved": true,
+  "source": "exact executed file",
+  "test_type": "actual subprocess os._exit termination; NOT physical power loss",
+  "version": "SELF-031"
+}
