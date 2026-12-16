@@ -1,0 +1,31 @@
+{
+  "assertions": 60,
+  "bodies": 3,
+  "external_finality": "HOLD",
+  "failed": 0,
+  "successions_per_body": 2,
+  "test_categories": {
+    "chain link exact": 3,
+    "competing signed first certificate fails anchored history": 3,
+    "competing successor rejected by pinned cert hash": 3,
+    "epoch strictly advances": 3,
+    "missing certificate rejected": 3,
+    "missing original pin holds": 3,
+    "old key rejected after succession": 3,
+    "payload mutation rejected": 3,
+    "replayed first cert rejected": 3,
+    "rollback epoch rejected": 3,
+    "signature mutation rejected": 3,
+    "successor key differs": 3,
+    "successor one accepted": 3,
+    "successor two accepted": 3,
+    "trusted old pin uniquely identifies first signer": 3,
+    "unanchored self signed successor is not trusted": 3,
+    "wrong body rejected": 3,
+    "wrong challenge rejected": 3,
+    "wrong predecessor rejected": 3,
+    "wrong signer rejected": 3
+  },
+  "trust_boundary": "Same-host simulation, ephemeral keys, in-memory pin; external custody HOLD",
+  "version": "SELF-016"
+}
