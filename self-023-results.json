@@ -1,0 +1,16 @@
+{
+  "version": "SELF-023",
+  "assertions": 42,
+  "failed": 0,
+  "bodies": 3,
+  "processes": 2,
+  "records": 3,
+  "accepted": 3,
+  "rejected": 18,
+  "source_sha256": "a472e866fe1b58a4536abf1b5769d2f2a6f5d785e0b0828a07a7d2d74e3f2e7b",
+  "raw_receipt_sha256": "a68efa9e3481544a9f9096b9ded48b762fedd1702dda9146769e8f22a09cbd07",
+  "source_scope": "42-assertion executed harness supplied as conversation download; Git self-023.py is smaller reproducible reference, not the exact executed harness",
+  "trust_boundary": "two same-host processes, ephemeral signing keys, no independent off-host custody",
+  "external_finality": "HOLD",
+  "physical_cold_recovery": "UNVERIFIED"
+}
