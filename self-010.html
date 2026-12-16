@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sun of Anton | SELF-010</title><style>body{max-width:900px;margin:40px auto;padding:20px;background:#f6f3ea;color:#172c2a;font:17px system-ui;line-height:1.6}pre{background:#142b27;color:#aeeccb;padding:20px;overflow:auto}table{border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #bbb}svg{max-width:540px;width:100%}</style><h1>SELF-010 · Revocable Recognition</h1><p>Three independent constitutional bodies, six directed observation edges. An observation grant is one-use, edge-scoped, epoch-bound and registered on issuance. Withdrawal invalidates the previous epoch; re-enable never resurrects a withdrawn grant.</p><svg viewBox="0 0 320 300"><circle cx="160" cy="150" r="130" stroke="#9479ce" fill="none"/><path d="M160 40L60 220L260 220Z" stroke="#389d91" fill="none" stroke-width="2"/><path d="M160 65L88 208L232 208Z" stroke="#bd8d35" stroke-dasharray="5 5" fill="none"/><circle cx="160" cy="150" r="20" stroke="#333" fill="none"/><text x="160" y="155" text-anchor="middle">0</text><text x="160" y="28" text-anchor="middle">i</text><text x="45" y="238">id</text><text x="260" y="238">sid</text></svg><h2>Actual local qualification</h2><table><tr><th>Measurement</th><th>Observed</th></tr><tr><td>Scenarios</td><td>1,728</td></tr><tr><td>Assertions after repair</td><td>63,938 PASS / 0 FAIL</td></tr><tr><td>Engage / Hold / Refuse</td><td>64 / 448 / 1,216</td></tr><tr><td>Directed relationships</td><td>6</td></tr></table><h2>Failure and correction</h2><p>The initial run failed the forged cross-edge grant assertion. Structural tokens alone did not prove actual issuance. The correction introduced an issued-grant registry and a requirement that incoming grants appear in it. The complete local Python file is named self010.py.</p><h2>Core reference logic</h2><pre>issued = set()
+used = set()
+epoch = {(a,b): 0 for a in bodies for b in bodies if a != b}
+enabled = {edge: False for edge in epoch}
+def issue(observer, subject, nonce):
+    edge = (observer, subject)
+    if edge not in epoch or not enabled[edge]: return None
+    grant = (observer, subject, epoch[edge], nonce)
+    issued.add(grant)
+    return grant
+def observe(grant):
+    if grant not in issued or grant in used: return None
+    a,b,e,nonce = grant
+    if not enabled[(a,b)] or e != epoch[(a,b)]: return None
+    used.add(grant)
+    return reflect(original[b])
+def withdraw(edge):
+    epoch[edge] += 1
+    enabled[edge] = False
+def enable(edge):
+    epoch[edge] += 1
+    enabled[edge] = True</pre><h2>Qualification boundary</h2><p>Synthetic votes and in-memory registry; not cryptographically signed or independently authenticated. No durable replay ledger, crash recovery, external custody, live runtime wiring or network isolation demonstrated. Git publication and exact readback separate from live GitHub Pages deployment. External finality HOLD.</p><p><strong>HEGEMONIC · DIODIC · TEMPORAL</strong></p></html>
