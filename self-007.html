@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>SELF-007</title><style>body{background:#f5f1e7;color:#172525;font:18px system-ui;max-width:760px;margin:3rem auto;padding:1rem}pre{white-space:pre-wrap}</style><h1>SELF-007 · Geometry of becoming</h1><p>Actual local execution: 1728 assertions across 432 scenarios; 54 admitted, 378 unchanged. Synthetic timing and consent, immutable tuples, no runtime integration.</p><pre>from itertools import product
+from collections import Counter
+V=('ENGAGE','HOLD','REFUSE')
+def step(s, consent, elapsed):
+    history,present,possible=s
+    if consent!='ENGAGE' or elapsed&lt;2000 or possible is None:
+        return s
+    return (history+(present,),possible,None)
+counts=Counter(); checks=0
+for past,present,possible,consent,elapsed in product(V,V,(*V,None),V,(0,1999,2000,2001)):
+    s=((past,),present,possible)
+    out=step(s,consent,elapsed)
+    admit=consent=='ENGAGE' and elapsed>=2000 and possible is not None
+    assert (out!=s)==admit; checks+=1
+    assert out[0][:len(s[0])]==s[0]; checks+=1
+    assert out==((past,present),possible,None) if admit else out==s; checks+=1
+    assert step(out,consent,elapsed)==out; checks+=1
+    counts['ADMIT' if admit else 'UNCHANGED']+=1
+print(checks,dict(counts))</pre><p>Observed output: 1728 {'UNCHANGED': 378, 'ADMIT': 54}. External finality HOLD.</p></html>
