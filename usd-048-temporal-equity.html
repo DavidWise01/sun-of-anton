@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USD-048 · Temporal compensation equity</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--card:#192634;--ink:#f3eee5;--muted:#abbdcc;--line:#394b59;--green:#79e3c7;--amber:#f0bb78}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:36px 20px}header{border-bottom:1px solid var(--line);padding-bottom:20px}a{color:var(--green)}h1{font-size:clamp(28px,5vw,45px);line-height:1.1;margin:12px 0}h2{font-size:20px;margin:0 0 10px}p{color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}.controls,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{font-weight:600;display:block}select,input{display:block;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px;font:inherit;accent-color:var(--green)}.metric{border-left:3px solid var(--green);padding:8px 12px}.metric strong{display:block;font-size:28px;font-variant-numeric:tabular-nums}.muted{font-size:14px;color:var(--muted)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px 5px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--green)}.bar.rot i{background:var(--amber)}.warn{color:var(--amber)}@media(max-width:650px){.controls,.metrics{grid-template-columns:1fr}main{padding:18px 12px}.panel{padding:14px}}
+</style></head><body><main><header><a href="usd-047-monotonic-compensation.html">USD-047 / Monotonic compensation</a><h1>Temporal compensation equity</h1><p>USD-048 · Non-payable rounding register · Synthetic fixed-roster laboratory</p></header>
+<section class="panel"><h2>Distribution history</h2><div class="controls"><label>Scenario<select id="scenario"><option value="sparse">Equal claims · intermittent cents</option><option value="steady">Equal claims · one cent each epoch</option><option value="unequal">Unequal claims · no midpoint tie</option></select></label><label>Epoch: <output id="epochValue">36</output><input type="range" id="epoch" min="1" max="36" value="36"></label></div>
+<p id="explanation"></p><div class="metrics"><div class="metric"><span class="muted">Rotation-only cumulative spread</span><strong id="spreadOld">—</strong></div><div class="metric"><span class="muted">Temporal cumulative spread</span><strong id="spreadNew">—</strong></div></div></section>
+<section class="panel"><h2>Participant allocation and rounding observations</h2><div class="scroll"><table><thead><tr><th>Participant</th><th>Rotation only</th><th>Temporal</th><th>Register (¢)</th></tr></thead><tbody id="rows"></tbody></table></div><p class="muted">Positive means cumulative proportional share exceeds observed allocation; negative means the reverse. The register is not a debt, claim on reserves, or payable balance.</p><p id="warning" class="warn"></p></section>
+<section class="panel"><h2>Recent epochs</h2><div class="scroll"><table><thead><tr><th>Epoch</th><th>Funded cents</th><th>Rotation allocation</th><th>Temporal allocation</th></tr></thead><tbody id="history"></tbody></table></div></section>
+<p class="muted"><a href="usd-048.py">Python model</a> · <a href="usd-048-results.json">Qualification report</a> · No real payments. External finality HOLD.</p></main>
+<script>
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function transition(claim,budget,epoch,reg,carry){
+ const C=sum(claim),B=Math.min(C,budget),n=claim.length;
+ // Explicit ticket oracle; small demonstration claims only.
+ let tickets=[];
+ for(let i=0;i<n;i++)for(let k=1;k<=claim[i];k++)tickets.push({i,k,c:claim[i]});
+ tickets.sort((x,y)=>(2*x.k-1)*y.c-(2*y.k-1)*x.c||(carry?reg[y.i]-reg[x.i]:0)||((x.i-epoch%n+n)%n)-((y.i-epoch%n+n)%n));
+ let a=claim.map(()=>0);for(const ticket of tickets.slice(0,B))a[ticket.i]++;
+ let next=reg.map((z,i)=>z+B*claim[i]-C*a[i]);return [a,next];
+}
+function trajectory(claim,budgets,carry){
+ let reg=claim.map(()=>0),total=claim.map(()=>0),out=[];
+ budgets.forEach((b,e)=>{let [a,next]=transition(claim,b,e,reg,carry);reg=next;total=total.map((x,i)=>x+a[i]);out.push({epoch:e+1,budget:b,allocation:a,total:total.slice(),register:reg.slice()})});
+ return out;
+}
+const el=id=>document.getElementById(id);
+function render(){
+ let scenario=el("scenario").value,n=Number(el("epoch").value),claim=scenario==="unequal"?[2,1]:[10,10,10];
+ let budgets=Array.from({length:n},(_,e)=>scenario==="sparse"?(e%3===0?1:0):1);
+ const old=trajectory(claim,budgets,false),fresh=trajectory(claim,budgets,true),a=old[n-1],b=fresh[n-1],C=sum(claim);
+ el("epochValue").textContent=n;
+ el("explanation").textContent=scenario==="sparse"?"One cent is available every third epoch; a fixed rotation repeatedly favors the same ordinal.":scenario==="steady"?"One cent becomes available every epoch among three equal claims.":"A 2-cent claim and a 1-cent claim compete for one cent. The midpoint order never ties.";
+ const spread=x=>Math.max(...x)-Math.min(...x);
+ el("spreadOld").textContent=spread(a.total)+"¢";el("spreadNew").textContent=spread(b.total)+"¢";
+ const max=Math.max(1,...a.total,...b.total);
+ el("rows").innerHTML=claim.map((c,i)=>'<tr><td>'+String.fromCharCode(65+i)+' · '+c+'¢ claim</td><td>'+a.total[i]+'¢<div class="bar rot"><i style="width:'+100*a.total[i]/max+'%"></i></div></td><td>'+b.total[i]+'¢<div class="bar"><i style="width:'+100*b.total[i]/max+'%"></i></div></td><td>'+(b.register[i]/C).toFixed(3)+'</td></tr>').join("");
+ el("warning").textContent=scenario==="unequal"?"Boundary: non-tied midpoint positions cannot be corrected by the register. Unequal-claim discrepancy can accumulate.":"With equal claims and a zero opening register, cumulative awards differ by at most one cent.";
+ el("history").innerHTML=fresh.slice(-12).map((r)=>'<tr><td>'+r.epoch+'</td><td>'+r.budget+'</td><td>'+old[r.epoch-1].allocation.join(" / ")+'</td><td>'+r.allocation.join(" / ")+'</td></tr>').join("");
+}
+if(typeof document!=="undefined"){el("epoch").addEventListener("input",render);el("scenario").addEventListener("change",render);render()}
+</script></body></html>
