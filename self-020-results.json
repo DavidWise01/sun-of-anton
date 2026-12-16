@@ -1,0 +1,1 @@
+{"accepted": 3, "assertions": 41, "bodies": 3, "external_custody": "HOLD", "failed": 0, "outcomes": {"i": "ACCEPT", "id": "ACCEPT", "sid": "ACCEPT"}, "physical_cold_recovery": "UNVERIFIED", "rejected_bad_chains": 18, "rejected_reenrollment": 3, "rogue_key_rejections": 3, "separate_processes": 2, "tampered_signature_rejections": 3, "version": "SELF-020"}
