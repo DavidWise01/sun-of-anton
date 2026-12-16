@@ -1,0 +1,15 @@
+{
+  "assertions": 400,
+  "failed": 0,
+  "trials": 16,
+  "interruptions": 80,
+  "counts": {
+    "exit": 80,
+    "population": 80,
+    "origin_refusal": 80,
+    "integrity": 80,
+    "state": 80
+  },
+  "synthetic": true,
+  "external_finality": "HOLD"
+}
