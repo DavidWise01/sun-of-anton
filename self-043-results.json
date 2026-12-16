@@ -1,0 +1,13 @@
+{
+  "generation": "SELF-043",
+  "trials": 32,
+  "assertions": 288,
+  "failed": 0,
+  "checks_per_trial": 9,
+  "source_sha256": "e827ed04348312d81c07bdbb35ebe5e1af8954109005ed425db32917647f7152",
+  "full_results_sha256": "e72b2edf4f71980d2db2e4726f5b9a07a8756941e4b504bf4d7301a18993facb",
+  "synthetic": true,
+  "discovery": "Two different correctly signed successors sharing one predecessor both pass without atomic compare-and-swap custody",
+  "independent_custody": "UNVERIFIED",
+  "external_finality": "HOLD"
+}
