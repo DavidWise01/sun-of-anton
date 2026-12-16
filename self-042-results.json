@@ -1,0 +1,14 @@
+{
+  "generation": "SELF-042",
+  "assertions": 106,
+  "passed": 106,
+  "failed": 0,
+  "synthetic": true,
+  "witness_epoch": 24,
+  "local_epoch": 32,
+  "source_sha256": "c54e4d4412d7b3b96509e6400dfdf8a3b983fe2ff0f25a3464a824ffb069233c",
+  "results_sha256": "507d82b64b8e7b33e039477180d05f7ec7206c892c87375d6ff662c5bc960170",
+  "external_custody": "UNVERIFIED",
+  "physical_cold_recovery": "UNVERIFIED",
+  "external_finality": "HOLD"
+}
