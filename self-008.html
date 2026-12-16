@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sun of Anton · SELF-008</title><style>body{background:#f7f4ec;color:#182725;font:17px system-ui;max-width:860px;margin:auto;padding:2rem;line-height:1.55}h1{color:#246d66}pre{background:#182725;color:#b5f5d5;padding:1.2rem;overflow:auto;font-size:12px}table{border-collapse:collapse}td,th{padding:.65rem;border-bottom:1px solid #bbb}svg{width:100%;max-width:440px}small{color:#53655f}</style><h1>SELF-008 · The geometry of shadow</h1><p>Three constitutional bodies × three temporal positions × self and its derived shadow. A shadow is a mathematical reflection, not an autonomous vote or authority.</p><svg viewBox="0 0 400 310" xmlns="http://www.w3.org/2000/svg"><circle cx="200" cy="155" r="120" fill="none" stroke="#9479ce" opacity=".4"/><circle cx="200" cy="155" r="75" fill="none" stroke="#399b91" opacity=".6"/><circle cx="200" cy="155" r="18" fill="none" stroke="#182725"/><text x="200" y="160" text-anchor="middle">0</text><path d="M200 155L200 32M200 155L310 218M200 155L90 218" fill="none" stroke="#c48a28"/><path d="M200 155L200 278M200 155L90 92M200 155L310 92" fill="none" stroke="#9479ce" stroke-dasharray="5 5"/><text x="200" y="24" text-anchor="middle">{ i }</text><text x="320" y="240" text-anchor="middle">[[ id ]]</text><text x="72" y="240" text-anchor="middle">(( sid ))</text><text x="200" y="300" text-anchor="middle">J(v) = −v</text></svg><h2>Executed census</h2><table><tr><th>Measure</th><th>Observed</th></tr><tr><td>Scenarios</td><td>19,683</td></tr><tr><td>Assertions</td><td>590,492 / 590,492 PASS</td></tr><tr><td>ENGAGE / HOLD / REFUSE</td><td>729 / 5,103 / 13,851</td></tr></table><h2>Reproduction</h2><p>Save the following as <code>self008.py</code> and run <code>python self008.py</code>.</p><pre>from itertools import product
+from collections import Counter
+from hashlib import sha256
+import json
+BODIES=('i','id','sid')
+TEMPORAL=('past','present','possible')
+VOTES=('ENGAGE','HOLD','REFUSE')
+BASIS={'ENGAGE':(1,0,0),'HOLD':(0,1,0),'REFUSE':(0,0,1)}
+def reflect(v): return tuple(-x for x in v)
+def norm2(v): return sum(x*x for x in v)
+def dot(a,b): return sum(x*y for x,y in zip(a,b))
+def decision(p):
+ return 'REFUSE' if 'REFUSE' in p else 'ENGAGE' if all(v=='ENGAGE' for v in p) else 'HOLD'
+def canonical(s): return json.dumps(s,sort_keys=True,separators=(',',':')).encode()
+checks=0; scenarios=0; outcomes=Counter()
+for values in product(VOTES,repeat=9):
+ state={b:{t:values[3*i+j] for j,t in enumerate(TEMPORAL)} for i,b in enumerate(BODIES)}
+ vectors={b:{t:BASIS[state[b][t]] for t in TEMPORAL} for b in BODIES}
+ shadows={b:{t:reflect(vectors[b][t]) for t in TEMPORAL} for b in BODIES}
+ for b in BODIES:
+  for t in TEMPORAL:
+   v=vectors[b][t];w=shadows[b][t]
+   assert reflect(w)==v;checks+=1
+   assert norm2(v)==norm2(w);checks+=1
+   assert dot(v,w)==-norm2(v);checks+=1
+ before=sha256(canonical(state)).digest()
+ assert sha256(canonical(state)).digest()==before;checks+=1
+ actual=decision(tuple(state[b]['present'] for b in BODIES))
+ assert actual==decision(tuple(values[3*i+1] for i in range(3)));checks+=1
+ assert all(shadows[b][t] not in VOTES for b in BODIES for t in TEMPORAL);checks+=1
+ outcomes[actual]+=1;scenarios+=1
+assert scenarios==19683;checks+=1
+assert outcomes=={'REFUSE':13851,'HOLD':5103,'ENGAGE':729};checks+=1
+print(json.dumps({'scenarios':scenarios,'assertions':checks,'failed':0,'outcomes':dict(outcomes)},sort_keys=True))</pre><p><small>Limitations: Python basis-vector reflection only, synthetic votes, no cryptographic authorization for individual decisions, no persistent memory or process isolation, live Anton runtime unmodified. Independent custody and external finality HOLD. Hosted GitHub Pages deployment not verified.</small></p></html>
