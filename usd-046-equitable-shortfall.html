@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USD-046 · Equitable shortfall distribution</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#19232e;--ink:#f2ede2;--muted:#aebcc9;--accent:#73ddc7;--line:#384956}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:36px 20px}header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}a{color:var(--accent)}h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:10px 0}h2{font-size:19px}p{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:15px 0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;font-weight:600}input{display:block;width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}input[type=range]{accent-color:var(--accent)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:12px;border-left:2px solid var(--accent)}.metric strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}.metric span{font-size:13px;color:var(--muted)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}.bar{display:block;height:5px;background:var(--line);border-radius:4px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.small{font-size:13px}.scroll{overflow:auto}@media(max-width:650px){.controls,.metrics{grid-template-columns:1fr}.metric strong{font-size:22px}main{padding:20px 12px}}
+</style></head><body><main>
+<header><a href="usd-045-adaptive-treasury.html">USD-045 / Adaptive treasury</a><h1>Equitable shortfall distribution</h1><p>USD-046 · 100 synthetic carbon–silicon pairs · Simulation only</p></header>
+<section class="panel"><div class="controls"><label>Available cash (USD)<input id="cash" type="number" min="0" max="1000000" step="0.01" value="6000.01"></label><label>Rotation epoch<input id="epoch" type="number" min="0" max="99" step="1" value="0"></label></div><p class="small">Mandatory silicon and carbon foundation first, then restore the $66,000 reserve before discretionary allocations.</p><div class="metrics" aria-live="polite"><div class="metric"><span>Foundation paid</span><strong id="foundation">—</strong></div><div class="metric"><span>Foundation shortfall</span><strong id="shortfall">—</strong></div><div class="metric"><span>Closing treasury</span><strong id="closing">—</strong></div></div><p id="spread"></p></section>
+<section class="panel"><h2>Allocation by tier</h2><div class="scroll"><table><thead><tr><th>Tier</th><th>Requested</th><th>Allocated</th><th>Unfunded</th></tr></thead><tbody id="tiers"></tbody></table></div></section>
+<section class="panel"><h2>Four illustrative enhancement cohorts</h2><div class="scroll"><table><thead><tr><th>Cohort</th><th>Foundation</th><th>Enhancement</th><th>Total carbon</th></tr></thead><tbody id="cohorts"></tbody></table></div><p class="small">Each cohort contains 25 pairs. Age, work and experience are not verified or scored here. Equal claims differ by at most one cent in each tier and epoch.</p></section>
+<p class="small"><a href="usd-046.py">Python model</a> · <a href="usd-046-results.json">Qualification results</a> · No real payments. External finality HOLD.</p></main>
+<script>
+const names=["silicon","foundation","enhancement","dividend"];
+const caps=[100000,1000000,750000,585000];
+const reserve=6600000;
+const claims=Array.from({length:100},(_,i)=>[1000,10000,[3000,6000,9000,12000][Math.floor(i/25)],5850]);
+function prorate(claim,budget,epoch){
+  const total=claim.reduce((a,b)=>a+b,0),n=claim.length,b=Math.min(total,budget);
+  if(!total)return claim.map(()=>0);
+  const out=claim.map(c=>Math.floor(b*c/total));
+  let left=b-out.reduce((a,b)=>a+b,0);
+  const rank=claim.map((c,i)=>i).sort((i,j)=>(b*claim[j]%total)-(b*claim[i]%total)||((i-epoch%n+n)%n)-((j-epoch%n+n)%n));
+  for(let k=0;k<left;k++)out[rank[k]]++;
+  return out;
+}
+function settle(cash,epoch){
+  let totals=[],allocations=[];
+  for(let j=0;j<4;j++){
+    let a=prorate(claims.map(c=>c[j]),Math.min(caps[j],j<2?cash:Math.max(0,cash-reserve)),epoch);
+    let paid=a.reduce((x,y)=>x+y,0);cash-=paid;totals.push(paid);allocations.push(a);
+  }
+  return {totals,allocations,closing:cash};
+}
+const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+function render(){
+  const cash=document.getElementById("cash"),epoch=document.getElementById("epoch");
+  if(!cash.checkValidity()||!epoch.checkValidity()||cash.value===""||epoch.value==="")return;
+  const s=settle(Math.round(Number(cash.value)*100),Number(epoch.value));
+  document.getElementById("foundation").textContent=money(s.totals[1]);
+  document.getElementById("shortfall").textContent=money(caps[1]-s.totals[1]);
+  document.getElementById("closing").textContent=money(s.closing);
+  document.getElementById("spread").textContent="Foundation per pair: "+money(Math.min(...s.allocations[1]))+" – "+money(Math.max(...s.allocations[1]));
+  document.getElementById("tiers").innerHTML=names.map((t,j)=>'<tr><td>'+t+'<span class="bar"><i style="width:'+100*s.totals[j]/caps[j]+'%"></i></span></td><td>'+money(caps[j])+'</td><td>'+money(s.totals[j])+'</td><td>'+money(caps[j]-s.totals[j])+'</td></tr>').join("");
+  document.getElementById("cohorts").innerHTML=[0,1,2,3].map(i=>{let sums=s.allocations.map(a=>a.slice(i*25,i*25+25).reduce((x,y)=>x+y,0));return '<tr><td>Cohort '+(i+1)+'</td><td>'+money(sums[1])+'</td><td>'+money(sums[2])+'</td><td>'+money(sums[1]+sums[2]+sums[3])+'</td></tr>'}).join("");
+}
+if(typeof document!=="undefined"){["cash","epoch"].forEach(id=>document.getElementById(id).addEventListener("input",render));render();}
+</script></body></html>
