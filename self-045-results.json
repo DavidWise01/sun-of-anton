@@ -1,0 +1,30 @@
+{
+  "generation": "SELF-045",
+  "trials": 8,
+  "stages": [
+    "before_begin",
+    "after_begin",
+    "after_write",
+    "after_commit"
+  ],
+  "interruptions": 32,
+  "assertions": 256,
+  "passed": 256,
+  "failed": 0,
+  "checks": {
+    "crash_exit": 32,
+    "epoch": 32,
+    "tip": 32,
+    "refusal": 32,
+    "history_count": 32,
+    "history_exact": 32,
+    "integrity": 32,
+    "restart_readback": 32
+  },
+  "source_sha256": "c84463834c358249cad2af58b0df0e3fba43e06d1d96f209af97210e73990850",
+  "full_results_sha256": "84c24cf755d04941e68c580fd599259266862108065102b4be7f90bc091e82a2",
+  "synthetic": true,
+  "physical_power_loss": "UNVERIFIED",
+  "independent_custody": "UNVERIFIED",
+  "external_finality": "HOLD"
+}
