@@ -1,0 +1,19 @@
+{
+  "trials": 32,
+  "counts": {
+    "authorized": 32,
+    "ordinary_rejected": 32,
+    "parent_rejected": 32,
+    "siblings_rejected": 32,
+    "decision_rejected": 32,
+    "refusal_rejected": 32,
+    "epoch_rejected": 32,
+    "tamper_rejected": 32,
+    "history_retained": 32,
+    "refusal_retained": 32
+  },
+  "assertions": 320,
+  "failed": 0,
+  "synthetic": true,
+  "external_finality": "HOLD"
+}
