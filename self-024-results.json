@@ -1,0 +1,16 @@
+{
+  "accepted_attestations": 6,
+  "assertions": 71,
+  "bodies": 3,
+  "external_custody": "HOLD",
+  "failed": 0,
+  "physical_cold_recovery": "UNVERIFIED",
+  "records": 9,
+  "rejected_checks": 33,
+  "source_scope": "same-host durable origin and witness ledgers",
+  "version": "SELF-024",
+  "witness_restart_cycles": 2,
+  "executed_source_sha256": "004116eeb97cce76326f9ac0f1c423c1bda66f2f9262b49012c0da67d30dbffa",
+  "local_raw_result_sha256": "613a03dd32172aa9c338b6835f9d7c257409a1753dea17cd5a99e3463185f155",
+  "source_publication": "exact executed source available as conversation download; no byte-identical Git source claim"
+}
