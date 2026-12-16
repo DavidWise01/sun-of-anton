@@ -1,0 +1,37 @@
+{
+  "version": "SELF-015",
+  "assertions": 51,
+  "failed": 0,
+  "bodies": 3,
+  "records": 9,
+  "categories": {
+    "challenge_consumed": 3,
+    "changed_vote_rejected": 3,
+    "cross_body_substitution_rejected": 3,
+    "exact_disk_recovery": 3,
+    "exact_witness_response": 3,
+    "foreign_key_rejected": 3,
+    "invalid_signature_rejected": 3,
+    "local_clone_accepted_under_rogue_key": 1,
+    "locally_resigned_branch_rejected": 3,
+    "missing_receipt_rejected": 3,
+    "original_unchanged": 3,
+    "prefix_rollback_rejected": 3,
+    "refusal_preserved": 3,
+    "replayed_receipt_wrong_challenge": 3,
+    "rogue_receipt_rejected_by_original_key": 1,
+    "tampered_history_rejected": 3,
+    "three_isolated_highwaters": 1,
+    "witness_highwater_unchanged": 3,
+    "wrong_body_receipt_rejected": 3
+  },
+  "source_sha256": "4d9dd38e3e8e4b2b1afa8e84c218104060221ffc586d8ce3efa302683c3363d3",
+  "local_receipt_sha256": "b01f2587fa4b051f9a48cbdf169741210102762ff1a11c60fc08d6c08ed658a8",
+  "external_custody": "HOLD",
+  "limits": [
+    "same-host logical witness",
+    "keys not off-host or hardware-backed",
+    "no power-loss recovery",
+    "no production integration"
+  ]
+}
