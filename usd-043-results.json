@@ -1,0 +1,1461 @@
+{
+  "annual_allocations_cents": 29220000,
+  "annual_revenue_cents": 36000000,
+  "cases": 72,
+  "closing_balance_cents": 6880000,
+  "correct_classifications": 72,
+  "expected_holds": 60,
+  "expected_matches": 12,
+  "external_finality": "HOLD",
+  "final_ledger_records": 7200,
+  "limitations": "Synthetic reference and observations are generated locally; no independent custody, authentication, real settlement, or external historical anchoring.",
+  "matching_records_observed": 46800,
+  "origin_cents": 100000,
+  "predecessor_blob": "4dd17c04907d86381fc010752a73ce2aeeb22dff",
+  "real_payments": 0,
+  "records": [
+    {
+      "balance_cents": 665000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "3f5cc0c7c39ef74e2a65bb88a04643026f17e99f70799175c9500a2fb37a8f69",
+      "fixture": "matching",
+      "month": 1,
+      "records": 600,
+      "snapshot_sha256": "3f5cc0c7c39ef74e2a65bb88a04643026f17e99f70799175c9500a2fb37a8f69",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 665000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "3f5cc0c7c39ef74e2a65bb88a04643026f17e99f70799175c9500a2fb37a8f69",
+      "fixture": "missing_allocation",
+      "month": 1,
+      "records": 599,
+      "snapshot_sha256": "2c5d45edf276193865b1c9811c33a73445f3e2ea0d2393c571f52d3430c04622",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 664999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "3f5cc0c7c39ef74e2a65bb88a04643026f17e99f70799175c9500a2fb37a8f69",
+      "fixture": "incorrect_allocation",
+      "month": 1,
+      "records": 600,
+      "snapshot_sha256": "4264bc03929dd897a876daa62af49b4bb26e1d52c50238044d40705fdccd7208",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 665001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "3f5cc0c7c39ef74e2a65bb88a04643026f17e99f70799175c9500a2fb37a8f69",
+      "fixture": "incorrect_balance",
+      "month": 1,
+      "records": 600,
+      "snapshot_sha256": "cabaa7f498ff5f39ad6ff766b6df9a3612653404996f8ff30ae3f9f54d459f38",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 665001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "3f5cc0c7c39ef74e2a65bb88a04643026f17e99f70799175c9500a2fb37a8f69",
+      "fixture": "incorrect_revenue",
+      "month": 1,
+      "records": 600,
+      "snapshot_sha256": "e7ba00d8a76980ce2ef658be0bc06182213ea67d894143f73b81b0cde6e20c9f",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 665000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 1,
+      "records": 600,
+      "snapshot_sha256": "3f5cc0c7c39ef74e2a65bb88a04643026f17e99f70799175c9500a2fb37a8f69",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1230000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "b46e4732d69a9fe274011d6365040818ab02b77352a302b1a1583756442484eb",
+      "fixture": "matching",
+      "month": 2,
+      "records": 1200,
+      "snapshot_sha256": "b46e4732d69a9fe274011d6365040818ab02b77352a302b1a1583756442484eb",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 1230000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "b46e4732d69a9fe274011d6365040818ab02b77352a302b1a1583756442484eb",
+      "fixture": "missing_allocation",
+      "month": 2,
+      "records": 1199,
+      "snapshot_sha256": "6fbc58df8c2d58fc28912cd013f073fe710d9bc5b2b10362cba767d3d257b781",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1229999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "b46e4732d69a9fe274011d6365040818ab02b77352a302b1a1583756442484eb",
+      "fixture": "incorrect_allocation",
+      "month": 2,
+      "records": 1200,
+      "snapshot_sha256": "19af998db261ffd22fc37d67ee9d6c3e2460a702250d47b3ddc863a4c3ba8a3a",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1230001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "b46e4732d69a9fe274011d6365040818ab02b77352a302b1a1583756442484eb",
+      "fixture": "incorrect_balance",
+      "month": 2,
+      "records": 1200,
+      "snapshot_sha256": "b762c70da329573776ff6d87ba3ffc36d3a67dd3dd65f5b8f8a6ddfda21b1118",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1230001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "b46e4732d69a9fe274011d6365040818ab02b77352a302b1a1583756442484eb",
+      "fixture": "incorrect_revenue",
+      "month": 2,
+      "records": 1200,
+      "snapshot_sha256": "a90884a3c64c23f053753b85ec4cffe030619268d72f2cf8e344c494254179d8",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1230000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 2,
+      "records": 1200,
+      "snapshot_sha256": "b46e4732d69a9fe274011d6365040818ab02b77352a302b1a1583756442484eb",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1795000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "f264845f7c7e4bcaac4cf14b63374f6da17c020e3478c53fa1b6ad57626760ee",
+      "fixture": "matching",
+      "month": 3,
+      "records": 1800,
+      "snapshot_sha256": "f264845f7c7e4bcaac4cf14b63374f6da17c020e3478c53fa1b6ad57626760ee",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 1795000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "f264845f7c7e4bcaac4cf14b63374f6da17c020e3478c53fa1b6ad57626760ee",
+      "fixture": "missing_allocation",
+      "month": 3,
+      "records": 1799,
+      "snapshot_sha256": "75610329d4d8746614fc81dd50ce0402551f47eb4020904d81e5e87ff8c31b6c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1794999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "f264845f7c7e4bcaac4cf14b63374f6da17c020e3478c53fa1b6ad57626760ee",
+      "fixture": "incorrect_allocation",
+      "month": 3,
+      "records": 1800,
+      "snapshot_sha256": "7425606fa6dab4c9475fbb2c08ce324e1ab56cfced4d9bca556c3766b3cd9e1c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1795001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "f264845f7c7e4bcaac4cf14b63374f6da17c020e3478c53fa1b6ad57626760ee",
+      "fixture": "incorrect_balance",
+      "month": 3,
+      "records": 1800,
+      "snapshot_sha256": "0b19cb158f1cfcf9980f23b6246b38bd8aced37f07cb667370dc0dfea037806c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1795001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "f264845f7c7e4bcaac4cf14b63374f6da17c020e3478c53fa1b6ad57626760ee",
+      "fixture": "incorrect_revenue",
+      "month": 3,
+      "records": 1800,
+      "snapshot_sha256": "efe6348ea72c16497c9e21ae4139ff0767e700f89f0a67142ffe3474bf0f2992",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 1795000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 3,
+      "records": 1800,
+      "snapshot_sha256": "f264845f7c7e4bcaac4cf14b63374f6da17c020e3478c53fa1b6ad57626760ee",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2360000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "4dbcae1174dfc477bcd53622b5f126538ea5ae1f0453f4bf02a732b468e30278",
+      "fixture": "matching",
+      "month": 4,
+      "records": 2400,
+      "snapshot_sha256": "4dbcae1174dfc477bcd53622b5f126538ea5ae1f0453f4bf02a732b468e30278",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 2360000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "4dbcae1174dfc477bcd53622b5f126538ea5ae1f0453f4bf02a732b468e30278",
+      "fixture": "missing_allocation",
+      "month": 4,
+      "records": 2399,
+      "snapshot_sha256": "d99f47b3d693ad9b333433da4df9eebe2164e7ea533f3add63cc7c7c9b0216e2",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2359999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "4dbcae1174dfc477bcd53622b5f126538ea5ae1f0453f4bf02a732b468e30278",
+      "fixture": "incorrect_allocation",
+      "month": 4,
+      "records": 2400,
+      "snapshot_sha256": "5ba3ec9684845926c3b4aaca6af19cd7674fd5f962d9270440b394c6f9e309ba",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2360001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "4dbcae1174dfc477bcd53622b5f126538ea5ae1f0453f4bf02a732b468e30278",
+      "fixture": "incorrect_balance",
+      "month": 4,
+      "records": 2400,
+      "snapshot_sha256": "392117dbb550da95991cafea52afe3748c0ef9236fa108c3681f7f41f96127c0",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2360001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "4dbcae1174dfc477bcd53622b5f126538ea5ae1f0453f4bf02a732b468e30278",
+      "fixture": "incorrect_revenue",
+      "month": 4,
+      "records": 2400,
+      "snapshot_sha256": "a9aa092ecbee0081ed7625540b2c1ea75ae164a62395a1bd40f634831244e934",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2360000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 4,
+      "records": 2400,
+      "snapshot_sha256": "4dbcae1174dfc477bcd53622b5f126538ea5ae1f0453f4bf02a732b468e30278",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2925000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "5669c424e44d3462a89a1caffe90870c7731d123c4cf0870cad8d870f0b19eeb",
+      "fixture": "matching",
+      "month": 5,
+      "records": 3000,
+      "snapshot_sha256": "5669c424e44d3462a89a1caffe90870c7731d123c4cf0870cad8d870f0b19eeb",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 2925000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "5669c424e44d3462a89a1caffe90870c7731d123c4cf0870cad8d870f0b19eeb",
+      "fixture": "missing_allocation",
+      "month": 5,
+      "records": 2999,
+      "snapshot_sha256": "b22eef6a37e41d168272ec46d910dfffa1d6bea98121646ef9c3c94aa016d49c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2924999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "5669c424e44d3462a89a1caffe90870c7731d123c4cf0870cad8d870f0b19eeb",
+      "fixture": "incorrect_allocation",
+      "month": 5,
+      "records": 3000,
+      "snapshot_sha256": "4005e94d8d65eef11ff2a1cceff2d999fd16f2a89a90769e8003ae05fca4111a",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2925001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "5669c424e44d3462a89a1caffe90870c7731d123c4cf0870cad8d870f0b19eeb",
+      "fixture": "incorrect_balance",
+      "month": 5,
+      "records": 3000,
+      "snapshot_sha256": "6be3b87ffb9de74d963e5d0b61d498b4cf8ac85cc3991ebd95cbe9b3d70a71c2",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2925001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "5669c424e44d3462a89a1caffe90870c7731d123c4cf0870cad8d870f0b19eeb",
+      "fixture": "incorrect_revenue",
+      "month": 5,
+      "records": 3000,
+      "snapshot_sha256": "3c28c41b6257f687bff35d95ef1cc616bd7737058b2f561232550b0697ba2209",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 2925000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 5,
+      "records": 3000,
+      "snapshot_sha256": "5669c424e44d3462a89a1caffe90870c7731d123c4cf0870cad8d870f0b19eeb",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 3490000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "91d2f26f4578705a8eb1d1363e413b497b948467d0ff76eae2cee1ebeb5bace1",
+      "fixture": "matching",
+      "month": 6,
+      "records": 3600,
+      "snapshot_sha256": "91d2f26f4578705a8eb1d1363e413b497b948467d0ff76eae2cee1ebeb5bace1",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 3490000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "91d2f26f4578705a8eb1d1363e413b497b948467d0ff76eae2cee1ebeb5bace1",
+      "fixture": "missing_allocation",
+      "month": 6,
+      "records": 3599,
+      "snapshot_sha256": "d6b46986251bd183b23ed83a5de897797440ad7e9628420dd1d202d692f7d49f",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 3489999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "91d2f26f4578705a8eb1d1363e413b497b948467d0ff76eae2cee1ebeb5bace1",
+      "fixture": "incorrect_allocation",
+      "month": 6,
+      "records": 3600,
+      "snapshot_sha256": "d9aeca33951a902c6a49789761f8ba38010d97e18a8fb2ac49c7cd606bebea73",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 3490001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "91d2f26f4578705a8eb1d1363e413b497b948467d0ff76eae2cee1ebeb5bace1",
+      "fixture": "incorrect_balance",
+      "month": 6,
+      "records": 3600,
+      "snapshot_sha256": "06e6df0dedbc0daa191cfcad1d58c883ad160124f565f0e6faf5b8cb9bcaf5b6",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 3490001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "91d2f26f4578705a8eb1d1363e413b497b948467d0ff76eae2cee1ebeb5bace1",
+      "fixture": "incorrect_revenue",
+      "month": 6,
+      "records": 3600,
+      "snapshot_sha256": "5eea19c6929ee5484797d0b6952eb01b6b6e94378afa131d99d42dcea5a207bb",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 3490000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 6,
+      "records": 3600,
+      "snapshot_sha256": "91d2f26f4578705a8eb1d1363e413b497b948467d0ff76eae2cee1ebeb5bace1",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4055000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "bd657df6e1f467495ec504ba4b0551bdd9ed33305fa0f4df1452f7f2a0bdd505",
+      "fixture": "matching",
+      "month": 7,
+      "records": 4200,
+      "snapshot_sha256": "bd657df6e1f467495ec504ba4b0551bdd9ed33305fa0f4df1452f7f2a0bdd505",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 4055000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "bd657df6e1f467495ec504ba4b0551bdd9ed33305fa0f4df1452f7f2a0bdd505",
+      "fixture": "missing_allocation",
+      "month": 7,
+      "records": 4199,
+      "snapshot_sha256": "95039a2e28df88b3a70a05d28af311016eab9c5ad3cf9c963a810956804c47dc",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4054999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "bd657df6e1f467495ec504ba4b0551bdd9ed33305fa0f4df1452f7f2a0bdd505",
+      "fixture": "incorrect_allocation",
+      "month": 7,
+      "records": 4200,
+      "snapshot_sha256": "2290eb610cdf8f8f5f152aee4a97c47a1dd6e2339133d5abbdbe47e98a548f60",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4055001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "bd657df6e1f467495ec504ba4b0551bdd9ed33305fa0f4df1452f7f2a0bdd505",
+      "fixture": "incorrect_balance",
+      "month": 7,
+      "records": 4200,
+      "snapshot_sha256": "f862316054d1c302ae80cf0caa72f47665d82aa8519dca31f7793611a7eaaffc",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4055001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "bd657df6e1f467495ec504ba4b0551bdd9ed33305fa0f4df1452f7f2a0bdd505",
+      "fixture": "incorrect_revenue",
+      "month": 7,
+      "records": 4200,
+      "snapshot_sha256": "7f5cd950e735842a6bf19745fbb620a3893bfe4bc086f82f1711fdef0dc0c967",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4055000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 7,
+      "records": 4200,
+      "snapshot_sha256": "bd657df6e1f467495ec504ba4b0551bdd9ed33305fa0f4df1452f7f2a0bdd505",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4620000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "e7ff7db971c482e7cbc0b744cb4617d03cdf4c7c5d3eb14a5023d0e7611bce4c",
+      "fixture": "matching",
+      "month": 8,
+      "records": 4800,
+      "snapshot_sha256": "e7ff7db971c482e7cbc0b744cb4617d03cdf4c7c5d3eb14a5023d0e7611bce4c",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 4620000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "e7ff7db971c482e7cbc0b744cb4617d03cdf4c7c5d3eb14a5023d0e7611bce4c",
+      "fixture": "missing_allocation",
+      "month": 8,
+      "records": 4799,
+      "snapshot_sha256": "6e052583ea5c5e46e7b9ce9af72b130b4960b1da4f5565384263af733121226c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4619999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "e7ff7db971c482e7cbc0b744cb4617d03cdf4c7c5d3eb14a5023d0e7611bce4c",
+      "fixture": "incorrect_allocation",
+      "month": 8,
+      "records": 4800,
+      "snapshot_sha256": "b944457851aacda7975f6d233bfec022ef876feb63ff3e1925547ac404433a29",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4620001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "e7ff7db971c482e7cbc0b744cb4617d03cdf4c7c5d3eb14a5023d0e7611bce4c",
+      "fixture": "incorrect_balance",
+      "month": 8,
+      "records": 4800,
+      "snapshot_sha256": "626a1d46b139653164ddd963c3428c6aa45acdb866ba721f61a06bd981767d93",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4620001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "e7ff7db971c482e7cbc0b744cb4617d03cdf4c7c5d3eb14a5023d0e7611bce4c",
+      "fixture": "incorrect_revenue",
+      "month": 8,
+      "records": 4800,
+      "snapshot_sha256": "6058900d53b61988ef8ff0edafd28eaa7e53127c1925c30ce2ffb251538c8e85",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 4620000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 8,
+      "records": 4800,
+      "snapshot_sha256": "e7ff7db971c482e7cbc0b744cb4617d03cdf4c7c5d3eb14a5023d0e7611bce4c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5185000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "de0a189b1535e9b13f8eb6159efa13ecdba64f77b9b85e5b7a9f206ad983729c",
+      "fixture": "matching",
+      "month": 9,
+      "records": 5400,
+      "snapshot_sha256": "de0a189b1535e9b13f8eb6159efa13ecdba64f77b9b85e5b7a9f206ad983729c",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 5185000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "de0a189b1535e9b13f8eb6159efa13ecdba64f77b9b85e5b7a9f206ad983729c",
+      "fixture": "missing_allocation",
+      "month": 9,
+      "records": 5399,
+      "snapshot_sha256": "3474d05deeef69596c51d45b9b60cc7e3f08c5ed7aba6bfe5fc515b3f0100926",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5184999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "de0a189b1535e9b13f8eb6159efa13ecdba64f77b9b85e5b7a9f206ad983729c",
+      "fixture": "incorrect_allocation",
+      "month": 9,
+      "records": 5400,
+      "snapshot_sha256": "328350c6bc51d86de89592ff5d8a01f1ac67e624ecc50dd948efed301935c5c1",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5185001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "de0a189b1535e9b13f8eb6159efa13ecdba64f77b9b85e5b7a9f206ad983729c",
+      "fixture": "incorrect_balance",
+      "month": 9,
+      "records": 5400,
+      "snapshot_sha256": "0d8bfcc733df1ac96a646c1da9baca35b1f431b0376ad310c1db483613e07cc9",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5185001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "de0a189b1535e9b13f8eb6159efa13ecdba64f77b9b85e5b7a9f206ad983729c",
+      "fixture": "incorrect_revenue",
+      "month": 9,
+      "records": 5400,
+      "snapshot_sha256": "8ba471d651c8f8d23a001a825d5dd14d8e75574480ce710993139570310611af",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5185000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 9,
+      "records": 5400,
+      "snapshot_sha256": "de0a189b1535e9b13f8eb6159efa13ecdba64f77b9b85e5b7a9f206ad983729c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5750000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "147aca7b0c45014a4da5dd55ce15bddb019bbc1e516d5346ab04a01e2e31abfc",
+      "fixture": "matching",
+      "month": 10,
+      "records": 6000,
+      "snapshot_sha256": "147aca7b0c45014a4da5dd55ce15bddb019bbc1e516d5346ab04a01e2e31abfc",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 5750000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "147aca7b0c45014a4da5dd55ce15bddb019bbc1e516d5346ab04a01e2e31abfc",
+      "fixture": "missing_allocation",
+      "month": 10,
+      "records": 5999,
+      "snapshot_sha256": "223b4aaa34c1da8f5589b9f29422a901e1fd7fb47af822a5e71c7b3cdeff2761",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5749999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "147aca7b0c45014a4da5dd55ce15bddb019bbc1e516d5346ab04a01e2e31abfc",
+      "fixture": "incorrect_allocation",
+      "month": 10,
+      "records": 6000,
+      "snapshot_sha256": "c8738d07580eec44202bb1327030a636effb04476a737262b050332cb9b91020",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5750001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "147aca7b0c45014a4da5dd55ce15bddb019bbc1e516d5346ab04a01e2e31abfc",
+      "fixture": "incorrect_balance",
+      "month": 10,
+      "records": 6000,
+      "snapshot_sha256": "1eea49795399b851598e2bd94e36928a2687314e76cde810e8cc29389bc44ee1",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5750001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "147aca7b0c45014a4da5dd55ce15bddb019bbc1e516d5346ab04a01e2e31abfc",
+      "fixture": "incorrect_revenue",
+      "month": 10,
+      "records": 6000,
+      "snapshot_sha256": "a1ee1e20843a093868ccb3c024b3a3760ce47ecd69cd9f7e3d81ac2699175c64",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 5750000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 10,
+      "records": 6000,
+      "snapshot_sha256": "147aca7b0c45014a4da5dd55ce15bddb019bbc1e516d5346ab04a01e2e31abfc",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6315000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "da10804e0300d4228931f0259911b7ecf310dfa51ee9bd4a40ead6667879d96b",
+      "fixture": "matching",
+      "month": 11,
+      "records": 6600,
+      "snapshot_sha256": "da10804e0300d4228931f0259911b7ecf310dfa51ee9bd4a40ead6667879d96b",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 6315000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "da10804e0300d4228931f0259911b7ecf310dfa51ee9bd4a40ead6667879d96b",
+      "fixture": "missing_allocation",
+      "month": 11,
+      "records": 6599,
+      "snapshot_sha256": "cabdae2c1cb046da6a35c3466169a286aeaf132216bd29939e89851d65f66576",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6314999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "da10804e0300d4228931f0259911b7ecf310dfa51ee9bd4a40ead6667879d96b",
+      "fixture": "incorrect_allocation",
+      "month": 11,
+      "records": 6600,
+      "snapshot_sha256": "24f66542234a5def8dc603fbf713723445e0a18425812c8e37826baca079a2a2",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6315001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "da10804e0300d4228931f0259911b7ecf310dfa51ee9bd4a40ead6667879d96b",
+      "fixture": "incorrect_balance",
+      "month": 11,
+      "records": 6600,
+      "snapshot_sha256": "1211b968518688c6c9ed94ad81e5c183f78b6d522af6af3b831504b5397628f4",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6315001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "da10804e0300d4228931f0259911b7ecf310dfa51ee9bd4a40ead6667879d96b",
+      "fixture": "incorrect_revenue",
+      "month": 11,
+      "records": 6600,
+      "snapshot_sha256": "623c9d57172735097104be780ed6e2cf8d7fc99a5321a6a8359421370879c311",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6315000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 11,
+      "records": 6600,
+      "snapshot_sha256": "da10804e0300d4228931f0259911b7ecf310dfa51ee9bd4a40ead6667879d96b",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6880000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "PASS",
+      "expected_sha256": "54f657542f93a48a3058100f45dc7336e1d4420ed321b77c4d2700967b36a61d",
+      "fixture": "matching",
+      "month": 12,
+      "records": 7200,
+      "snapshot_sha256": "54f657542f93a48a3058100f45dc7336e1d4420ed321b77c4d2700967b36a61d",
+      "status": "PASS"
+    },
+    {
+      "balance_cents": 6880000,
+      "checks": {
+        "balance_matches": true,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "54f657542f93a48a3058100f45dc7336e1d4420ed321b77c4d2700967b36a61d",
+      "fixture": "missing_allocation",
+      "month": 12,
+      "records": 7199,
+      "snapshot_sha256": "450161c33d065c245b180fba1c4b0353a44cf1bede9798c432dc4ced2a51947f",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6879999,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "54f657542f93a48a3058100f45dc7336e1d4420ed321b77c4d2700967b36a61d",
+      "fixture": "incorrect_allocation",
+      "month": 12,
+      "records": 7200,
+      "snapshot_sha256": "4e6aa639719ef2efb4632205f24aa42b19719188d581397ae294a6f5b987e715",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6880001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": false,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": true,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "54f657542f93a48a3058100f45dc7336e1d4420ed321b77c4d2700967b36a61d",
+      "fixture": "incorrect_balance",
+      "month": 12,
+      "records": 7200,
+      "snapshot_sha256": "0daa25687eccadaceb66e3e0fb357c62225fc51da7f7e88bdb88f3b66a64ab02",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6880001,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": true,
+        "reference_present": true,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": "54f657542f93a48a3058100f45dc7336e1d4420ed321b77c4d2700967b36a61d",
+      "fixture": "incorrect_revenue",
+      "month": 12,
+      "records": 7200,
+      "snapshot_sha256": "3fab9b4195c10a428629f05223b4f666986764d26e06ab6fec88d2056fd2d46c",
+      "status": "HOLD"
+    },
+    {
+      "balance_cents": 6880000,
+      "checks": {
+        "balance_matches": false,
+        "conservation": true,
+        "file_unchanged": true,
+        "integer_nonnegative_amounts": true,
+        "ledger_matches": false,
+        "reference_present": false,
+        "revenue_matches": false,
+        "single_nonnegative_balance": true
+      },
+      "expected": "HOLD",
+      "expected_sha256": null,
+      "fixture": "missing_reference",
+      "month": 12,
+      "records": 7200,
+      "snapshot_sha256": "54f657542f93a48a3058100f45dc7336e1d4420ed321b77c4d2700967b36a61d",
+      "status": "HOLD"
+    }
+  ],
+  "schema": "USD-043",
+  "synthetic": true,
+  "unchanged_file_checks": 72
+}
