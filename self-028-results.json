@@ -1,0 +1,15 @@
+{
+  "version": "SELF-028",
+  "assertions": 58,
+  "failed": 0,
+  "accepted_checks": 15,
+  "rejected_checks": 39,
+  "bodies": 3,
+  "history_records": 9,
+  "source_sha256": "a6d58e41ad0e6e5833c3ee93ed34a6cc90b435ed32ca1a6478c7e75e5f56070e",
+  "raw_results_sha256": "2b18bd2424930cac085fb477183a03706c31a237a2eb7231bc26bc212e499727",
+  "scope": "Exact 58-assertion harness available as conversation download; committed Git Python is a smaller runnable 12-assertion reference",
+  "off_host_custody": "HOLD",
+  "physical_cold_recovery": "UNVERIFIED",
+  "conclusion": "original pin rejects rewritten history even if signed; substituting the pin lets rogue history pass"
+}
