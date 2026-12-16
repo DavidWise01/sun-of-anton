@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USD-049 · Generalized temporal equity</title>
+<style>
+:root{color-scheme:dark;--bg:#101720;--card:#192633;--ink:#f5efe5;--muted:#aabccc;--line:#3a4c5b;--green:#76dec2;--amber:#f1bb78}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:36px 20px}header{border-bottom:1px solid var(--line);padding-bottom:20px}a{color:var(--green)}h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:12px 0;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 10px}p{color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}label{font-weight:600;display:block}select,input{width:100%;display:block;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:9px;border-radius:6px;font:inherit;accent-color:var(--green)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{border-left:3px solid var(--green);padding:8px 12px}.metric strong{display:block;font-size:28px;font-variant-numeric:tabular-nums}.muted{font-size:14px;color:var(--muted)}.cycle{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}.ticket{min-width:30px;padding:5px 8px;text-align:center;border:2px solid transparent;border-radius:5px;color:#101720;font-weight:700}.active{outline:2px solid var(--ink);outline-offset:2px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px 5px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}@media(max-width:680px){.controls,.metrics{grid-template-columns:1fr}main{padding:20px 12px}.panel{padding:14px}}
+</style></head><body><main><header><a href="usd-048-temporal-equity.html">USD-048 / Temporal equity</a><h1>Generalized temporal equity</h1><p>USD-049 · Recurring entitlement cycle · Conservative integer-cent allocation</p></header>
+<section class="panel"><h2>Fixed entitlement cycle</h2><div class="controls"><label>Claim vector<select id="claims"><option value="2,1">2 : 1</option><option value="5,3,1">5 : 3 : 1</option><option value="4,4,4">4 : 4 : 4</option><option value="1,1,1,3">1 : 1 : 1 : 3</option></select></label><label>Funding per epoch: <output id="bValue">1</output>¢<input id="budget" type="range" min="0" max="3" value="1"></label><label>Epochs: <output id="eValue">12</output><input id="epochs" type="range" min="1" max="36" value="12"></label></div>
+<div id="cycle" class="cycle" aria-label="Ordered entitlement tickets"></div><p class="muted">Outlined ticket: next cent in the immutable cycle. Allocation continues from the prior phase instead of restarting every month.</p>
+<div class="metrics"><div class="metric"><span class="muted">Completed cycles</span><strong id="cycles">—</strong></div><div class="metric"><span class="muted">Largest cumulative error</span><strong id="error">—</strong></div></div></section>
+<section class="panel"><h2>Cumulative allocation comparison</h2><div class="scroll"><table><thead><tr><th>Participant</th><th>Ideal</th><th>Tie-only</th><th>Cyclic</th><th>Register</th></tr></thead><tbody id="rows"></tbody></table></div><p class="muted">A full cycle pays exactly each fixed entitlement. Rounding observations do not constitute debts or claims on reserves.</p></section>
+<section class="panel"><h2>Recent epochs</h2><div class="scroll"><table><thead><tr><th>Epoch</th><th>Allocated</th><th>Closing phase</th><th>Cumulative</th></tr></thead><tbody id="history"></tbody></table></div></section>
+<p class="muted"><a href="usd-049.py">Python model</a> · <a href="usd-049-results.json">Qualification report</a> · Fixed roster only. No real payments. External finality HOLD.</p></main>
+<script>
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function sequence(claim){let seq=[];for(let i=0;i<claim.length;i++)for(let k=1;k<=claim[i];k++)seq.push({i,k,c:claim[i]});seq.sort((x,y)=>(2*x.k-1)*y.c-(2*y.k-1)*x.c||x.i-y.i);return seq;}
+function history(claim,budgets){
+ const seq=sequence(claim),C=seq.length;let phase=0,total=claim.map(()=>0),funded=0,out=[];
+ budgets.forEach((b,e)=>{let a=claim.map(()=>0),B=Math.min(b,C);for(let k=0;k<B;k++)a[seq[(phase+k)%C].i]++;if(C)phase=(phase+B)%C;funded+=B;total=total.map((x,i)=>x+a[i]);out.push({epoch:e+1,budget:b,allocation:a,total:total.slice(),phase,register:total.map((x,i)=>funded*claim[i]-C*x)})});return out;
+}
+function tieOnly(claim,budgets){
+ let reg=claim.map(()=>0),total=claim.map(()=>0),C=sum(claim),n=claim.length;
+ budgets.forEach((budget,e)=>{let seq=sequence(claim);seq.sort((x,y)=>(2*x.k-1)*y.c-(2*y.k-1)*x.c||reg[y.i]-reg[x.i]||((x.i-e%n+n)%n)-((y.i-e%n+n)%n));let a=claim.map(()=>0),B=Math.min(budget,C);for(const t of seq.slice(0,B))a[t.i]++;reg=reg.map((z,i)=>z+B*claim[i]-C*a[i]);total=total.map((x,i)=>x+a[i])});return total;
+}
+const el=id=>document.getElementById(id),colors=["#79dfc3","#edb579","#aaadfa","#ef9bbf"];
+function render(){
+ const c=el("claims").value.split(",").map(Number),C=sum(c),n=Number(el("epochs").value);el("budget").max=C;const B=Number(el("budget").value),budgets=Array(n).fill(B),rows=history(c,budgets),last=rows[n-1],old=tieOnly(c,budgets);el("bValue").textContent=B;el("eValue").textContent=n;
+ el("cycle").innerHTML=sequence(c).map((t,i)=>'<span class="ticket '+(i===last.phase?"active":"")+'" style="background:'+colors[t.i]+'">'+String.fromCharCode(65+t.i)+'</span>').join("");
+ el("cycles").textContent=Math.floor(n*B/C);el("error").textContent=(Math.max(...last.register.map(Math.abs))/C).toFixed(3)+"¢";
+ el("rows").innerHTML=c.map((v,i)=>'<tr><td>'+String.fromCharCode(65+i)+' · '+v+'¢</td><td>'+(n*B*v/C).toFixed(3)+'</td><td>'+old[i]+'¢</td><td>'+last.total[i]+'¢</td><td>'+(last.register[i]/C).toFixed(3)+'¢</td></tr>').join("");
+ el("history").innerHTML=rows.slice(-12).map(r=>'<tr><td>'+r.epoch+'</td><td>'+r.allocation.join(" / ")+'</td><td>'+r.phase+'</td><td>'+r.total.join(" / ")+'</td></tr>').join("");
+}
+if(typeof document!=="undefined"){["claims","budget","epochs"].forEach(id=>el(id).addEventListener("input",render));render()}
+</script></body></html>
