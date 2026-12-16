@@ -1,0 +1,577 @@
+{
+  "annual_full": 2070000000,
+  "annual_mandatory": 1380000000,
+  "checks": {
+    "annual_contribution": true,
+    "annual_net": true,
+    "annual_raw": true,
+    "annual_unique": true,
+    "cent_exact": true,
+    "exact_duplicate_idempotent": true,
+    "floor_rate": true,
+    "full_rate": true,
+    "full_refund_zero": true,
+    "independent_equal_sale": true,
+    "internal_excluded": true,
+    "malformed_excluded": true,
+    "order_census_complete": true,
+    "orphan_refund_reported": true,
+    "over_refund_held": true,
+    "predecessor": true,
+    "refund_conflict_isolated": true,
+    "sale_conflict_isolated": true,
+    "shared_contribution": true,
+    "shared_net": true,
+    "subset_oracle_complete": true,
+    "unsettled_excluded": true,
+    "zero_rate": true
+  },
+  "currency": "USD cents",
+  "examples": {
+    "conflicting_refund": {
+      "admitted_gross": 10000,
+      "conflicts": [
+        "R"
+      ],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [
+        "A"
+      ],
+      "invalid": 0,
+      "modeled_contribution": 300,
+      "net": 10000,
+      "orphan_refunds": [],
+      "raw_gross": 20000,
+      "refunds": 0,
+      "sector_contribution": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 300
+      },
+      "sector_net": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 10000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 10000,
+          "ref": "B",
+          "refund": 0,
+          "sectors": {
+            "recommendations_and_advertising": 10000
+          }
+        }
+      ]
+    },
+    "conflicting_sale": {
+      "admitted_gross": 10000,
+      "conflicts": [
+        "A"
+      ],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [
+        "A"
+      ],
+      "invalid": 0,
+      "modeled_contribution": 300,
+      "net": 10000,
+      "orphan_refunds": [
+        "R"
+      ],
+      "raw_gross": 32000,
+      "refunds": 0,
+      "sector_contribution": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 300
+      },
+      "sector_net": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 10000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 10000,
+          "ref": "B",
+          "refund": 0,
+          "sectors": {
+            "recommendations_and_advertising": 10000
+          }
+        }
+      ]
+    },
+    "duplicates": {
+      "admitted_gross": 10000,
+      "conflicts": [],
+      "duplicates": 2,
+      "excluded": 0,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 240,
+      "net": 8000,
+      "orphan_refunds": [],
+      "raw_gross": 20000,
+      "refunds": 2000,
+      "sector_contribution": {
+        "automation_and_software": 48,
+        "commerce_and_matching": 72,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 120
+      },
+      "sector_net": {
+        "automation_and_software": 1600,
+        "commerce_and_matching": 2400,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 4000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 8000,
+          "ref": "A",
+          "refund": 2000,
+          "sectors": {
+            "automation_and_software": 1600,
+            "commerce_and_matching": 2400,
+            "recommendations_and_advertising": 4000
+          }
+        }
+      ]
+    },
+    "full_refund": {
+      "admitted_gross": 10000,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 0,
+      "net": 0,
+      "orphan_refunds": [],
+      "raw_gross": 10000,
+      "refunds": 10000,
+      "sector_contribution": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 0
+      },
+      "sector_net": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 0
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 0,
+          "ref": "A",
+          "refund": 10000,
+          "sectors": {
+            "automation_and_software": 0,
+            "commerce_and_matching": 0,
+            "recommendations_and_advertising": 0
+          }
+        }
+      ]
+    },
+    "independent_sale": {
+      "admitted_gross": 20000,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 540,
+      "net": 18000,
+      "orphan_refunds": [],
+      "raw_gross": 20000,
+      "refunds": 2000,
+      "sector_contribution": {
+        "automation_and_software": 48,
+        "commerce_and_matching": 72,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 420
+      },
+      "sector_net": {
+        "automation_and_software": 1600,
+        "commerce_and_matching": 2400,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 14000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 8000,
+          "ref": "A",
+          "refund": 2000,
+          "sectors": {
+            "automation_and_software": 1600,
+            "commerce_and_matching": 2400,
+            "recommendations_and_advertising": 4000
+          }
+        },
+        {
+          "gross": 10000,
+          "net": 10000,
+          "ref": "B",
+          "refund": 0,
+          "sectors": {
+            "recommendations_and_advertising": 10000
+          }
+        }
+      ]
+    },
+    "internal_transfer": {
+      "admitted_gross": 10000,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 1,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 300,
+      "net": 10000,
+      "orphan_refunds": [],
+      "raw_gross": 10000,
+      "refunds": 0,
+      "sector_contribution": {
+        "automation_and_software": 60,
+        "commerce_and_matching": 90,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 150
+      },
+      "sector_net": {
+        "automation_and_software": 2000,
+        "commerce_and_matching": 3000,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 5000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 10000,
+          "ref": "A",
+          "refund": 0,
+          "sectors": {
+            "automation_and_software": 2000,
+            "commerce_and_matching": 3000,
+            "recommendations_and_advertising": 5000
+          }
+        }
+      ]
+    },
+    "one_cent": {
+      "admitted_gross": 1,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 1,
+      "net": 1,
+      "orphan_refunds": [],
+      "raw_gross": 1,
+      "refunds": 0,
+      "sector_contribution": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 1,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 0
+      },
+      "sector_net": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 1,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 0
+      },
+      "transactions": [
+        {
+          "gross": 1,
+          "net": 1,
+          "ref": "C",
+          "refund": 0,
+          "sectors": {
+            "commerce_and_matching": 1,
+            "recommendations_and_advertising": 0
+          }
+        }
+      ]
+    },
+    "orphan_refund": {
+      "admitted_gross": 10000,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 300,
+      "net": 10000,
+      "orphan_refunds": [
+        "O"
+      ],
+      "raw_gross": 10000,
+      "refunds": 0,
+      "sector_contribution": {
+        "automation_and_software": 60,
+        "commerce_and_matching": 90,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 150
+      },
+      "sector_net": {
+        "automation_and_software": 2000,
+        "commerce_and_matching": 3000,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 5000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 10000,
+          "ref": "A",
+          "refund": 0,
+          "sectors": {
+            "automation_and_software": 2000,
+            "commerce_and_matching": 3000,
+            "recommendations_and_advertising": 5000
+          }
+        }
+      ]
+    },
+    "over_refund": {
+      "admitted_gross": 0,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [
+        "A"
+      ],
+      "invalid": 0,
+      "modeled_contribution": 0,
+      "net": 0,
+      "orphan_refunds": [],
+      "raw_gross": 10000,
+      "refunds": 0,
+      "sector_contribution": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 0
+      },
+      "sector_net": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 0
+      },
+      "transactions": []
+    },
+    "shared_sale": {
+      "admitted_gross": 10000,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 240,
+      "net": 8000,
+      "orphan_refunds": [],
+      "raw_gross": 10000,
+      "refunds": 2000,
+      "sector_contribution": {
+        "automation_and_software": 48,
+        "commerce_and_matching": 72,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 120
+      },
+      "sector_net": {
+        "automation_and_software": 1600,
+        "commerce_and_matching": 2400,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 4000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 8000,
+          "ref": "A",
+          "refund": 2000,
+          "sectors": {
+            "automation_and_software": 1600,
+            "commerce_and_matching": 2400,
+            "recommendations_and_advertising": 4000
+          }
+        }
+      ]
+    },
+    "unsettled": {
+      "admitted_gross": 10000,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 1,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 300,
+      "net": 10000,
+      "orphan_refunds": [],
+      "raw_gross": 10000,
+      "refunds": 0,
+      "sector_contribution": {
+        "automation_and_software": 60,
+        "commerce_and_matching": 90,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 150
+      },
+      "sector_net": {
+        "automation_and_software": 2000,
+        "commerce_and_matching": 3000,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 5000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 10000,
+          "ref": "A",
+          "refund": 0,
+          "sectors": {
+            "automation_and_software": 2000,
+            "commerce_and_matching": 3000,
+            "recommendations_and_advertising": 5000
+          }
+        }
+      ]
+    },
+    "zero_rate": {
+      "admitted_gross": 10000,
+      "conflicts": [],
+      "duplicates": 0,
+      "excluded": 0,
+      "held_transactions": [],
+      "invalid": 0,
+      "modeled_contribution": 0,
+      "net": 8000,
+      "orphan_refunds": [],
+      "raw_gross": 10000,
+      "refunds": 2000,
+      "sector_contribution": {
+        "automation_and_software": 0,
+        "commerce_and_matching": 0,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 0
+      },
+      "sector_net": {
+        "automation_and_software": 1600,
+        "commerce_and_matching": 2400,
+        "data_and_content_licensing": 0,
+        "recommendations_and_advertising": 4000
+      },
+      "transactions": [
+        {
+          "gross": 10000,
+          "net": 8000,
+          "ref": "A",
+          "refund": 2000,
+          "sectors": {
+            "automation_and_software": 1600,
+            "commerce_and_matching": 2400,
+            "recommendations_and_advertising": 4000
+          }
+        }
+      ]
+    }
+  },
+  "external_finality": "HOLD",
+  "limitations": "Reviewed fixture IDs assumed stable and truthful; distinct aliases cannot be resolved without independent reconciliation. Internal exclusions and revenue scope are modeled policy, not accounting or tax law. Refunds within a closed modeled reporting period only. No data tracking or transfers.",
+  "minimum_floor_rate_bps": 146,
+  "minimum_full_rate_bps": 218,
+  "named_passed": 23,
+  "permutation_cases": 720,
+  "pilot": {
+    "admitted_gross": 100000000000,
+    "conflicts": [],
+    "duplicates": 3,
+    "excluded": 0,
+    "held_transactions": [],
+    "invalid": 0,
+    "modeled_contribution": 2850000000,
+    "net": 95000000000,
+    "orphan_refunds": [],
+    "raw_gross": 115000000000,
+    "refunds": 5000000000,
+    "sector_contribution": {
+      "automation_and_software": 600000000,
+      "commerce_and_matching": 900000000,
+      "data_and_content_licensing": 300000000,
+      "recommendations_and_advertising": 1050000000
+    },
+    "sector_net": {
+      "automation_and_software": 20000000000,
+      "commerce_and_matching": 30000000000,
+      "data_and_content_licensing": 10000000000,
+      "recommendations_and_advertising": 35000000000
+    },
+    "transactions": [
+      {
+        "gross": 40000000000,
+        "net": 35000000000,
+        "ref": "Y0",
+        "refund": 5000000000,
+        "sectors": {
+          "recommendations_and_advertising": 35000000000
+        }
+      },
+      {
+        "gross": 30000000000,
+        "net": 30000000000,
+        "ref": "Y1",
+        "refund": 0,
+        "sectors": {
+          "commerce_and_matching": 30000000000
+        }
+      },
+      {
+        "gross": 20000000000,
+        "net": 20000000000,
+        "ref": "Y2",
+        "refund": 0,
+        "sectors": {
+          "automation_and_software": 20000000000
+        }
+      },
+      {
+        "gross": 5000000000,
+        "net": 5000000000,
+        "ref": "Y3",
+        "refund": 0,
+        "sectors": {
+          "data_and_content_licensing": 5000000000
+        }
+      },
+      {
+        "gross": 5000000000,
+        "net": 5000000000,
+        "ref": "Y4",
+        "refund": 0,
+        "sectors": {
+          "data_and_content_licensing": 5000000000
+        }
+      }
+    ]
+  },
+  "prior_sha256": "1c2bf3e3bd9a2daeb56901ae6e8853d73357b8a913705b22913223b76ee46d7d",
+  "real_payments": 0,
+  "schema": "USD-031",
+  "subset_rate_cases": 8192,
+  "synthetic": true
+}
