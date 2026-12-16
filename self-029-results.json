@@ -1,0 +1,15 @@
+{
+  "version": "SELF-029",
+  "assertions": 56,
+  "failed": 0,
+  "bodies": 3,
+  "records": 9,
+  "consumed_nonces": 6,
+  "first_admission": "EXPLICIT_SIMULATED_AUTHORIZATION",
+  "witness_succession": "CURRENT_KEY_SIGNS_NEW_KEY_AND_HIGHWATER",
+  "source_sha256": "4e2c01ae26ea59475005cd6e148f01721307d3c55bc061eea0229a66b6a4e733",
+  "raw_result_sha256": "93c600e41ace0a16c537a82f6c7b4e2afb629508b3bc1fc714a494d0b3af8f5f",
+  "git_source_scope": "seven-assertion reference; exact full 56-assertion Python available as conversation download",
+  "off_host_custody": "HOLD",
+  "physical_cold_recovery": "UNVERIFIED"
+}
