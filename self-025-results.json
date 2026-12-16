@@ -1,0 +1,16 @@
+{
+  "version": "SELF-025",
+  "assertions": 55,
+  "failed": 0,
+  "bodies": 3,
+  "history_records": 9,
+  "accepted": 6,
+  "rejected": 21,
+  "processes": 2,
+  "witness_isolation": "same-host separate process and folder, not independent operator",
+  "external_finality": "HOLD",
+  "physical_cold_recovery": "UNVERIFIED",
+  "executed_source_sha256": "f9486089462c2a13be457bdf6cc1053293a61a9f9e0f438d063a209a9efc4e7a",
+  "executed_result_sha256": "b4c0b3086d206686287119b77bf0f9cfa280d6682472e8d486fea741fa0f70b7",
+  "source_artifact": "self025.py downloadable in current conversation; not yet committed to Git"
+}
