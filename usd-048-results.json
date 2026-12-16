@@ -1,0 +1,1652 @@
+{
+  "adjacent_budget_checks": 13824,
+  "annual": {
+    "six_month_outage": {
+      "closing": 7730000,
+      "fixed_register_tier_checks": 48,
+      "foundation_shortfall": 0,
+      "max_abs_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 1700000,
+        "enhancement": 2250000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "steady": {
+      "closing": 13660000,
+      "fixed_register_tier_checks": 48,
+      "foundation_shortfall": 0,
+      "max_abs_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 7020000,
+        "enhancement": 9000000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "twelve_month_outage": {
+      "closing": 0,
+      "fixed_register_tier_checks": 48,
+      "foundation_shortfall": 5820000,
+      "max_abs_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 0,
+        "enhancement": 0,
+        "foundation": 6180000,
+        "silicon": 700000
+      }
+    },
+    "variable": {
+      "closing": 7165000,
+      "fixed_register_tier_checks": 48,
+      "foundation_shortfall": 0,
+      "max_abs_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 2340000,
+        "enhancement": 3375000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    }
+  },
+  "equal_claim_variable_path_steps": 15000,
+  "expected_rejections": 7,
+  "external_finality": "HOLD",
+  "limitations": "Fixed ordinal identities and claims throughout each register. Carry changes only equal midpoint ties; no general bound for unequal claims. Registers are proportional rounding observations, not wages, arrears or financial debts. No legal, custody or payment integration.",
+  "max_abs_equal_claim_register_cents": "99/100",
+  "patterned_example": {
+    "rotation": [
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 1,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 2,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 3,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 4,
+        "register": [
+          -40,
+          20,
+          20
+        ],
+        "total": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 5,
+        "register": [
+          -40,
+          20,
+          20
+        ],
+        "total": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 6,
+        "register": [
+          -40,
+          20,
+          20
+        ],
+        "total": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 7,
+        "register": [
+          -60,
+          30,
+          30
+        ],
+        "total": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 8,
+        "register": [
+          -60,
+          30,
+          30
+        ],
+        "total": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 9,
+        "register": [
+          -60,
+          30,
+          30
+        ],
+        "total": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 10,
+        "register": [
+          -80,
+          40,
+          40
+        ],
+        "total": [
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 11,
+        "register": [
+          -80,
+          40,
+          40
+        ],
+        "total": [
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 12,
+        "register": [
+          -80,
+          40,
+          40
+        ],
+        "total": [
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 13,
+        "register": [
+          -100,
+          50,
+          50
+        ],
+        "total": [
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 14,
+        "register": [
+          -100,
+          50,
+          50
+        ],
+        "total": [
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 15,
+        "register": [
+          -100,
+          50,
+          50
+        ],
+        "total": [
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 16,
+        "register": [
+          -120,
+          60,
+          60
+        ],
+        "total": [
+          6,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 17,
+        "register": [
+          -120,
+          60,
+          60
+        ],
+        "total": [
+          6,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 18,
+        "register": [
+          -120,
+          60,
+          60
+        ],
+        "total": [
+          6,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 19,
+        "register": [
+          -140,
+          70,
+          70
+        ],
+        "total": [
+          7,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 20,
+        "register": [
+          -140,
+          70,
+          70
+        ],
+        "total": [
+          7,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 21,
+        "register": [
+          -140,
+          70,
+          70
+        ],
+        "total": [
+          7,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 22,
+        "register": [
+          -160,
+          80,
+          80
+        ],
+        "total": [
+          8,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 23,
+        "register": [
+          -160,
+          80,
+          80
+        ],
+        "total": [
+          8,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 24,
+        "register": [
+          -160,
+          80,
+          80
+        ],
+        "total": [
+          8,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 25,
+        "register": [
+          -180,
+          90,
+          90
+        ],
+        "total": [
+          9,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 26,
+        "register": [
+          -180,
+          90,
+          90
+        ],
+        "total": [
+          9,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 27,
+        "register": [
+          -180,
+          90,
+          90
+        ],
+        "total": [
+          9,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 28,
+        "register": [
+          -200,
+          100,
+          100
+        ],
+        "total": [
+          10,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 29,
+        "register": [
+          -200,
+          100,
+          100
+        ],
+        "total": [
+          10,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 30,
+        "register": [
+          -200,
+          100,
+          100
+        ],
+        "total": [
+          10,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 31,
+        "register": [
+          -220,
+          110,
+          110
+        ],
+        "total": [
+          11,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 32,
+        "register": [
+          -220,
+          110,
+          110
+        ],
+        "total": [
+          11,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 33,
+        "register": [
+          -220,
+          110,
+          110
+        ],
+        "total": [
+          11,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 34,
+        "register": [
+          -240,
+          120,
+          120
+        ],
+        "total": [
+          12,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 35,
+        "register": [
+          -240,
+          120,
+          120
+        ],
+        "total": [
+          12,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 36,
+        "register": [
+          -240,
+          120,
+          120
+        ],
+        "total": [
+          12,
+          0,
+          0
+        ]
+      }
+    ],
+    "temporal": [
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 1,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 2,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 3,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          1,
+          0
+        ],
+        "budget": 1,
+        "epoch": 4,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 5,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 6,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          1
+        ],
+        "budget": 1,
+        "epoch": 7,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 8,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 9,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 10,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 11,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 12,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          1,
+          0
+        ],
+        "budget": 1,
+        "epoch": 13,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 14,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 15,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          1
+        ],
+        "budget": 1,
+        "epoch": 16,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 17,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 18,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 19,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 20,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 21,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          1,
+          0
+        ],
+        "budget": 1,
+        "epoch": 22,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          3,
+          3,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 23,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          3,
+          3,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 24,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          3,
+          3,
+          2
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          1
+        ],
+        "budget": 1,
+        "epoch": 25,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 26,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 27,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          1,
+          0,
+          0
+        ],
+        "budget": 1,
+        "epoch": 28,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 29,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 30,
+        "register": [
+          -20,
+          10,
+          10
+        ],
+        "total": [
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          1,
+          0
+        ],
+        "budget": 1,
+        "epoch": 31,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          4,
+          4,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 32,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          4,
+          4,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 33,
+        "register": [
+          -10,
+          -10,
+          20
+        ],
+        "total": [
+          4,
+          4,
+          3
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          1
+        ],
+        "budget": 1,
+        "epoch": 34,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 35,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "allocation": [
+          0,
+          0,
+          0
+        ],
+        "budget": 0,
+        "epoch": 36,
+        "register": [
+          0,
+          0,
+          0
+        ],
+        "total": [
+          4,
+          4,
+          4
+        ]
+      }
+    ]
+  },
+  "predecessor_commit": "a02399dea0b95b618c4988c0add1b201bf9c989e",
+  "predecessor_result_blob": "99917b42715386eb43fa340bb7d7fc73f5f7471d",
+  "real_payments": 0,
+  "schema": "USD-048",
+  "small_reference_comparisons": 15616,
+  "synthetic": true,
+  "unequal_non_tied_drift": [
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 1,
+      "register": [
+        -1,
+        1
+      ],
+      "total": [
+        1,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 2,
+      "register": [
+        -2,
+        2
+      ],
+      "total": [
+        2,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 3,
+      "register": [
+        -3,
+        3
+      ],
+      "total": [
+        3,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 4,
+      "register": [
+        -4,
+        4
+      ],
+      "total": [
+        4,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 5,
+      "register": [
+        -5,
+        5
+      ],
+      "total": [
+        5,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 6,
+      "register": [
+        -6,
+        6
+      ],
+      "total": [
+        6,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 7,
+      "register": [
+        -7,
+        7
+      ],
+      "total": [
+        7,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 8,
+      "register": [
+        -8,
+        8
+      ],
+      "total": [
+        8,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 9,
+      "register": [
+        -9,
+        9
+      ],
+      "total": [
+        9,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 10,
+      "register": [
+        -10,
+        10
+      ],
+      "total": [
+        10,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 11,
+      "register": [
+        -11,
+        11
+      ],
+      "total": [
+        11,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 12,
+      "register": [
+        -12,
+        12
+      ],
+      "total": [
+        12,
+        0
+      ]
+    }
+  ]
+}
