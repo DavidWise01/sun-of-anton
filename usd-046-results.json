@@ -1,0 +1,531 @@
+{
+  "annual": {
+    "six_month_outage": {
+      "annual_foundation_per_pair_max": 120000,
+      "annual_foundation_per_pair_min": 120000,
+      "closing": 7730000,
+      "cohort_allocations": [
+        {
+          "dividend": 425000,
+          "enhancement": 225000,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 425000,
+          "enhancement": 450000,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 425000,
+          "enhancement": 675000,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 425000,
+          "enhancement": 900000,
+          "foundation": 3000000,
+          "silicon": 300000
+        }
+      ],
+      "foundation_shortfall": 0,
+      "months": [
+        {
+          "closing": 5780000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 1
+        },
+        {
+          "closing": 4680000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 2
+        },
+        {
+          "closing": 3580000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 3
+        },
+        {
+          "closing": 2480000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 4
+        },
+        {
+          "closing": 1380000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 5
+        },
+        {
+          "closing": 280000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 6
+        },
+        {
+          "closing": 2180000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 7
+        },
+        {
+          "closing": 4080000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 8
+        },
+        {
+          "closing": 5980000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 9
+        },
+        {
+          "closing": 6600000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 10
+        },
+        {
+          "closing": 7165000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 11
+        },
+        {
+          "closing": 7730000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 12
+        }
+      ],
+      "paid": {
+        "dividend": 1700000,
+        "enhancement": 2250000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "steady": {
+      "annual_foundation_per_pair_max": 120000,
+      "annual_foundation_per_pair_min": 120000,
+      "closing": 13660000,
+      "cohort_allocations": [
+        {
+          "dividend": 1755000,
+          "enhancement": 900000,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 1755000,
+          "enhancement": 1800000,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 1755000,
+          "enhancement": 2700000,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 1755000,
+          "enhancement": 3600000,
+          "foundation": 3000000,
+          "silicon": 300000
+        }
+      ],
+      "foundation_shortfall": 0,
+      "months": [
+        {
+          "closing": 7445000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 1
+        },
+        {
+          "closing": 8010000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 2
+        },
+        {
+          "closing": 8575000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 3
+        },
+        {
+          "closing": 9140000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 4
+        },
+        {
+          "closing": 9705000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 5
+        },
+        {
+          "closing": 10270000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 6
+        },
+        {
+          "closing": 10835000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 7
+        },
+        {
+          "closing": 11400000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 8
+        },
+        {
+          "closing": 11965000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 9
+        },
+        {
+          "closing": 12530000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 10
+        },
+        {
+          "closing": 13095000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 11
+        },
+        {
+          "closing": 13660000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 12
+        }
+      ],
+      "paid": {
+        "dividend": 7020000,
+        "enhancement": 9000000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "twelve_month_outage": {
+      "annual_foundation_per_pair_max": 61800,
+      "annual_foundation_per_pair_min": 61800,
+      "closing": 0,
+      "cohort_allocations": [
+        {
+          "dividend": 0,
+          "enhancement": 0,
+          "foundation": 1545000,
+          "silicon": 175000
+        },
+        {
+          "dividend": 0,
+          "enhancement": 0,
+          "foundation": 1545000,
+          "silicon": 175000
+        },
+        {
+          "dividend": 0,
+          "enhancement": 0,
+          "foundation": 1545000,
+          "silicon": 175000
+        },
+        {
+          "dividend": 0,
+          "enhancement": 0,
+          "foundation": 1545000,
+          "silicon": 175000
+        }
+      ],
+      "foundation_shortfall": 5820000,
+      "months": [
+        {
+          "closing": 5780000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 1
+        },
+        {
+          "closing": 4680000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 2
+        },
+        {
+          "closing": 3580000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 3
+        },
+        {
+          "closing": 2480000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 4
+        },
+        {
+          "closing": 1380000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 5
+        },
+        {
+          "closing": 280000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 6
+        },
+        {
+          "closing": 0,
+          "foundation": 180000,
+          "foundation_per_pair_max": 1800,
+          "foundation_per_pair_min": 1800,
+          "month": 7
+        },
+        {
+          "closing": 0,
+          "foundation": 0,
+          "foundation_per_pair_max": 0,
+          "foundation_per_pair_min": 0,
+          "month": 8
+        },
+        {
+          "closing": 0,
+          "foundation": 0,
+          "foundation_per_pair_max": 0,
+          "foundation_per_pair_min": 0,
+          "month": 9
+        },
+        {
+          "closing": 0,
+          "foundation": 0,
+          "foundation_per_pair_max": 0,
+          "foundation_per_pair_min": 0,
+          "month": 10
+        },
+        {
+          "closing": 0,
+          "foundation": 0,
+          "foundation_per_pair_max": 0,
+          "foundation_per_pair_min": 0,
+          "month": 11
+        },
+        {
+          "closing": 0,
+          "foundation": 0,
+          "foundation_per_pair_max": 0,
+          "foundation_per_pair_min": 0,
+          "month": 12
+        }
+      ],
+      "paid": {
+        "dividend": 0,
+        "enhancement": 0,
+        "foundation": 6180000,
+        "silicon": 700000
+      }
+    },
+    "variable": {
+      "annual_foundation_per_pair_max": 120000,
+      "annual_foundation_per_pair_min": 120000,
+      "closing": 7165000,
+      "cohort_allocations": [
+        {
+          "dividend": 585000,
+          "enhancement": 337500,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 585000,
+          "enhancement": 675000,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 585000,
+          "enhancement": 1012500,
+          "foundation": 3000000,
+          "silicon": 300000
+        },
+        {
+          "dividend": 585000,
+          "enhancement": 1350000,
+          "foundation": 3000000,
+          "silicon": 300000
+        }
+      ],
+      "foundation_shortfall": 0,
+      "months": [
+        {
+          "closing": 7445000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 1
+        },
+        {
+          "closing": 6345000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 2
+        },
+        {
+          "closing": 5745000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 3
+        },
+        {
+          "closing": 6600000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 4
+        },
+        {
+          "closing": 6600000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 5
+        },
+        {
+          "closing": 7165000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 6
+        },
+        {
+          "closing": 7730000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 7
+        },
+        {
+          "closing": 6600000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 8
+        },
+        {
+          "closing": 6000000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 9
+        },
+        {
+          "closing": 6600000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 10
+        },
+        {
+          "closing": 6600000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 11
+        },
+        {
+          "closing": 7165000,
+          "foundation": 1000000,
+          "foundation_per_pair_max": 10000,
+          "foundation_per_pair_min": 10000,
+          "month": 12
+        }
+      ],
+      "paid": {
+        "dividend": 2340000,
+        "enhancement": 3375000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    }
+  },
+  "annual_monthly_settlements": 48,
+  "caps_cents": {
+    "dividend": 585000,
+    "enhancement": 750000,
+    "foundation": 1000000,
+    "silicon": 100000
+  },
+  "example": {
+    "foundation_max": 5001,
+    "foundation_min": 5000,
+    "supply": 600001,
+    "totals": {
+      "dividend": 0,
+      "enhancement": 0,
+      "foundation": 500001,
+      "silicon": 100000
+    }
+  },
+  "expected_rejections": 6,
+  "external_finality": "HOLD",
+  "limitations": "Synthetic cohorts, anonymous ordinal keys, inherited silicon-first mandatory priority, no taxation, administration, Bitcoin, real payments or arrears. Largest remainder is quota fair within one epoch, not generally budget-monotone for heterogeneous claims.",
+  "pairs": 100,
+  "predecessor_commit": "366c357cfa03815ecc92d2f98e11403aedeb0d3d",
+  "predecessor_result_blob": "e627dab222798500bc6271999f332fbdea008ec4",
+  "real_payments": 0,
+  "reserve_cents": 6600000,
+  "rotation_allocations": 10000,
+  "schema": "USD-046",
+  "small_proration_cases": 1248,
+  "stress_settlements": 2106,
+  "synthetic": true
+}
