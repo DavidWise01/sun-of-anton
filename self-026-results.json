@@ -1,0 +1,1 @@
+{"accepted_recoveries": 3, "assertions": 59, "bodies": 3, "external_custody": "HOLD", "failed": 0, "local_working_dir_deleted": true, "original_records": 9, "physical_power_loss": "UNVERIFIED", "trust_boundary": "different processes/directories on same host; original witness directory survives local reset", "version": "SELF-026", "witness_process_restarts": 1}
