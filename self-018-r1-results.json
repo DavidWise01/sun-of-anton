@@ -1,0 +1,20 @@
+{
+  "version": "SELF-018-R1",
+  "assertions": 66,
+  "failed": 0,
+  "accepted": 12,
+  "rejected": 39,
+  "bodies": 3,
+  "records": 9,
+  "checkpoint_count": 3,
+  "custody": "SEPARATE DIRECTORIES SAME HOST",
+  "external_finality": "HOLD",
+  "limitations": [
+    "Not off-host custody",
+    "Not physical power-loss tested",
+    "Not Anton production integration",
+    "Coherent rogue bundle accepted if original pin substituted"
+  ],
+  "source_sha256": "d82118b0e554f0281b180453f536bd5d9bed4371b43719a341fdd60282d3aa24",
+  "observed_raw_result_sha256": "643e93ac1d3cce9bbefb20ea20a7ad039484f01bab2caaa1065e3e96c334f23f"
+}
