@@ -1,0 +1,22 @@
+{
+  "generation": "SELF-041",
+  "assertions": 10,
+  "passed": 10,
+  "failed": 0,
+  "epochs": 32,
+  "checks": [
+    "clean-restart",
+    "signed-history-rollback",
+    "restored-history",
+    "tampered-record",
+    "repaired-record",
+    "missing-pin",
+    "unsigned-pin-rollback",
+    "valid-stale-pin-vs-longer-history",
+    "competing-signed-tip",
+    "final-restart"
+  ],
+  "synthetic": true,
+  "limitation": "same synthetic signing authority signs history and highwater; coordinated rollback of both stores not rejected",
+  "external_finality": "HOLD"
+}
