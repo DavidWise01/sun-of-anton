@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USD-024 | Creators' Pool & Supplemental Income</title>
+<style>
+:root{color-scheme:light;--ink:#20342b;--muted:#52655b;--paper:#f5f3e9;--line:#bac7bb;--accent:#16765a}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:40px 24px}h1{font-size:clamp(30px,5vw,50px);line-height:1.05;letter-spacing:-.035em;margin:10px 0 12px}h2{font-size:20px;margin:0 0 14px}p{margin:8px 0}small,.muted{color:var(--muted)}.eyebrow{font:12px monospace;letter-spacing:.13em;color:var(--accent)}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}.panel{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fcfaf3}label{display:block;margin-top:14px;font-size:14px;font-weight:600}input{width:100%;accent-color:var(--accent)}output{float:right;font-variant-numeric:tabular-nums;font-weight:600} .metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{border-top:2px solid var(--accent);padding:12px 0}.number{font-size:28px;font-weight:650;letter-spacing:-.04em}.status{font-weight:700;color:var(--accent)}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}footer{margin-top:20px;font-size:13px}a{color:var(--accent)}.wide{grid-column:1/-1}button{padding:10px 16px;border:1px solid var(--accent);border-radius:8px;background:transparent;color:var(--accent);cursor:pointer;margin:10px 5px 0 0}code{overflow-wrap:anywhere}@media(max-width:720px){.layout{grid-template-columns:1fr}main{padding:24px 16px}.number{font-size:22px}}
+</style></head><body><main>
+<div class="eyebrow">SUN OF ANTON / USD-024</div><h1>Universal supplemental income</h1><p>Algorithmic revenue funds a universal living supplement, an optional silicon allocation, and a separate creators’ pool. Bitcoin is evaluated as separately accounted reserve capital.</p>
+<div class="layout"><section class="panel"><h2>Monthly scenario</h2>
+<label for="revenue">Eligible algorithmic revenue <output id="rout">$10,000,000</output></label><input id="revenue" type="range" min="0" max="20000000" step="100000" value="10000000">
+<label for="cash">Opening liquid cash <output id="cout">$805,000</output></label><input id="cash" type="range" min="0" max="1000000" step="5000" value="805000">
+<label for="drawdown">Bitcoin value loss <output id="bout">0%</output></label><input id="drawdown" type="range" min="0" max="100" step="5" value="0">
+<button id="normal">Baseline</button><button id="interrupt">Zero revenue</button><button id="stress">Total BTC loss</button>
+<p class="muted">Fixed example: 1,000 carbon UUIDs, 1,000 optional silicon UUIDs, 2% contribution rate, and $100 / $10 monthly targets. All parameters are illustrative; no actual revenue or Bitcoin is held.</p></section>
+<section class="panel"><h2>Distribution</h2><div class="metrics">
+<div class="metric"><small>Carbon per UUID</small><div class="number" id="carbon">$100</div></div>
+<div class="metric"><small>Silicon per UUID</small><div class="number" id="silicon">$10</div></div>
+<div class="metric"><small>Creators’ pool</small><div class="number" id="pool">$17,000</div></div>
+<div class="metric"><small>Closing liquid cash</small><div class="number" id="closing">$873,000</div></div></div>
+<p>Foundation status: <span id="status" class="status">PASS</span></p><p class="muted" id="note">Liquid reserve target: $805,000.</p></section>
+<section class="panel"><h2>Waterfall</h2><table><tbody><tr><td>Collected algorithmic contributions</td><td id="receipt">$200,000</td></tr><tr><td>Mandatory operating costs</td><td id="op">$5,000</td></tr><tr><td>Carbon allocation</td><td id="ct">$100,000</td></tr><tr><td>Silicon allocation</td><td id="st">$10,000</td></tr><tr><td>Creators’ discretionary allocation</td><td id="cp">$17,000</td></tr></tbody></table><p>Existing contractual creator obligations are upstream exclusions from the assessed revenue base, not discretionary payments. Carbon entitlement does not depend on content creation.</p></section>
+<section class="panel"><h2>Bitcoin backing · stress only</h2><small>Fictional opening position: 10 BTC × $100,000</small><div class="number" id="btc">$1,000,000</div><p>Bitcoin's marked value is not monthly revenue and is not admitted to liquid reserve coverage. No sale, wallet connection, leverage or transfer occurs.</p><p>Future backing requires independently audited assets and liabilities, clear ownership, custody and redemption terms. None is asserted here.</p></section>
+<section class="panel wide"><h2>Qualification / policy</h2><p><strong>21/21 named checks · 882 synthetic boundary cases.</strong> Six zero-revenue months are supported at the baseline opening reserve; month seven enters HOLD without breaching the protected closing reserve.</p><p>Creators’ pool: 20% of eligible fresh residual after protecting the full living floor and liquid reserve. Illustrative verified contribution weights 5:3:2 divide the baseline pool $8,500 / $5,100 / $3,400. Real attribution, consent, appeals, eligibility and policy remain to be established.</p><p><a href="usd-024.py">Python simulator</a> · <a href="usd-024-results.json">Reproducible results</a></p><small>USD-023R21 archive preserved. External custody, funding, financial finality and actual payments: not established.</small></section></div>
+<footer>Independent financial and legal review required before any real deployment. Synthetic simulation only.</footer></main>
+<script>
+function model(revenue,cash,drawdown){
+ const receipt=Math.floor(revenue*100*200/10000), opening=cash*100, protection=11500000,target=80500000;
+ const balance=opening+receipt;let available=Math.max(0,balance-protection);
+ const op=Math.min(500000,available);available-=op;
+ const carbon=op===500000?Math.min(10000,Math.floor(available/1000)):0;available-=carbon*1000;
+ const silicon=carbon===10000?Math.min(1000,Math.floor(available/1000)):0;
+ const base=op+(carbon+silicon)*1000, before=balance-base, full=op===500000&&carbon===10000&&silicon===1000;
+ const pool=full?Math.floor(Math.min(Math.max(0,before-target),Math.max(0,receipt-base))*2000/10000):0;
+ return {receipt,op,carbon,silicon,pool,closing:before-pool,full,btc:100000000*(100-drawdown)/100};
+}
+function update(){
+ const $=id=>document.getElementById(id), money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:c%100?2:0}).format(c/100);
+ const revenue=Number($('revenue').value),cash=Number($('cash').value),dd=Number($('drawdown').value),r=model(revenue,cash,dd);
+ for(const [id,v] of Object.entries({rout:revenue*100,cout:cash*100,carbon:r.carbon,silicon:r.silicon,pool:r.pool,closing:r.closing,receipt:r.receipt,op:r.op,ct:r.carbon*1000,st:r.silicon*1000,cp:r.pool,btc:r.btc}))$(id).textContent=money(v);
+ $('bout').textContent=dd+'%';$('status').textContent=r.full?'PASS':'HOLD · floor not fully funded';$('note').textContent=r.closing>=80500000?'Liquid reserve target met ($805,000).':'Liquid reserve below $805,000 target; replenishment required.';
+}
+if(typeof document!=='undefined'){
+ for(const id of ['revenue','cash','drawdown'])document.getElementById(id).addEventListener('input',update);
+ const set=(r,c,d)=>{document.getElementById('revenue').value=r;document.getElementById('cash').value=c;document.getElementById('drawdown').value=d;update()};
+ document.getElementById('normal').onclick=()=>set(10000000,805000,0);document.getElementById('interrupt').onclick=()=>set(0,805000,0);document.getElementById('stress').onclick=()=>set(10000000,805000,100);update();
+}
+</script></body></html>
