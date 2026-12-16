@@ -1,0 +1,317 @@
+{
+  "annual": {
+    "six_month_outage": {
+      "adjacent_tier_checks": 48,
+      "closing": 7730000,
+      "final_phases": {
+        "dividend": 530000,
+        "enhancement": 0,
+        "foundation": 0,
+        "silicon": 0
+      },
+      "foundation_shortfall": 0,
+      "max_rounding_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 1700000,
+        "enhancement": 2250000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "steady": {
+      "adjacent_tier_checks": 48,
+      "closing": 13660000,
+      "final_phases": {
+        "dividend": 0,
+        "enhancement": 0,
+        "foundation": 0,
+        "silicon": 0
+      },
+      "foundation_shortfall": 0,
+      "max_rounding_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 7020000,
+        "enhancement": 9000000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    },
+    "twelve_month_outage": {
+      "adjacent_tier_checks": 48,
+      "closing": 0,
+      "final_phases": {
+        "dividend": 0,
+        "enhancement": 0,
+        "foundation": 180000,
+        "silicon": 0
+      },
+      "foundation_shortfall": 5820000,
+      "max_rounding_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 0,
+        "enhancement": 0,
+        "foundation": 6180000,
+        "silicon": 700000
+      }
+    },
+    "variable": {
+      "adjacent_tier_checks": 48,
+      "closing": 7165000,
+      "final_phases": {
+        "dividend": 0,
+        "enhancement": 375000,
+        "foundation": 0,
+        "silicon": 0
+      },
+      "foundation_shortfall": 0,
+      "max_rounding_register_cents": {
+        "dividend": "0",
+        "enhancement": "0",
+        "foundation": "0",
+        "silicon": "0"
+      },
+      "paid": {
+        "dividend": 2340000,
+        "enhancement": 3375000,
+        "foundation": 12000000,
+        "silicon": 1200000
+      }
+    }
+  },
+  "expected_rejections": 7,
+  "external_finality": "HOLD",
+  "full_cycle_window_checks": 3074,
+  "history_phase_zero_events": 590,
+  "limitations": "Fixed ordinal roster and entitlement vector, immutable tie order, start at phase zero. Register is not debt. No guarantee after entitlement or roster changes; no external payments, tax, legal or custody integration. Exact LCM rank search has not been benchmarked for very large heterogeneous denominators.",
+  "predecessor_commit": "9872746edecb8b9b962305ee4bc42c63a1e6eecb",
+  "predecessor_result_blob": "53c662e679cd974aff06a0150a63a42fff259e69",
+  "real_payments": 0,
+  "schema": "USD-049",
+  "small_adjacent_budget_checks": 12033,
+  "small_max_register_cents": "1",
+  "small_window_oracle_cases": 13570,
+  "synthetic": true,
+  "unequal_example": [
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 1,
+      "phase": 1,
+      "register": [
+        -1,
+        1
+      ],
+      "total": [
+        1,
+        0
+      ]
+    },
+    {
+      "allocation": [
+        0,
+        1
+      ],
+      "budget": 1,
+      "epoch": 2,
+      "phase": 2,
+      "register": [
+        1,
+        -1
+      ],
+      "total": [
+        1,
+        1
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 3,
+      "phase": 0,
+      "register": [
+        0,
+        0
+      ],
+      "total": [
+        2,
+        1
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 4,
+      "phase": 1,
+      "register": [
+        -1,
+        1
+      ],
+      "total": [
+        3,
+        1
+      ]
+    },
+    {
+      "allocation": [
+        0,
+        1
+      ],
+      "budget": 1,
+      "epoch": 5,
+      "phase": 2,
+      "register": [
+        1,
+        -1
+      ],
+      "total": [
+        3,
+        2
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 6,
+      "phase": 0,
+      "register": [
+        0,
+        0
+      ],
+      "total": [
+        4,
+        2
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 7,
+      "phase": 1,
+      "register": [
+        -1,
+        1
+      ],
+      "total": [
+        5,
+        2
+      ]
+    },
+    {
+      "allocation": [
+        0,
+        1
+      ],
+      "budget": 1,
+      "epoch": 8,
+      "phase": 2,
+      "register": [
+        1,
+        -1
+      ],
+      "total": [
+        5,
+        3
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 9,
+      "phase": 0,
+      "register": [
+        0,
+        0
+      ],
+      "total": [
+        6,
+        3
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 10,
+      "phase": 1,
+      "register": [
+        -1,
+        1
+      ],
+      "total": [
+        7,
+        3
+      ]
+    },
+    {
+      "allocation": [
+        0,
+        1
+      ],
+      "budget": 1,
+      "epoch": 11,
+      "phase": 2,
+      "register": [
+        1,
+        -1
+      ],
+      "total": [
+        7,
+        4
+      ]
+    },
+    {
+      "allocation": [
+        1,
+        0
+      ],
+      "budget": 1,
+      "epoch": 12,
+      "phase": 0,
+      "register": [
+        0,
+        0
+      ],
+      "total": [
+        8,
+        4
+      ]
+    }
+  ],
+  "variable_history_epochs": 12000,
+  "variable_max_register_cents": "21/20"
+}
