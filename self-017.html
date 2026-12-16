@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sun of Anton SELF-017 | Cold Recovery</title><style>body{background:#f6f3e9;color:#1a2e2b;font:17px/1.55 system-ui;max-width:900px;margin:2rem auto;padding:1.5rem}h1,h2{color:#277268}pre{background:#172c28;color:#b5f6d8;padding:1rem;overflow:auto}table{border-collapse:collapse}td,th{padding:.6rem;border-bottom:1px solid #ccc}svg{width:100%;max-width:650px}</style><h1>SELF-017 · Cold Recovery</h1><p><strong>75 / 75 PASS</strong> — Actual local Python 3 test of three bodies, nine retained records, six authenticated succession certificates and three latest high-water checkpoints.</p><svg viewBox="0 0 500 225"><rect x="10" y="60" width="105" height="75" rx="8" fill="none" stroke="#e5ad48"/><rect x="135" y="60" width="105" height="75" rx="8" fill="none" stroke="#399b91"/><rect x="260" y="60" width="105" height="75" rx="8" fill="none" stroke="#9479ce"/><rect x="385" y="60" width="105" height="75" rx="8" fill="none" stroke="#888"/><path d="M115 98H135M240 98H260M365 98H385" stroke="currentColor" stroke-dasharray="4 4"/><text x="62" y="92" text-anchor="middle">ORIGIN PIN</text><text x="62" y="110" text-anchor="middle">W0</text><text x="187" y="92" text-anchor="middle">SUCCESSION</text><text x="187" y="110" text-anchor="middle">W1 → W2</text><text x="312" y="92" text-anchor="middle">SIGNED</text><text x="312" y="110" text-anchor="middle">CHECKPOINT</text><text x="437" y="92" text-anchor="middle">RECOVER</text><text x="437" y="110" text-anchor="middle">OR HOLD</text><text x="250" y="190" text-anchor="middle">INDEPENDENT CUSTODY: HOLD</text></svg><h2>Recovered chain</h2><pre>{ i }     [[ id ]]    (( sid ))
+  W0          W0           W0
+  |           |            |
+  W1          W1           W1
+  |           |            |
+  W2          W2           W2
+  |           |            |
+ tip          tip          tip
+  \           |           /
+               { 0 }</pre><h2>Tests</h2><p>Original disk recovery, original refusal retained, prefix rollback, empty, modified or foreign history, bad/reversed succession, old or swapped key, competing history, changed challenge, bad checkpoint signature, missing checkpoint, stale certificate pin and rogue root substitution. Six cross-body swaps rejected. The rogue replacement history is accepted against its own rogue pin: this is a recorded limitation, not success at independent finality.</p><h2>Verification contract</h2><pre>ACCEPT = complete_hash_chain
+ AND pinned_root_key
+ AND two_valid_consecutive_succession_signatures
+ AND exact_pinned_succession_tip
+ AND exact_pinned_checkpoint_hash
+ AND checkpoint.body / count / tip / challenge match
+ AND checkpoint.signature verified using W2
+OTHERWISE = HOLD</pre><p>The original Python test was executed locally. Source SHA-256: <code>0b11e9545ddd3e22b25a7dc9ade78b20c0affaa442a15880ab957ff7f5cda97f</code>. Original local results SHA-256: <code>f6087796351427a6cf8506bbc02f9a5db1dfba6faacce747cdecab71b61ca3a2</code>. The repository includes a summarized qualification receipt; source and full raw result are available as conversation downloads.</p><h2>Trust boundary</h2><p>All signing identities and pins were constructed on the same host. Test temp files and memory pins do not prove physical cold boot, independently held keys, remote witness custody, durable crash guarantees or Anton production integration. External finality remains HOLD.</p><p>HEGEMONIC · DIODIC · TEMPORAL · .dlw</p></html>
