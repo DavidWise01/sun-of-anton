@@ -1,0 +1,15 @@
+{
+  "generation": "SELF-044",
+  "trials": 16,
+  "assertions": 128,
+  "passed": 128,
+  "failed": 0,
+  "competing_processes": 32,
+  "per_trial_outcome": "one ADMIT, one HOLD",
+  "database": "SQLite WAL with BEGIN IMMEDIATE",
+  "signature": "Ed25519",
+  "synthetic": true,
+  "physical_cold_recovery": "UNVERIFIED",
+  "independent_custody": "UNVERIFIED",
+  "external_finality": "HOLD"
+}
