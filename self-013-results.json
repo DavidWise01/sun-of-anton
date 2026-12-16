@@ -1,0 +1,24 @@
+{
+  "bodies": 3,
+  "categories": {
+    "altered signed checkpoint rejected": 3,
+    "competing complete history rejected": 3,
+    "cross body history rejected": 3,
+    "empty history rejected": 3,
+    "foreign signer rejected": 3,
+    "intact recovery": 3,
+    "invalid signature rejected": 3,
+    "missing witness rejected": 3,
+    "modified record rejected": 3,
+    "valid prefix rollback rejected": 3,
+    "withdrawal retained": 3,
+    "wrong challenge rejected": 3
+  },
+  "checks": 42,
+  "custody": "same-host separate directories only",
+  "external_finality": "HOLD",
+  "failed": 0,
+  "record_count": 9,
+  "version": "SELF-013",
+  "witnesses": 3
+}
