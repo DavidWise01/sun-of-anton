@@ -1,0 +1,26 @@
+{
+  "generation": "SELF-040",
+  "assertions": 195,
+  "passed": 195,
+  "failed": 0,
+  "epochs": 32,
+  "negative_checks": 194,
+  "checks": {
+    "altered": 32,
+    "missing": 32,
+    "signature": 32,
+    "refusal": 32,
+    "identity": 32,
+    "reordered": 31,
+    "competing_signed_tip": 1,
+    "truncated": 1,
+    "replay": 1
+  },
+  "trusted_tip": "f136f2ab85ba80c717d7f96660589f4c93773d521dca101f844ef30c4b2e7e17",
+  "local_source_sha256": "69ad8bf9d67f3bf6efe84d20dfdf928ac957a846dd033b29a7dc831b00880fc0",
+  "local_results_sha256": "34c87c2f82ce0cca68b37e5a9a05b3b4ef1ce48fd59bb1c3c52c1121b0bcd78d",
+  "synthetic": true,
+  "independent_custody": "UNVERIFIED",
+  "physical_cold_recovery": "UNVERIFIED",
+  "external_finality": "HOLD"
+}
