@@ -1,0 +1,406 @@
+{
+  "baseline": {
+    "accepted_events": 3,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [],
+    "hold_total": 0,
+    "pool": 1700000,
+    "proposed": {
+      "creator-A": 850000,
+      "creator-B": 510000,
+      "creator-C": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "boundary_cases": 6144,
+  "carbon_uuid_monthly": 10000,
+  "checks": {
+    "ambiguous_license_rejection": true,
+    "bad_shares_rejection": true,
+    "baseline_exact": true,
+    "baseline_no_hold": true,
+    "cent_conservation": true,
+    "dispute_hold": true,
+    "dispute_no_redistribution": true,
+    "duplicate_approved_event_rejection": true,
+    "duplicate_receipts_idempotent": true,
+    "effective_revocation": true,
+    "empty_source_holds_pool": true,
+    "exhaustive_synthetic_combinations": true,
+    "invalid_amount_rejected": true,
+    "joint_creators": true,
+    "joint_missing_license_hold": true,
+    "license_expiry": true,
+    "missing_receipt_hold": true,
+    "missing_receipt_other_shares_unchanged": true,
+    "no_financial_execution": true,
+    "order_invariance": true,
+    "prospective_revocation": true,
+    "source_cap_rejection": true,
+    "unapproved_event_rejected": true,
+    "unknown_dispute_rejection": true,
+    "upstream_floor_and_pool_pinned": true,
+    "zero_pool": true
+  },
+  "coauthor_missing_license": {
+    "accepted_events": 3,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [
+      {
+        "cents": 340000,
+        "creator": "creator-D",
+        "event": "event-001",
+        "state": "NO_ACTIVE_LICENSE"
+      }
+    ],
+    "hold_total": 340000,
+    "pool": 1700000,
+    "proposed": {
+      "creator-A": 510000,
+      "creator-B": 510000,
+      "creator-C": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 510000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-D",
+        "event": "event-001",
+        "state": "NO_ACTIVE_LICENSE"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "coauthorship": {
+    "accepted_events": 3,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [],
+    "hold_total": 0,
+    "pool": 1700000,
+    "proposed": {
+      "creator-A": 510000,
+      "creator-B": 510000,
+      "creator-C": 340000,
+      "creator-D": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 510000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-D",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "currency": "USD cents",
+  "dispute": {
+    "accepted_events": 3,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "DISPUTE"
+      }
+    ],
+    "hold_total": 850000,
+    "pool": 1700000,
+    "proposed": {
+      "creator-B": 510000,
+      "creator-C": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "DISPUTE"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "duplicates": {
+    "accepted_events": 3,
+    "duplicates": 3,
+    "external_finality": "HOLD",
+    "held": [],
+    "hold_total": 0,
+    "pool": 1700000,
+    "proposed": {
+      "creator-A": 850000,
+      "creator-B": 510000,
+      "creator-C": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "expired": {
+    "accepted_events": 3,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "NO_ACTIVE_LICENSE"
+      }
+    ],
+    "hold_total": 510000,
+    "pool": 1700000,
+    "proposed": {
+      "creator-A": 850000,
+      "creator-C": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "NO_ACTIVE_LICENSE"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "external_finality": "HOLD",
+  "limits": [
+    "Synthetic source statements, ownership, and consent facts are assumed, not authenticated.",
+    "No tracking of viewers or personal data. No legal licensing adjudication.",
+    "Holds are accounting proposals, not escrow or transfers. Resolution protocol remains unimplemented.",
+    "Independent Bitcoin backing, cash funding, and payment authorization remain unverified."
+  ],
+  "missing_receipt": {
+    "accepted_events": 2,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "MISSING_RECEIPT"
+      }
+    ],
+    "hold_total": 340000,
+    "pool": 1700000,
+    "proposed": {
+      "creator-A": 850000,
+      "creator-B": 510000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "MISSING_RECEIPT"
+      }
+    ]
+  },
+  "named_passed": 26,
+  "pool": 1700000,
+  "real_payments": 0,
+  "revoked_after": {
+    "accepted_events": 3,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [],
+    "hold_total": 0,
+    "pool": 1700000,
+    "proposed": {
+      "creator-A": 850000,
+      "creator-B": 510000,
+      "creator-C": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "revoked_before": {
+    "accepted_events": 3,
+    "duplicates": 0,
+    "external_finality": "HOLD",
+    "held": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "NO_ACTIVE_LICENSE"
+      }
+    ],
+    "hold_total": 850000,
+    "pool": 1700000,
+    "proposed": {
+      "creator-B": 510000,
+      "creator-C": 340000
+    },
+    "real_payments": 0,
+    "rejected_receipts": 0,
+    "rows": [
+      {
+        "cents": 850000,
+        "creator": "creator-A",
+        "event": "event-001",
+        "state": "NO_ACTIVE_LICENSE"
+      },
+      {
+        "cents": 510000,
+        "creator": "creator-B",
+        "event": "event-002",
+        "state": "PROPOSED"
+      },
+      {
+        "cents": 340000,
+        "creator": "creator-C",
+        "event": "event-003",
+        "state": "PROPOSED"
+      }
+    ]
+  },
+  "schema": "ANTON/USD-025/1",
+  "silicon_uuid_monthly": 1000,
+  "synthetic": true,
+  "upstream_sha256": "94c04467650e2ec14f2e258f887fab2e7de6d32210cc0834af02b8e8009f7df4"
+}
