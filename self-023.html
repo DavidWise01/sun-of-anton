@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sun of Anton · SELF-023</title><style>body{max-width:880px;margin:2rem auto;padding:2rem;background:#f8f5ed;color:#1b302a;font:17px/1.6 system-ui}h1,h2{color:#287569}pre{padding:1.2rem;background:#172824;color:#b7f5d7;overflow:auto}a{color:#1c756d}</style><h1>SELF-023 · Witness authority is not origin authority</h1><p><strong>42 / 42 PASS</strong> in an executed local two-process Python test. Three separate constitutional bodies retained decisions i=ENGAGE, id=REFUSE, sid=HOLD. A witness may sign an attestation digest but its key does not authorize a new origin decision.</p><svg viewBox="0 0 380 230" style="max-width:530px;width:100%"><rect x="10" y="45" width="145" height="120" rx="9" fill="none" stroke="#399b91"/><rect x="225" y="45" width="145" height="120" rx="9" fill="none" stroke="#9479ce"/><path d="M155 90H225M225 128H155" stroke="#c5a144" stroke-width="2"/><text x="82" y="91" text-anchor="middle">ORIGIN</text><text x="82" y="113" text-anchor="middle">DECISION</text><text x="298" y="91" text-anchor="middle">WITNESS</text><text x="298" y="113" text-anchor="middle">ATTESTATION</text><text x="190" y="203" text-anchor="middle">SAME-HOST BOUNDARY</text></svg><h2>Local execution</h2><p>3 attestation responses accepted, 18 adversarial conditions rejected, 42 assertions overall. Witness signatures on forged decisions fail verification under the origin public key; substituted body, tampered decision, tampered challenge, duplicate witness enrollment, and signature-role confusion are rejected.</p><h2>Reproduce</h2><p><a href="./self-023.py">Minimal runnable reference</a> · <a href="./self-023-results.json">Qualification register</a>. The full executed Python with 42 assertions is available separately in the originating ChatGPT conversation; Git's Python file is smaller and does not claim test-harness parity. The full source SHA-256 is <code>a472e866fe1b58a4536abf1b5769d2f2a6f5d785e0b0828a07a7d2d74e3f2e7b</code>.</p><h2>Limits</h2><p>Both roles executed on the same host. There is no durable custody, separate administrator, authenticated remote channel, physical crash recovery, hardware key isolation, or production Anton integration. A privileged local actor may replace both roles. External finality HOLD. Live GitHub Pages deployment unverified.</p><pre>             SUN OF ANTON
+                SELF-023
+       { i } [[ id ]] (( sid ))
+             ORIGIN KEY
+                 |
+             DECISION
+                 |
+          WITNESS ATTESTS
+                 |
+             RECOVER/HOLD
+
+      WITNESS != DECISION MAKER
+      HEGEMONIC · DIODIC · TEMPORAL
+      .dlw</pre></html>
