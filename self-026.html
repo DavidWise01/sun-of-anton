@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sun of Anton · SELF-026</title><style>body{background:#f8f5ed;color:#172a27;max-width:900px;margin:2rem auto;padding:1.5rem;font:17px/1.6 system-ui}h1,h2{color:#287368}pre{background:#172a27;color:#b7f3d5;padding:1.2rem;overflow:auto}table{border-collapse:collapse}th,td{border-bottom:1px solid #b8c5bd;padding:.7rem}</style><h1>SELF-026 · Recovery after complete local reset</h1><p><strong>59 / 59 executed assertions PASS.</strong> The local working directory was destroyed and recreated. The separate witness database directory survived the reset, and the witness process was restarted with the same retained Ed25519 signing identity and original high-water commitments. Three original histories recovered, each with its REFUSE entry preserved.</p><svg viewBox="0 0 420 240" style="max-width:600px;width:100%"><rect x="12" y="52" width="140" height="100" rx="9" fill="none" stroke="#399b91"/><rect x="268" y="52" width="140" height="100" rx="9" fill="none" stroke="#9479ce"/><path d="M152 105H268" stroke="#cf9a38" stroke-width="2" stroke-dasharray="4 6"/><text x="82" y="90" text-anchor="middle">LOCAL HISTORY</text><text x="82" y="112" text-anchor="middle">DESTROY / REBUILD</text><text x="338" y="90" text-anchor="middle">WITNESS DB</text><text x="338" y="112" text-anchor="middle">RETAINED</text><text x="210" y="195" text-anchor="middle">SAME HOST · EXTERNAL CUSTODY HOLD</text></svg><h2>Executed qualification</h2><table><tr><th>Boundary</th><th>Result</th></tr><tr><td>Assertions</td><td>59/59 PASS</td></tr><tr><td>Original recoveries</td><td>3/3 PASS</td></tr><tr><td>Witness process restarts</td><td>1 PASS</td></tr><tr><td>Local history directory wipe and reconstruction</td><td>PASS</td></tr><tr><td>Old nonce replay</td><td>REJECT</td></tr><tr><td>Competing and rewritten histories</td><td>REJECT</td></tr><tr><td>Rogue origin key reenrollment</td><td>REJECT</td></tr><tr><td>Altered witness receipt and foreign signature</td><td>REJECT</td></tr><tr><td>Retained original refusal</td><td>PASS</td></tr></table><h2>Verification</h2><pre>RECOVER = ValidOriginSignedChain
+ AND CompleteBodySpecificHighwater
+ AND RetainedWitnessPublicKey
+ AND UnusedChallenge
+ AND VerifiedWitnessSignature
+ELSE HOLD</pre><p>Exact locally executed source: <code>self026.py</code> SHA-256 <code>de2d6a8f5b3034a5c0bd153f2d7d1b2bf934637c78e73bf8ec6b4cdd6c17771e</code>. Exact result SHA-256 <code>4a46fe6fc541eab11ff1292c1eeeba8ea72989d5e40351edcb19dce83ce3f7a1</code>. Both files are downloadable in the original conversation. The complete source is not yet committed to GitHub, so Git source parity is not claimed. <a href="./self-026-results.json">Published execution receipt</a>.</p><h2>Limitations</h2><p>Separately stored local directories do not constitute independent custody. The same machine's administrator could replace the witness directory too. The witness signing key is locally persisted and accessible to a privileged host operator. The original histories were restored from a preserved in-test backup; restoration itself is not independent custody. No actual power-loss test, remote witness administrator, production integration or live Pages deployment has been confirmed. External finality HOLD.</p><pre>              SUN OF ANTON · SELF-026
+      { i }    [[ id ]]    (( sid ))
+         \         |         /
+          LOCAL HISTORY: RESET
+                    |
+           TRUSTED WITNESS
+            SAME HOST STORE
+                    |
+          ORIGINAL → RECOVER
+          ROGUE    → HOLD
+
+       HEGEMONIC · DIODIC · TEMPORAL
+       .dlw</pre></html>
