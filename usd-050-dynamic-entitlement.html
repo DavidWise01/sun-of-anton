@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USD-050 · Dynamic entitlement continuity</title>
+<style>
+:root{color-scheme:dark;--bg:#101720;--card:#192633;--ink:#f5efe5;--muted:#aabccc;--line:#3a4c5b;--green:#76dec2;--amber:#f1bb78}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:36px 20px}header{border-bottom:1px solid var(--line);padding-bottom:20px}a{color:var(--green)}h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:12px 0;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 10px}p{color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}.controls,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{font-weight:600;display:block}input{width:100%;display:block;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:9px;border-radius:6px;font:inherit;accent-color:var(--green)}.metric{border-left:3px solid var(--green);padding:8px 12px}.metric strong{display:block;font-size:28px;font-variant-numeric:tabular-nums}.muted{font-size:14px;color:var(--muted)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px 5px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}.changed{color:var(--amber)}.retained{color:var(--green)}@media(max-width:680px){.controls,.metrics{grid-template-columns:1fr}main{padding:20px 12px}.panel{padding:14px}}
+</style></head><body><main><header><a href="usd-049-generalized-equity.html">USD-049 / Generalized equity</a><h1>Dynamic entitlement continuity</h1><p>USD-050 · Prospective monthly revisions · Synthetic participant pairs only</p></header>
+<section class="panel"><h2>Four-month revision sequence</h2><div class="controls"><label>Month: <output id="monthValue">4</output><input id="month" type="range" min="1" max="4" value="4"></label><label>Monthly revenue (USD)<input id="revenue" type="number" min="0" max="10000" step=".01" value="220.01"></label></div><p id="event"></p><div class="metrics"><div class="metric"><span class="muted">Closing liquid treasury</span><strong id="closing">—</strong></div><div class="metric"><span class="muted">Current reserve target</span><strong id="reserve">—</strong></div></div></section>
+<section class="panel"><h2>Entitlement versions</h2><div class="scroll"><table><thead><tr><th>Tier</th><th>Version</th><th>Status</th><th>Opening phase</th><th>Closing phase</th><th>Allocated</th></tr></thead><tbody id="tiers"></tbody></table></div></section>
+<section class="panel"><h2>Foundation continuity</h2><div class="scroll"><table><thead><tr><th>Pair</th><th>Age</th><th>Eligibility</th><th>Current foundation</th><th>Lifetime foundation</th></tr></thead><tbody id="participants"></tbody></table></div><p class="muted">A work-score revision changes enhancement only; an exit or entry revises affected tiers. Previously allocated income is never rewritten. Illustrative age rule is 18–62 inclusive.</p></section>
+<p class="muted"><a href="usd-050.py">Python model</a> · <a href="usd-050-results.json">Qualification report and historical rounding observations</a> · No real payments. External finality HOLD.</p></main>
+<script>
+const sum=a=>a.reduce((x,y)=>x+y,0),gcd=(a,b)=>{while(b)[a,b]=[b,a%b];return a;};
+const names=["Silicon","Foundation","Enhancement","Dividend"];
+function cap(p){let [k,a,w,x]=p;if(a<18||a>62)return[0,0,0,0];return [1000,10000,3000+1000*(Math.min(3,Math.floor((a-18)/11))+w+x),5850];}
+function prefix(c,b){
+ const C=sum(c);if(!b)return c.map(()=>0);if(b===C)return c.slice();
+ let D=1n;for(const v of c){let d=2n*BigInt(v);D=D/gcd(D,d)*d;}let steps=c.map(v=>D/(2n*BigInt(v)));
+ let counts=t=>steps.map((s,i)=>t<0n?0:Math.min(c[i],Number((t/s+1n)/2n)));
+ let lo=0n,hi=D;while(lo<hi){let m=(lo+hi)/2n;if(sum(counts(m))>=b)hi=m;else lo=m+1n;}
+ let a=counts(lo-1n),at=counts(lo),left=b-sum(a);for(let i=0;i<c.length;i++)if(left&&at[i]>a[i]){a[i]++;left--;}return a;
+}
+function windowAlloc(c,phase,budget){
+ const C=sum(c),B=Math.min(C,budget);if(!C)return[[],0];
+ const end=(phase+B)%C,wrap=Math.floor((phase+B)/C),a=prefix(c,phase),z=prefix(c,end);
+ return [c.map((v,i)=>v*wrap+z[i]-a[i]),end];
+}
+function simulate(opening,plan){
+ let cash=opening,vectors=[[],[],[],[]],versions=[0,0,0,0],phases=[0,0,0,0],lifetime=[{},{},{},{}],out=[];
+ for(const [input,revenue] of plan){
+  const profiles=input.slice().sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),cs=profiles.map(cap),reserve=6*sum(cs.map(c=>c[0]+c[1]));cash+=revenue;
+  let tiers=[];
+  for(let j=0;j<4;j++){
+   let vec=profiles.map((p,i)=>[p[0],cs[i][j]]).filter(v=>v[1]>0),rev=JSON.stringify(vec)!==JSON.stringify(vectors[j]);if(rev){versions[j]++;phases[j]=0;}
+   const start=phases[j],[a,end]=windowAlloc(vec.map(v=>v[1]),start,j<2?cash:Math.max(0,cash-reserve)),allocated=Object.fromEntries(vec.map((v,i)=>[v[0],a[i]]));cash-=sum(a);
+   for(const [k,x] of Object.entries(allocated))lifetime[j][k]=(lifetime[j][k]||0)+x;
+   tiers.push({version:versions[j],revision:rev,opening_phase:start,closing_phase:end,allocated,paid:sum(a),lifetime_paid_cents:{...lifetime[j]}});vectors[j]=vec;phases[j]=end;
+  }
+  out.push({closing:cash,reserve_target:reserve,tiers});
+ }return out;
+}
+const profiles=[[["A",30,1,1],["B",62,2,3],["C",17,0,0]],[["A",30,2,1],["B",62,2,3],["C",17,0,0]],[["A",30,2,1],["B",63,2,3],["C",18,0,0]],[["A",31,2,1],["B",63,2,3],["C",18,0,0]]];
+const events=["Opening roster: A and B qualify; C is below age 18.","A's work score rises. Only the enhancement entitlement changes.","B reaches age 63 and C reaches 18. All affected tier vectors change prospectively.","A ages from 30 to 31 within the same compensation band. All phases are retained."];
+const el=id=>document.getElementById(id),money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+function render(){
+ let n=Number(el("month").value),r=el("revenue");if(!r.checkValidity()||r.value==="")return;
+ let x=simulate(132000,profiles.slice(0,n).map(p=>[p,Math.round(Number(r.value)*100)]))[n-1];
+ el("monthValue").textContent=n;el("event").textContent=events[n-1];el("closing").textContent=money(x.closing);el("reserve").textContent=money(x.reserve_target);
+ el("tiers").innerHTML=x.tiers.map((t,j)=>'<tr><td>'+names[j]+'</td><td>'+t.version+'</td><td class="'+(t.revision?"changed":"retained")+'">'+(t.revision?"Revised":"Retained")+'</td><td>'+t.opening_phase+'</td><td>'+t.closing_phase+'</td><td>'+money(t.paid)+'</td></tr>').join("");
+ let f=x.tiers[1];el("participants").innerHTML=profiles[n-1].map(p=>'<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+(cap(p)[1]?"Eligible":"Outside range")+'</td><td>'+money(f.allocated[p[0]]||0)+'</td><td>'+money(f.lifetime_paid_cents[p[0]]||0)+'</td></tr>').join("");
+}
+if(typeof document!=="undefined"){["month","revenue"].forEach(id=>el(id).addEventListener("input",render));render()}
+</script></body></html>
