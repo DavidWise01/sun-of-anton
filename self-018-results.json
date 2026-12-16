@@ -1,0 +1,37 @@
+{
+  "version": "SELF-018",
+  "assertions": 57,
+  "failed": 0,
+  "bodies": 3,
+  "history_records": 9,
+  "checks_per_body": [
+    "exact cold recovery",
+    "historical refusal retained",
+    "rollback prefix rejected",
+    "empty history rejected",
+    "modified vote rejected",
+    "competing chain internally valid",
+    "competing branch rejected",
+    "challenge mismatch rejected",
+    "changed signature rejected",
+    "rogue receipt rejected under original pin",
+    "coordinated local pin replacement vulnerability demonstrated",
+    "public key substitution rejected",
+    "commitment substitution rejected",
+    "missing signature rejected",
+    "missing receipt rejected",
+    "withheld trusted checkpoint fails closed",
+    "original recovers after attacks",
+    "local source unchanged",
+    "witness reference unchanged"
+  ],
+  "local_source_sha256": "83fe1b802ea71eacdd6cd658e8426add6f9a73ca4f12fd4b153455441ae31b41",
+  "local_receipt_sha256": "a1aba99206fd16b6ad873760bf95e44660e13bd4f044d72adedc3243877e7cf7",
+  "limitations": [
+    "Both custody directories are on one machine",
+    "Coordinated local replacement of witness reference can authorize rogue chain",
+    "No physical power loss tested",
+    "No external witness deployed"
+  ],
+  "external_finality": "HOLD"
+}
