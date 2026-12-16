@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>SELF-006</title><style>body{background:#f5f1e7;color:#172525;font:18px system-ui;max-width:760px;margin:3rem auto;padding:1rem}pre{white-space:pre-wrap}</style><h1>SELF-006 · Temporal geometry</h1><p>Three bodies, each with past, present and possible states. Only present votes determine the collective decision. Actual local Python output: 59049 19683 {'ENGAGE': 729, 'HOLD': 5103, 'REFUSE': 13851}.</p><pre>from itertools import product
+from collections import Counter
+V=('ENGAGE','HOLD','REFUSE')
+def decide(present):
+    return 'REFUSE' if 'REFUSE' in present else 'ENGAGE' if present==('ENGAGE',)*3 else 'HOLD'
+counts=Counter(); checks=0
+for past,present,possible in product(product(V,repeat=3),repeat=3):
+    result=decide(present)
+    assert (result=='ENGAGE') == all(x=='ENGAGE' for x in present); checks+=1
+    assert (result=='REFUSE') == ('REFUSE' in present); checks+=1
+    assert result==decide(tuple(present)); checks+=1
+    counts[result]+=1
+print(checks,sum(counts.values()),dict(counts))</pre><p>Third assertion is redundant; model does not authenticate present states, enforce temporal transitions or persist memory. Prior SELF-005 execution not reverified. External finality HOLD.</p></html>
