@@ -1,0 +1,15 @@
+{
+  "accepted_signed_responses": 6,
+  "assertions": 59,
+  "bodies": 3,
+  "external_custody": "HOLD",
+  "failed": 0,
+  "key_storage": "SQLite private key in same host file; NOT independently protected",
+  "physical_power_loss": "UNVERIFIED",
+  "records": 9,
+  "rejected_attempts": 31,
+  "restart_cycles": 2,
+  "same_host_registry": "SQLite WAL synchronous FULL",
+  "version": "SELF-021",
+  "source_note": "Full executed qualification harness available as conversation file; Git Python is a smaller runnable reference implementation, not asserted byte-identical to executed harness."
+}
