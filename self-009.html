@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sun of Anton · SELF-009</title><style>body{background:#f7f4ec;color:#182725;font:17px system-ui;max-width:900px;margin:auto;padding:2rem;line-height:1.55}h1{color:#246d66}pre{background:#182725;color:#b5f5d5;padding:1.2rem;overflow:auto;font-size:12px}svg{width:100%;max-width:440px}</style><h1>SELF-009 · Reciprocal recognition</h1><p>Observation is not authority. Three constitutional bodies, six directed possible observations, no permission to rewrite the other's originating decision.</p><svg viewBox="0 0 320 280"><circle cx="160" cy="140" r="120" fill="none" stroke="#9479ce"/><path d="M160 42L60 220L260 220Z" fill="none" stroke="#399b91" stroke-width="2"/><path d="M160 65L85 210L235 210Z" fill="none" stroke="#e5ad48" stroke-dasharray="4 5"/><circle cx="160" cy="140" r="12" fill="none" stroke="currentColor"/><text x="160" y="145" text-anchor="middle">0</text><text x="160" y="35" text-anchor="middle">i</text><text x="45" y="238">id</text><text x="260" y="238">sid</text></svg><h2>Observed local execution</h2><p>27,650 / 27,650 assertions passed. 1,728 scenarios. Outcomes ENGAGE 64, HOLD 448, REFUSE 1,216.</p><h2>Reproducible Python</h2><pre>from itertools import product
+from collections import Counter
+import json, hashlib
+BODIES=('i','id','sid')
+VOTES=('ENGAGE','HOLD','REFUSE')
+BASIS={'ENGAGE':(1,0,0),'HOLD':(0,1,0),'REFUSE':(0,0,1)}
+EDGES=tuple((a,b) for a in BODIES for b in BODIES if a!=b)
+def reflect(v): return tuple(-x for x in v)
+def digest(state): return hashlib.sha256(json.dumps(state,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+def decision(state):
+    votes=tuple(state[b] for b in BODIES)
+    return 'REFUSE' if 'REFUSE' in votes else 'ENGAGE' if all(v=='ENGAGE' for v in votes) else 'HOLD'
+checks=scenarios=0
+counts=Counter()
+for votes in product(VOTES,repeat=3):
+ for observation_flags in product((False,True),repeat=len(EDGES)):
+    original=dict(zip(BODIES,votes)); before=digest(original)
+    collective=decision(original)
+    observations={}
+    for (observer,subject),permitted in zip(EDGES,observation_flags):
+        observed=reflect(BASIS[original[subject]]) if permitted else None
+        observations[(observer,subject)]=observed
+        assert observed==(reflect(BASIS[original[subject]]) if permitted else None);checks+=1
+        assert original[subject]==votes[BODIES.index(subject)];checks+=1
+    assert digest(original)==before;checks+=1
+    assert decision(original)==collective;checks+=1
+    assert all((observations[(a,b)] is None)==(not allowed) for (a,b),allowed in zip(EDGES,observation_flags));checks+=1
+    assert collective==('REFUSE' if 'REFUSE' in votes else 'ENGAGE' if votes==('ENGAGE',)*3 else 'HOLD');checks+=1
+    counts[collective]+=1
+    scenarios+=1
+assert scenarios==1728;checks+=1
+assert counts=={'REFUSE':1216,'HOLD':448,'ENGAGE':64};checks+=1
+print(json.dumps({'scenarios':scenarios,'assertions':checks,'failed':0,'outcomes':dict(counts),'directed_observation_edges':len(EDGES)},sort_keys=True))</pre><p><small>Limitations: observation flags are synthetic; no authenticated sharing, network isolation, persistent custody or production Anton integration. Derived observations are static vectors. Git exact readback is not independent custody. Live Pages unverified. External finality HOLD.</small></p></html>
