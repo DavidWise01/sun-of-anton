@@ -1,0 +1,105 @@
+{
+  "combined_assertions": 768,
+  "combined_originals": 16,
+  "combined_successors": 48,
+  "combined_trials": 64,
+  "contenders_per_trial": 169,
+  "contradictory_successors": 0,
+  "deadline_s": 30.0,
+  "limits": "30 second shared monotonic deadline is checked in monitored operations, not a hard realtime bound on OS scheduling, cleanup, or machine failure; child RSS is a Linux high-water statistic, not concurrent aggregate peak.",
+  "negative_controls": {
+    "assertion_corruption": "PASS (rejected)",
+    "deadline_violation": "PASS (rejected)",
+    "double_successor": "PASS (rejected)",
+    "duplicate_receipt": "PASS (rejected)",
+    "epoch_corruption": "PASS (rejected)",
+    "missing_receipt": "PASS (rejected)",
+    "scenario_corruption": "PASS (rejected)",
+    "tip_corruption": "PASS (rejected)"
+  },
+  "new_child_rss_peak_kib": 85032,
+  "r2_qualified_trials": 56,
+  "r3_initial_contenders": 1352,
+  "r3_max_trial_s": 1.420776,
+  "r3_mean_trial_s": 0.976903,
+  "r3_new_assertions": 96,
+  "r3_requalified_trials": 8,
+  "scenario_results": [
+    {
+      "assertions": 96,
+      "originals": 0,
+      "scenario": 1,
+      "successors": 8,
+      "trials": 8
+    },
+    {
+      "assertions": 96,
+      "originals": 8,
+      "scenario": 2,
+      "successors": 0,
+      "trials": 8
+    },
+    {
+      "assertions": 96,
+      "originals": 0,
+      "scenario": 3,
+      "successors": 8,
+      "trials": 8
+    },
+    {
+      "assertions": 96,
+      "originals": 0,
+      "scenario": 4,
+      "successors": 8,
+      "trials": 8
+    },
+    {
+      "assertions": 96,
+      "originals": 0,
+      "scenario": 5,
+      "successors": 8,
+      "trials": 8
+    },
+    {
+      "assertions": 96,
+      "originals": 8,
+      "scenario": 6,
+      "successors": 0,
+      "trials": 8
+    },
+    {
+      "assertions": 96,
+      "originals": 0,
+      "scenario": 7,
+      "successors": 8,
+      "trials": 8
+    },
+    {
+      "assertions": 96,
+      "originals": 0,
+      "scenario": 8,
+      "successors": 8,
+      "trials": 8
+    }
+  ],
+  "scenarios": 8,
+  "scope": "Synthetic local SQLite/WAL contention, not authenticated custody",
+  "sha256_inputs": {
+    "self048.py": "ef2417d516c62bd15c4ca77fa50a60aeee17e3a82b94e7d9bcc60c54975f7811",
+    "self050r1-results.json": "55934fb803cb7d8c94bb3076f217b2da6482cd2d84b4c9581430295d563bf2a4",
+    "self050r2-results.json": "36f70ad0954e455d009e79cd2a76865cb8ee07dfecef7bf3faa8ffe459c578bc",
+    "self050r2.py": "24757c991c5c08a1946b246aff07fe6b14f357bd0793b8d4f638fd7296c188d0"
+  },
+  "sha256_r3_results": "7a11ee7184b7a1e24020051b0d4fbecab83e16194f1fd635b52af6df0379fbb1",
+  "status": "PASS",
+  "title": "SUN OF ANTON \u00b7 SELF-050R3 \u2014 Uniform deadline requalification",
+  "total_initial_contenders_in_qualification": 10816,
+  "trust": {
+    "authenticated_signatures": "UNTESTED",
+    "external_finality": "HOLD",
+    "independent_custody": "UNVERIFIED",
+    "local_qualification": "PASS",
+    "pages": "UNVERIFIED",
+    "physical_power_loss": "UNTESTED"
+  }
+}
