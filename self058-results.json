@@ -1,0 +1,36 @@
+{
+  "schema": "SELF-058/1",
+  "scope": "exact integer cube rotations and synthetic in-memory append-only register",
+  "rotation_group_size": 24,
+  "ordered_pairs": 36,
+  "noncommuting_pairs": 24,
+  "commuting_pairs": 12,
+  "forward_inverse_trials": 1296,
+  "accepted_step_records": 10368,
+  "assertions_total": 75829,
+  "assertions_passed": 75829,
+  "assertions_by_condition": {
+    "rotation group cardinality": 1,
+    "group orthogonality": 24,
+    "group proper determinant": 24,
+    "group closure": 576,
+    "ordered pair classification": 36,
+    "refusal preserves state": 10368,
+    "prefix preserved": 10368,
+    "one append": 10368,
+    "stale predecessor refused": 10368,
+    "exact ordered replay": 10368,
+    "proper rotation": 10368,
+    "orientation in group": 10368,
+    "inverse path restores orientation": 1296,
+    "inverse path retains history": 1296
+  },
+  "failures": [],
+  "trust": {
+    "synthetic_rotation": "PASS",
+    "durable_history": "UNTESTED",
+    "authentication": "UNTESTED",
+    "external_finality": "HOLD",
+    "live_pages": "UNVERIFIED"
+  }
+}
