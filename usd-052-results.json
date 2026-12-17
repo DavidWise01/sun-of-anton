@@ -1,0 +1,624 @@
+{
+  "epochs": 1080,
+  "external_finality": "HOLD",
+  "first_witness": {
+    "budget": 3,
+    "claims": [
+      1,
+      2,
+      2
+    ],
+    "new_higher": {
+      "A": 0,
+      "B": 1,
+      "C": 2
+    },
+    "new_lower": {
+      "A": 0,
+      "B": 1,
+      "C": 1
+    },
+    "old_higher": {
+      "A": 0,
+      "B": 1,
+      "C": 2
+    },
+    "old_lower": {
+      "A": 1,
+      "B": 0,
+      "C": 1
+    },
+    "prior": {
+      "A": "-1",
+      "B": "-2",
+      "C": "3"
+    }
+  },
+  "histories": 60,
+  "history_rejections": 6,
+  "largest_one_step_squared_cost_increase": "62/5",
+  "limitations": "Monotonicity holds for fixed prior and claims within one tier as budget rises; integrated lower tiers may receive newly available funds only after higher priorities and reserves. Deadline ties use historical residual as a priority, not debt. No global squared-residual optimum or lifetime discrepancy bound under arbitrary roster changes. Unequal partial budgets iterate per allocated unit, not yet large-scale optimized. No real identity data or payment integration.",
+  "max_roster_in_wide": 12,
+  "max_terminal_abs_cents": {
+    "usd050": "2",
+    "usd051": "5/6",
+    "usd052": "13627/9361"
+  },
+  "migrated_prefix_records": 7,
+  "migration_head": "fddea07866e3044d3f1f4f281cd41830d2fb6a63b64d905c429c768c9f74704c",
+  "new_head": "daf7386f9254a86a91f730c097a1058dfc8bcaba8e4042568c643be0d2ca0947",
+  "new_records": [
+    {
+      "closing": 88003,
+      "digest": "117dc0f9dd63e943ca0db386f85b83f78b8add73f17b3c1e0b1791a6007371b9",
+      "epoch": 8,
+      "opening": 99002,
+      "previous": "fddea07866e3044d3f1f4f281cd41830d2fb6a63b64d905c429c768c9f74704c",
+      "profiles": [
+        [
+          "A",
+          31,
+          3,
+          1
+        ],
+        [
+          "D",
+          19,
+          0,
+          0
+        ]
+      ],
+      "reserve_target": 132000,
+      "revenue": 11001,
+      "schema": "USD-052",
+      "tiers": [
+        {
+          "allocated": {
+            "A": 1000,
+            "D": 1000
+          },
+          "claims": [
+            [
+              "A",
+              1000
+            ],
+            [
+              "D",
+              1000
+            ]
+          ],
+          "funded_quota": {
+            "A": "1000",
+            "D": "1000"
+          },
+          "lifetime_paid_cents": {
+            "A": 8000,
+            "B": 2000,
+            "C": 4000,
+            "D": 3000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 2000,
+          "revision": false,
+          "tier": "silicon",
+          "unfunded": 0,
+          "version": 4
+        },
+        {
+          "allocated": {
+            "A": 10000,
+            "D": 10000
+          },
+          "claims": [
+            [
+              "A",
+              10000
+            ],
+            [
+              "D",
+              10000
+            ]
+          ],
+          "funded_quota": {
+            "A": "10000",
+            "D": "10000"
+          },
+          "lifetime_paid_cents": {
+            "A": 80000,
+            "B": 20000,
+            "C": 40000,
+            "D": 30000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 20000,
+          "revision": false,
+          "tier": "foundation",
+          "unfunded": 0,
+          "version": 4
+        },
+        {
+          "allocated": {
+            "A": 0,
+            "D": 0
+          },
+          "claims": [
+            [
+              "A",
+              8000
+            ],
+            [
+              "D",
+              3000
+            ]
+          ],
+          "funded_quota": {
+            "A": "0",
+            "D": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 2,
+            "B": 2,
+            "C": 1,
+            "D": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "644/765",
+            "B": "-227/306",
+            "C": "-1/10",
+            "D": "0"
+          },
+          "paid": 0,
+          "revision": false,
+          "tier": "enhancement",
+          "unfunded": 11000,
+          "version": 5
+        },
+        {
+          "allocated": {
+            "A": 0,
+            "D": 0
+          },
+          "claims": [
+            [
+              "A",
+              5850
+            ],
+            [
+              "D",
+              5850
+            ]
+          ],
+          "funded_quota": {
+            "A": "0",
+            "D": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 0,
+          "revision": false,
+          "tier": "dividend",
+          "unfunded": 11700,
+          "version": 4
+        }
+      ]
+    },
+    {
+      "closing": 77004,
+      "digest": "e9b9e568b59dfbb117ddff4603b4704021a8aded437db6e7bbf18f80499227e2",
+      "epoch": 9,
+      "opening": 88003,
+      "previous": "117dc0f9dd63e943ca0db386f85b83f78b8add73f17b3c1e0b1791a6007371b9",
+      "profiles": [
+        [
+          "A",
+          31,
+          3,
+          1
+        ],
+        [
+          "C",
+          19,
+          1,
+          0
+        ],
+        [
+          "D",
+          19,
+          0,
+          0
+        ]
+      ],
+      "reserve_target": 198000,
+      "revenue": 22001,
+      "schema": "USD-052",
+      "tiers": [
+        {
+          "allocated": {
+            "A": 1000,
+            "C": 1000,
+            "D": 1000
+          },
+          "claims": [
+            [
+              "A",
+              1000
+            ],
+            [
+              "C",
+              1000
+            ],
+            [
+              "D",
+              1000
+            ]
+          ],
+          "funded_quota": {
+            "A": "1000",
+            "C": "1000",
+            "D": "1000"
+          },
+          "lifetime_paid_cents": {
+            "A": 9000,
+            "B": 2000,
+            "C": 5000,
+            "D": 4000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 3000,
+          "revision": true,
+          "tier": "silicon",
+          "unfunded": 0,
+          "version": 5
+        },
+        {
+          "allocated": {
+            "A": 10000,
+            "C": 10000,
+            "D": 10000
+          },
+          "claims": [
+            [
+              "A",
+              10000
+            ],
+            [
+              "C",
+              10000
+            ],
+            [
+              "D",
+              10000
+            ]
+          ],
+          "funded_quota": {
+            "A": "10000",
+            "C": "10000",
+            "D": "10000"
+          },
+          "lifetime_paid_cents": {
+            "A": 90000,
+            "B": 20000,
+            "C": 50000,
+            "D": 40000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 30000,
+          "revision": true,
+          "tier": "foundation",
+          "unfunded": 0,
+          "version": 5
+        },
+        {
+          "allocated": {
+            "A": 0,
+            "C": 0,
+            "D": 0
+          },
+          "claims": [
+            [
+              "A",
+              8000
+            ],
+            [
+              "C",
+              4000
+            ],
+            [
+              "D",
+              3000
+            ]
+          ],
+          "funded_quota": {
+            "A": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 2,
+            "B": 2,
+            "C": 1,
+            "D": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "644/765",
+            "B": "-227/306",
+            "C": "-1/10",
+            "D": "0"
+          },
+          "paid": 0,
+          "revision": true,
+          "tier": "enhancement",
+          "unfunded": 15000,
+          "version": 6
+        },
+        {
+          "allocated": {
+            "A": 0,
+            "C": 0,
+            "D": 0
+          },
+          "claims": [
+            [
+              "A",
+              5850
+            ],
+            [
+              "C",
+              5850
+            ],
+            [
+              "D",
+              5850
+            ]
+          ],
+          "funded_quota": {
+            "A": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 0,
+          "revision": true,
+          "tier": "dividend",
+          "unfunded": 17550,
+          "version": 5
+        }
+      ]
+    },
+    {
+      "closing": 66005,
+      "digest": "daf7386f9254a86a91f730c097a1058dfc8bcaba8e4042568c643be0d2ca0947",
+      "epoch": 10,
+      "opening": 77004,
+      "previous": "e9b9e568b59dfbb117ddff4603b4704021a8aded437db6e7bbf18f80499227e2",
+      "profiles": [
+        [
+          "C",
+          19,
+          1,
+          0
+        ],
+        [
+          "D",
+          19,
+          0,
+          0
+        ]
+      ],
+      "reserve_target": 132000,
+      "revenue": 11001,
+      "schema": "USD-052",
+      "tiers": [
+        {
+          "allocated": {
+            "C": 1000,
+            "D": 1000
+          },
+          "claims": [
+            [
+              "C",
+              1000
+            ],
+            [
+              "D",
+              1000
+            ]
+          ],
+          "funded_quota": {
+            "C": "1000",
+            "D": "1000"
+          },
+          "lifetime_paid_cents": {
+            "A": 9000,
+            "B": 2000,
+            "C": 6000,
+            "D": 5000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 2000,
+          "revision": true,
+          "tier": "silicon",
+          "unfunded": 0,
+          "version": 6
+        },
+        {
+          "allocated": {
+            "C": 10000,
+            "D": 10000
+          },
+          "claims": [
+            [
+              "C",
+              10000
+            ],
+            [
+              "D",
+              10000
+            ]
+          ],
+          "funded_quota": {
+            "C": "10000",
+            "D": "10000"
+          },
+          "lifetime_paid_cents": {
+            "A": 90000,
+            "B": 20000,
+            "C": 60000,
+            "D": 50000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 20000,
+          "revision": true,
+          "tier": "foundation",
+          "unfunded": 0,
+          "version": 6
+        },
+        {
+          "allocated": {
+            "C": 0,
+            "D": 0
+          },
+          "claims": [
+            [
+              "C",
+              4000
+            ],
+            [
+              "D",
+              3000
+            ]
+          ],
+          "funded_quota": {
+            "C": "0",
+            "D": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 2,
+            "B": 2,
+            "C": 1,
+            "D": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "644/765",
+            "B": "-227/306",
+            "C": "-1/10",
+            "D": "0"
+          },
+          "paid": 0,
+          "revision": true,
+          "tier": "enhancement",
+          "unfunded": 7000,
+          "version": 7
+        },
+        {
+          "allocated": {
+            "C": 0,
+            "D": 0
+          },
+          "claims": [
+            [
+              "C",
+              5850
+            ],
+            [
+              "D",
+              5850
+            ]
+          ],
+          "funded_quota": {
+            "C": "0",
+            "D": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "paid": 0,
+          "revision": true,
+          "tier": "dividend",
+          "unfunded": 11700,
+          "version": 6
+        }
+      ]
+    }
+  ],
+  "predecessor_blobs": {
+    "usd-051-results.json": "401f33994687a65e915ac484c279485da3492483",
+    "usd-051.py": "615b8f338e2ce1ff3f13d9b655461ed5e154afb7"
+  },
+  "predecessor_commit": "85612b9843ca3869d7c658e3c4b6ca3d75281b9b",
+  "previous_counterexamples": 139,
+  "real_payments": 0,
+  "repaired_counterexamples": 139,
+  "schema": "USD-052",
+  "small_adjacent_checks": 7200,
+  "small_oracle_cases": 8800,
+  "synthetic": true,
+  "terminal_squared_residual_vs_051": {
+    "improved": 2,
+    "tied": 38,
+    "worse": 20
+  },
+  "tier_budget_comparisons": 4320,
+  "wide_adjacent_checks": 10213,
+  "wide_oracle_cases": 10453
+}
