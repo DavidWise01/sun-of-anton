@@ -1,0 +1,37 @@
+{
+  "schema": "SELF-061/1",
+  "scope": "exact binary octahedral quaternion group and synthetic in-memory register",
+  "representation": "each component (a+b sqrt(2))/2, exact integer coefficients",
+  "lifted_states": 48,
+  "visible_orientations": 24,
+  "forward_inverse_trials": 1296,
+  "accepted_records": 10368,
+  "assertions_total": 46556,
+  "assertions_passed": 46556,
+  "assertions_by_condition": {
+    "binary octahedral cardinality": 1,
+    "unit norm": 48,
+    "antipodal projection": 48,
+    "antipode distinct": 48,
+    "group closure": 2304,
+    "visible group cardinality": 1,
+    "exact two-element fiber": 24,
+    "360 spinor antipode": 6,
+    "360 visible identity": 6,
+    "720 lifted identity": 6,
+    "refusal unchanged": 10368,
+    "historical prefix": 10368,
+    "stale predecessor refused": 10368,
+    "exact lifted replay": 10368,
+    "inverse restores lift": 1296,
+    "inverse retains records": 1296
+  },
+  "failures": [],
+  "trust": {
+    "geometry": "PASS",
+    "durable_history": "UNTESTED",
+    "authentication": "UNTESTED",
+    "external_finality": "HOLD",
+    "live_pages": "UNVERIFIED"
+  }
+}
