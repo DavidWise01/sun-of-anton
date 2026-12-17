@@ -1,0 +1,40 @@
+{
+  "schema": "SELF-062/1",
+  "scope": "numerical Hopf map and synthetic sequential in-memory register",
+  "base_points": 169,
+  "phases_per_fiber": 13,
+  "lifted_samples": 2197,
+  "accepted_records": 4394,
+  "tolerance": 1e-12,
+  "max_unit_norm_error": 2.220446049250313e-16,
+  "max_fiber_projection_error": 5.495323605393213e-16,
+  "assertions_total": 31462,
+  "assertions_passed": 31462,
+  "assertions_by_condition": {
+    "unit three-sphere": 2197,
+    "unit base sphere": 2197,
+    "fiber projection invariant": 2197,
+    "antipodal lift projection": 2197,
+    "distinct fiber samples": 169,
+    "full fiber closure": 169,
+    "half fiber antipode": 169,
+    "refusal unchanged": 4394,
+    "historical prefix": 4394,
+    "stale predecessor refused": 4394,
+    "phase replay": 4394,
+    "admitted phase remains on fiber": 4394,
+    "net phase restored with retained history": 169,
+    "distinct base census": 1,
+    "distinct lifted census": 1,
+    "polar fiber projection": 26
+  },
+  "failures": [],
+  "trust": {
+    "geometry": "PASS",
+    "linking_number": "THEORETICAL_NOT_NUMERICALLY_TESTED",
+    "durable_history": "UNTESTED",
+    "authentication": "UNTESTED",
+    "external_finality": "HOLD",
+    "live_pages": "UNVERIFIED"
+  }
+}
