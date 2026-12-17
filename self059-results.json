@@ -1,0 +1,38 @@
+{
+  "schema": "SELF-059/1",
+  "scope": "exact integer rotation commutators and synthetic sequential register",
+  "ordered_pairs": 36,
+  "nontrivial_pairs": 24,
+  "trivial_pairs": 12,
+  "distinct_commutators": 9,
+  "generated_subgroup_size": 12,
+  "accepted_step_records": 432,
+  "assertions_total": 2703,
+  "assertions_passed": 2703,
+  "assertions_by_condition": {
+    "commutator classification": 36,
+    "trace angle": 36,
+    "threefold closure": 36,
+    "second power nonidentity": 36,
+    "refusal unchanged": 432,
+    "append and prefix": 432,
+    "stale predecessor refused": 432,
+    "ordered replay": 432,
+    "orthogonal": 432,
+    "signed angular counts cancel": 108,
+    "expected cycle power": 108,
+    "history retained at closure": 36,
+    "distinct commutators": 1,
+    "generated subgroup cardinality": 1,
+    "generated subgroup closure": 144,
+    "canonical matrix": 1
+  },
+  "failures": [],
+  "trust": {
+    "synthetic_geometry": "PASS",
+    "durable_history": "UNTESTED",
+    "authentication": "UNTESTED",
+    "external_finality": "HOLD",
+    "live_pages": "UNVERIFIED"
+  }
+}
