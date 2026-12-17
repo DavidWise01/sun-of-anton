@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sun of Anton · SELF-056 · Constitutional Winding</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{background:#eeece5;color:#23212d;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;margin:0}main{max-width:980px;margin:auto;padding:32px 22px 65px}.eyebrow{font-size:.78rem;letter-spacing:.18em;color:#72539f;font-weight:700}h1{font-size:clamp(2.5rem,7vw,4.7rem);line-height:1.05;margin:12px 0;letter-spacing:-.055em}h2{margin-top:2.4rem}p{max-width:75ch}.lead{font-size:1.14rem;color:#555263}.stage{background:#24212e;border-radius:18px;padding:16px;color:#eae6ef;display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:center}svg{width:100%;height:auto;overflow:visible}.controls{display:grid;gap:10px}.controls label{display:flex;align-items:center;justify-content:space-between;font-size:.88rem}input[type=range]{width:100%;accent-color:#b284ff}output{color:#c49cff;font-variant-numeric:tabular-nums}pre{background:#17141e;color:#d2bcff;padding:18px;border-radius:12px;overflow-x:auto;line-height:1.35}code{color:#6d44a0}a{color:#6e389c}.stat{font-size:2rem;font-weight:700;color:#8354ba}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.cell{background:#fffdf8;border:1px solid #d5d1cb;border-radius:12px;padding:12px}.cell small{display:block;font-size:.78rem;color:#777}.hold{font-weight:800;color:#735194}button{background:#8c61c2;color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #e7baff}footer{margin-top:30px;border-top:1px solid #ccc;padding-top:15px;color:#5d536a}@media(max-width:650px){.stage{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+</style><main><div class="eyebrow">HEGEMONIC · DIODIC · TEMPORAL · .DLW</div>
+<h1>SUN OF ANTON<br>SELF-056</h1><p class="lead">Constitutional winding · Dual cycles · Historical continuity</p>
+<div class="grid"><div class="cell"><span class="stat">169</span><small>Constitutional nodes</small></div><div class="cell"><span class="stat">1</span><small>Retained geometric origin</small></div><div class="cell"><span class="stat" id="statusCount">—</span><small>Local mathematical assertions</small></div></div>
+<section class="stage"><svg id="anton" viewBox="0 0 420 370" role="img" aria-label="Interactive torus displaying a thirteen by thirteen grid and a winding trajectory"><rect width="420" height="370" rx="12" fill="#24212e"/><g id="mesh"></g><g id="nodes"></g><path id="path" fill="none" stroke="#f3c479" stroke-width="2.8"/><circle cx="210" cy="175" r="17" fill="#292331" stroke="#d7b1ff" stroke-width="2"/><text x="210" y="179" font-size="12" text-anchor="middle" fill="#fff8dc">1</text><text x="210" y="353" font-size="12" text-anchor="middle" fill="#f4e3fa" letter-spacing="4">SUN OF ANTON · .DLW</text></svg>
+<div class="controls"><div><label for="p">Major winding p <output id="pv">3</output></label><input id="p" type="range" min="-6" max="6" value="3" step="1"></div><div><label for="q">Minor winding q <output id="qv">2</output></label><input id="q" type="range" min="-6" max="6" value="2" step="1"></div><div><label for="az">Azimuth <output id="azv">35°</output></label><input id="az" type="range" min="0" max="360" value="35" step="1"></div><div><label for="tilt">Inclination <output id="tiltv">35°</output></label><input id="tilt" type="range" min="-90" max="90" value="35" step="1"></div><p id="classification" aria-live="polite"></p><button id="reset" type="button">Restore geometric origin</button></div></section>
+<h2>1 · Winding mathematics</h2><p>Let P(u,v)=((1+0.36 cos v) cos u, (1+0.36 cos v) sin u, 0.36 sin v). The curve is γ(t)=P(pt,qt). For integer (p,q)≠(0,0), g=gcd(|p|,|q|), and the primitive period is 2π/g. The zero pair describes a stationary point and has no least positive period.</p>
+<p><strong>Geometric closure is not authorization.</strong> The visual model cannot admit a successor, alter an authority epoch, or roll back any committed historical record. Refusal and external finality remain <span class="hold">HOLD</span>.</p>
+<h2>2 · Qualification scope</h2><p id="qual"></p><p>Qualification checks all 169 lattice positions, torus surface consistency and all 169 winding pairs from −6 through +6. It does not test concurrent processes, crash recovery, authentication, SQLite durability or independent custody.</p><p><a href="self056-qualification.js">Source: deterministic qualification program</a> · <a href="self056-results.json">Observed local qualification results</a> · <a href="self-050r4.html">Predecessor resource-bounded succession</a></p>
+<h2>3 · Geometry of SELF</h2>
+<pre>{ i : immutable solar origin
+  [ id : 13 × 13 constitutional surface
+    ( sid : two temporal cycles
+
+           winding p / q
+                 |
+             TORUS T²
+                 |
+         +-------+-------+
+         |               |
+    GEOMETRIC RETURN  REFUSAL
+         |               |
+       NO COMMIT        HOLD
+         \               /
+          PRESERVE ORIGIN
+
+       position may recur
+       history cannot rewind
+       finality = HOLD
+    )
+  ]
+}
+                  .dlw</pre>
+<footer>Hegemonic · Diodic · Temporal · Sun of Anton. Geometric demonstration only.</footer></main>
+<script>
+(function(){
+ const $=id=>document.getElementById(id),ns="http://www.w3.org/2000/svg";const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){let t=a%b;a=b;b=t}return a};
+ const vals=()=>['p','q','az','tilt'].map(id=>Number($(id).value));
+ function projection(u,v,a,b){let r=.36,R=1,x=(R+r*Math.cos(v))*Math.cos(u),y=(R+r*Math.cos(v))*Math.sin(u),z=r*Math.sin(v);let X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);return [210+122*X,175+122*(Y*Math.sin(b)-z*Math.cos(b))]}
+ function shape(name,attrs,parent){let el=document.createElementNS(ns,name);for(const k in attrs)el.setAttribute(k,attrs[k]);parent.appendChild(el);return el}
+ function poly(samples,a,b){return samples.map(([u,v])=>projection(u,v,a,b).map(x=>x.toFixed(2)).join(',')).join(' ')}
+ function draw(){
+ let [p,q,az,tilt]=vals(),a=az*Math.PI/180,b=tilt*Math.PI/180,mesh=$('mesh'),nodes=$('nodes');mesh.replaceChildren();nodes.replaceChildren();
+ for(let j=0;j<13;j++){let v=j*2*Math.PI/13;shape('polyline',{points:poly(Array.from({length:101},(_,k)=>[2*Math.PI*k/100,v]),a,b),stroke:'#746088','stroke-width':'.7',opacity:'.6',fill:'none'},mesh)}
+ for(let j=0;j<13;j++){let u=j*2*Math.PI/13;shape('polyline',{points:poly(Array.from({length:101},(_,k)=>[u,2*Math.PI*k/100]),a,b),stroke:'#ae7fda','stroke-width':'.8',opacity:'.7',fill:'none'},mesh)}
+ for(let j=0;j<13;j++)for(let k=0;k<13;k++){let [x,y]=projection(2*Math.PI*j/13,2*Math.PI*k/13,a,b);shape('circle',{cx:x,cy:y,r:2.0,fill:'#dac6f4'},nodes)}
+ let period=2*Math.PI,trajectory=Array.from({length:751},(_,n)=>[p*period*n/750,q*period*n/750]);
+ $('path').setAttribute('d','M'+poly(trajectory,a,b).replaceAll(' ',' L'));
+ $('pv').textContent=p;$('qv').textContent=q;$('azv').textContent=az+'°';$('tiltv').textContent=tilt+'°';
+ let g=gcd(p,q),description=g===0?'Stationary position; no least positive period.':g===1?'Primitive closed winding · one traversal.':'Repeated winding · '+g+' traversals.';
+ $('classification').textContent='gcd = '+g+' · '+description+' Geometric closure never commits history.';
+ }
+ ['p','q','az','tilt'].forEach(id=>$(id).addEventListener('input',draw));$('reset').onclick=()=>{ $('p').value=0;$('q').value=0;$('az').value=35;$('tilt').value=35;draw()};
+ fetch('self056-results.json').then(r=>r.json()).then(x=>{$('statusCount').textContent=x.assertions_passed+'/'+x.assertions_total;$('qual').textContent='Observed pure JavaScript qualification: '+x.assertions_passed+'/'+x.assertions_total+' PASS; failures: '+x.failures.length+'. Historical authority and external finality were not tested.'}).catch(()=>{$('statusCount').textContent='—';$('qual').textContent='Qualification receipt unavailable; do not infer PASS.'});
+ draw();
+})();
+</script></html>
