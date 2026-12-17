@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUN OF ANTON · SELF-050R3</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{background:#eeeae2;color:#191c23;margin:0;font:17px/1.55 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:52px 23px}header{border-bottom:2px solid #276d67;padding-bottom:25px}h1{font-size:clamp(30px,5vw,55px);line-height:1.1;margin:10px 0}h2{margin-top:44px}h3{margin-top:25px}small,.meta{color:#586065}a{color:#0f6b65}p{max-width:780px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:30px 0}.stat{border:1px solid #ccc7bf;border-radius:10px;padding:16px;background:#faf8f3}.stat b{display:block;font-size:29px;color:#116e64}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #cbc7be;padding:9px}th{font-size:14px}pre{white-space:pre-wrap;background:#12141c;color:#8af2de;padding:22px;border-radius:11px;line-height:1.4}.hold{font-weight:650;color:#784487}footer{margin:40px 0 0;border-top:1px solid #bab6af;padding-top:20px}
+</style></head><body><main>
+<header><small>HEGEMONIC · DIODIC · TEMPORAL · .dlw</small><h1>SELF-050R3</h1><p><strong>Uniform monitored-deadline requalification</strong><br>169 contenders per origin · 64 trials · one admissible continuation</p></header>
+<section class="stats"><div class="stat"><b>768 / 768</b>combined assertions PASS</div><div class="stat"><b>64 / 64</b>trials with deadline monitoring</div><div class="stat"><b>96 / 96</b>new R3 assertions PASS</div><div class="stat"><b>8 / 8</b>adversarial receipt controls rejected</div></section>
+<h2>1 · Executed scope</h2><p>SELF-050R3 re-executed the eight inherited pilot scenarios under the same 30-second monotonic deadline checks as 56 retained SELF-050R2 trials. The resulting 64-trial qualification recorded 48 accepted single successors, 16 original-state recoveries, and zero contradictory committed successors.</p>
+<table><thead><tr><th>Scenario</th><th>R3 recovered</th><th>Elapsed</th></tr></thead><tbody>
+<tr><td>169 normal contenders</td><td>W25</td><td>1.421 s</td></tr>
+<tr><td>169 early terminations</td><td>W24</td><td>0.586 s</td></tr>
+<tr><td>168 write interruptions</td><td>W25</td><td>1.057 s</td></tr>
+<tr><td>168 BEGIN interruptions</td><td>W25</td><td>1.280 s</td></tr>
+<tr><td>169 commit-stage contenders</td><td>W25</td><td>0.575 s</td></tr>
+<tr><td>169 write interruptions</td><td>W24</td><td>1.238 s</td></tr>
+<tr><td>84 early terminations</td><td>W25</td><td>0.512 s</td></tr>
+<tr><td>Mixed interruption boundaries</td><td>W25</td><td>1.147 s</td></tr>
+</tbody></table>
+<p>Mean R3 elapsed: 0.977 s; maximum: 1.421 s. The original 56 R2 receipts and eight new R3 receipts are separately retained, with inherited source and receipt SHA-256 integrity checks.</p>
+<h2>2 · Negative controls</h2><p>Eight modified receipt collections were refused: missing receipt, duplicate receipt, double successor, epoch corruption, assertion corruption, deadline violation, tip corruption and invalid scenario. These controls test the receipt validator, not independent signatures or remote custody.</p>
+<h2>3 · Geometry of self</h2><pre>{ i : immutable origin
+  [ id : 169 competing possibilities
+    ( sid : monitored temporal succession
+       W24
+        |   13 x 13
+        |   competing successors
+       [ATOMIC COMMIT]
+        |
+      W24 or W25
+        |
+       (( 1 ))
+       refusal = retained
+       finality = HOLD
+    )
+  ]
+}
+                .dlw</pre>
+<h2>4 · Executable evidence</h2><p><a href="self050r3.py">R3 qualification program</a> · <a href="self050r3-results.json">Eight new execution receipts</a> · <a href="self050r3-summary.json">Combined qualification summary</a> · <a href="self050r2.py">Inherited R2 harness</a></p>
+<h2>5 · Trust boundary</h2><p>Local synthetic SQLite/WAL concurrency qualification: <strong>PASS</strong>. A monitored 30-second deadline is not a hard real-time guarantee for process scheduling, system stalls, cleanup, or physical power loss. Recorded child high-water RSS is not aggregate concurrent peak memory. Cryptographic authority, physical cold recovery, independent external custody and public deployment verification remain unestablished.</p><p class="hold">External finality: HOLD.</p>
+<footer>Continuity is one committed history, not the denial of competing possibilities. · Hegemonic · Diodic · Temporal.</footer>
+</main></body></html>
