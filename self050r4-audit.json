@@ -1,0 +1,26 @@
+{
+  "base_assertions": 608,
+  "independent_negative_controls": 15,
+  "negative_control_results": {
+    "assertion_corruption": "PASS (rejected)",
+    "deadline_expired": "PASS (rejected)",
+    "denied_successor": "PASS (rejected)",
+    "double_successor": "PASS (rejected)",
+    "duplicate_receipt": "PASS (rejected)",
+    "missing_child": "PASS (rejected)",
+    "missing_denial": "PASS (rejected)",
+    "missing_launch": "PASS (rejected)",
+    "missing_receipt": "PASS (rejected)",
+    "process_cap_overrun": "PASS (rejected)",
+    "pss_overrun": "PASS (rejected)",
+    "unknown_mode": "PASS (rejected)",
+    "unqualified_cap": "PASS (rejected)",
+    "unqualified_repetition": "PASS (rejected)",
+    "wrong_epoch": "PASS (rejected)"
+  },
+  "receipt_count": 32,
+  "receipt_sha256": "67b93c54ef5be1c62ba1ba9757c4620042c6d5f4a4182e36fce12ca292c7ee22",
+  "schema": "SELF-050R4-audit/1",
+  "scope": "read-only integrity and completeness audit; no authenticated signer",
+  "summary_sha256": "6e0aa8302413dc3fd5250df200f8cde3a8cf6b0ff80b3e0856a9ff06e84f3fe6"
+}
