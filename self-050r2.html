@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUN OF ANTON · SELF-050R2 — Bounded quadratic succession</title>
+<style>
+:root{color-scheme:light}body{margin:0;background:#eee9e2;color:#161921;font:17px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:950px;margin:0 auto;padding:4rem 1.5rem}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.12}h2{margin-top:2.6rem}small,.muted{color:#52545e}strong{color:#176c65}code,pre{font-family:ui-monospace,monospace}pre{overflow:auto;background:#11141e;color:#b9f5e8;border-radius:10px;padding:1.3rem}table{border-collapse:collapse;width:100%}th,td{padding:.65rem;border-bottom:1px solid #c7c6bf;text-align:left}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem}.stat{border:1px solid #ccc9bf;border-radius:10px;padding:1rem}.stat b{display:block;font-size:1.65rem;color:#176c65}a{color:#176c65}.hold{color:#6c4273}footer{margin-top:4rem;border-top:1px solid #bbb;padding-top:1rem}
+</style>
+<main><small>HEGEMONIC · DIODIC · TEMPORAL · .dlw</small>
+<h1>SELF-050R2<br>Bounded quadratic temporal saturation</h1>
+<p>169 competing synthetic SQLite processes per trial. Each valid historical origin admits at most one successor. This report distinguishes inherited pilot execution from the newly executed stricter-deadline qualification.</p>
+<div class="stats"><div class="stat"><b>672/672</b>new assertions PASS</div><div class="stat"><b>768/768</b>combined assertions recorded PASS</div><div class="stat"><b>64</b>combined trials</div><div class="stat"><b>0</b>observed contradictory successors</div></div>
+<h2>Qualified matrix</h2><p>Eight interruption scenarios, eight repetitions each; only repetitions 2–8 were rerun with improved deadline checks. Earlier repetition-1 receipts are inherited from SELF-050R1.</p>
+<table><thead><tr><th>Scenario</th><th>Trials</th><th>Assertions</th><th>W25</th><th>W24</th><th>Maximum new trial</th></tr></thead><tbody><tr><td>1</td><td>8</td><td>96/96</td><td>8</td><td>0</td><td>0.979s</td></tr>
+<tr><td>2</td><td>8</td><td>96/96</td><td>0</td><td>8</td><td>0.697s</td></tr>
+<tr><td>3</td><td>8</td><td>96/96</td><td>8</td><td>0</td><td>1.273s</td></tr>
+<tr><td>4</td><td>8</td><td>96/96</td><td>8</td><td>0</td><td>1.488s</td></tr>
+<tr><td>5</td><td>8</td><td>96/96</td><td>8</td><td>0</td><td>0.788s</td></tr>
+<tr><td>6</td><td>8</td><td>96/96</td><td>0</td><td>8</td><td>1.649s</td></tr>
+<tr><td>7</td><td>8</td><td>96/96</td><td>8</td><td>0</td><td>0.721s</td></tr>
+<tr><td>8</td><td>8</td><td>96/96</td><td>8</td><td>0</td><td>1.056s</td></tr></tbody></table>
+<p>Across all trials, 48 retained W25 and 16 retained W24. Newly executed: 56 trials, 9,464 initial contender processes; mean elapsed 0.874s, maximum 1.649s.</p>
+<h2>Governing invariant</h2><p>For 169 proposals referencing the same predecessor, ∑ A<sub>k</sub> ≤ 1. The implementation uses SQLite <code>BEGIN IMMEDIATE</code>, conditional predecessor validation, UNIQUE history-parent constraint, transaction rollback on child process exit, and restart readback.</p>
+<pre>{ i : immutable origin
+  [ id : 13 × 13 = 169 possible futures
+    ( sid : single durable succession
+        W24 --[atomic commit]--&gt; W25
+        successors &lt;= 1
+        refusal = retained
+        finality = HOLD
+    )
+  ]
+}</pre>
+<h2>Auditable artifacts</h2>
+<p><a href="self050r2.py">Exact executed R2 Python source</a> · <a href="self050r2-results.json">Complete R2 trial receipts</a> · <a href="self050r2-summary.json">Machine-readable summary</a>.</p>
+<p>SHA-256 (uncompressed R2 source): <code>24757c991c5c08a1946b246aff07fe6b14f357bd0793b8d4f638fd7296c188d0</code></p>
+<p>SHA-256 (uncompressed R2 receipts): <code>36f70ad0954e455d009e79cd2a76865cb8ee07dfecef7bf3faa8ffe459c578bc</code></p>
+<h2>Trust boundaries</h2><p><strong>Local contention and rollback/restart checks: PASS.</strong> The 30-second deadline covers the explicitly monitored portion of each new trial, not all external cleanup or a hard real-time guarantee. The observed maximum child RSS (93.137 MiB) is a per-child maximum, not aggregate concurrent system memory. Signature authorization, actual power-loss recovery and independent custody are not demonstrated.</p>
+<p class="hold"><b>External finality: HOLD.</b></p>
+<footer>Possibility expands; committed history remains singular. · SUN OF ANTON · SELF-050R2</footer></main></html>
