@@ -1,0 +1,106 @@
+{
+  "title": "SUN OF ANTON \u00b7 SELF-050R2 \u2014 Bounded quadratic temporal saturation",
+  "record_kind": "local synthetic qualification with one inherited pilot repetition per scenario",
+  "status": "672/672 newly executed PASS, 768/768 combined recorded PASS",
+  "contenders_per_trial": 169,
+  "new_trials": 56,
+  "inherited_trials": 8,
+  "combined_trials": 64,
+  "new_assertions": 672,
+  "inherited_assertions": 96,
+  "combined_assertions": 768,
+  "initial_contender_processes_new": 9464,
+  "initial_contender_processes_combined": 10816,
+  "new_mean_elapsed_s": 0.874406,
+  "new_max_elapsed_s": 1.649241,
+  "new_max_child_rss_mib": 93.137,
+  "rss_interpretation": "Linux ru_maxrss for maximum single child; not aggregate concurrent peak and not a power-loss guarantee",
+  "global_deadline_s_r2": 30,
+  "global_deadline_limitation": "Applies to monitored trial operations; cleanup/finally and external process launch are not hard real-time guaranteed",
+  "new_deadline_expirations": 0,
+  "new_assertion_failures": 0,
+  "new_successors": 42,
+  "new_originals": 14,
+  "combined_successors": 48,
+  "combined_originals": 16,
+  "scenario_results": [
+    {
+      "scenario": 1,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 8,
+      "originals": 0,
+      "new_max_seconds": 0.978741
+    },
+    {
+      "scenario": 2,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 0,
+      "originals": 8,
+      "new_max_seconds": 0.696932
+    },
+    {
+      "scenario": 3,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 8,
+      "originals": 0,
+      "new_max_seconds": 1.273209
+    },
+    {
+      "scenario": 4,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 8,
+      "originals": 0,
+      "new_max_seconds": 1.487527
+    },
+    {
+      "scenario": 5,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 8,
+      "originals": 0,
+      "new_max_seconds": 0.787808
+    },
+    {
+      "scenario": 6,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 0,
+      "originals": 8,
+      "new_max_seconds": 1.649241
+    },
+    {
+      "scenario": 7,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 8,
+      "originals": 0,
+      "new_max_seconds": 0.720563
+    },
+    {
+      "scenario": 8,
+      "trials": 8,
+      "assertions": 96,
+      "successors": 8,
+      "originals": 0,
+      "new_max_seconds": 1.056207
+    }
+  ],
+  "sha256": {
+    "self048.py": "ef2417d516c62bd15c4ca77fa50a60aeee17e3a82b94e7d9bcc60c54975f7811",
+    "self050r1-results.json": "55934fb803cb7d8c94bb3076f217b2da6482cd2d84b4c9581430295d563bf2a4",
+    "self050r2.py": "24757c991c5c08a1946b246aff07fe6b14f357bd0793b8d4f638fd7296c188d0",
+    "self050r2-results.json": "36f70ad0954e455d009e79cd2a76865cb8ee07dfecef7bf3faa8ffe459c578bc"
+  },
+  "trust_boundaries": {
+    "local_sqlite_contention": "PASS",
+    "authenticated_signatures": "UNTESTED",
+    "physical_power_loss": "UNTESTED",
+    "independent_custody": "UNVERIFIED",
+    "external_finality": "HOLD",
+    "r1_same_strict_deadline": "NOT TESTED"
+  }
+}
