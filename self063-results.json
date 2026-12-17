@@ -1,0 +1,13 @@
+{
+  "schema": "SELF-063/1", "status": "PASS",
+  "consecutive_refinements_required": 2,
+  "source_commit": "84a45964854af32ccff58ccdb555e94fb79c7ed9",
+  "fibers": 169, "id": "13*j+k, zero-based", "shift_turns": "(1+((137*i+31) mod 347))/349",
+  "pairs": 14196, "passed": 14196, "unresolved": 0, "positive": 14196, "negative": 0,
+  "tolerance": 1e-8, "integrals_by_final_grid_side": {"128": 10657, "256": 11099, "512": 5924, "1024": 660, "2048": 52},
+  "max_abs_gauss_minus_disk": {"value": 1.2212453270876722e-15, "pair": [102, 147]},
+  "max_abs_shift_minus_base": {"value": 1.2212453270876722e-15, "pair": [165, 166]},
+  "max_abs_last_refinement": {"value": 3.5644616147578745e-09, "pair": [83, 152]},
+  "controls": {"passed": true, "reversed_gauss": -1, "reversed_disk": -1, "separated_gauss": 3.3886585544073995e-21, "separated_disk": 0, "coincident_disk_refused": true},
+  "scope": "Numerical geometry, two phase grids per pair. External finality HOLD."
+}

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linked once · SELF-063 · Sun of Anton</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffc675;--aqua:#61e6cc;--sub:#adb6c7;--rule:#333945;--white:#f6f1e6}
+body{margin:0;background:#0b0e14;color:var(--white);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1170px,93%);margin:auto}
+header,footer,.row,.tags,.pair,.buttons{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:22px 0;flex-wrap:wrap}header{border-bottom:1px solid var(--rule)}
+.brand,.tag,small,output,footer,button,input[type=number]{font:12px/1.5 ui-monospace,monospace;letter-spacing:.06em}
+.brand,.tag,small{letter-spacing:.13em;text-transform:uppercase}
+.brand{font-weight:700;display:flex;align-items:center;gap:13px}
+header a,footer a{color:var(--sub);text-decoration:none}
+a{color:var(--aqua);text-underline-offset:4px}
+h1,h2,strong{font-family:Georgia,serif;font-weight:400;margin:0;letter-spacing:-.04em}
+h1{font-size:clamp(46px,6vw,84px);line-height:1.1}
+h2{font-size:30px}p{margin:8px 0;color:var(--sub)}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:30px;padding:35px 0 28px}
+.intro p{max-width:490px;font-size:17px}
+.gold{color:var(--gold)}.mint{color:var(--aqua)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 345px;border:1px solid var(--rule);background:#10141d}
+figure{margin:0;position:relative;background:radial-gradient(ellipse,#202337,#0d111c 73%);overflow:hidden}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.tags,figcaption{position:absolute;left:21px;right:21px;pointer-events:none}
+.tags{top:19px}figcaption{bottom:18px;color:var(--sub);font-size:13px}
+aside{border-left:1px solid var(--rule);padding:24px}
+aside .row{margin:0 0 12px}
+section{padding:18px 0;border-top:1px solid var(--rule)}
+section label{font-size:15px}
+input[type=number],button{background:#171e2a;color:var(--white);border:1px solid #414759;border-radius:5px;padding:8px 10px;font-size:13px;letter-spacing:0}
+input[type=number]{width:75px;font-size:15px}
+button{cursor:pointer;flex:auto}button:hover,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+input[type=range]{width:100%;accent-color:currentColor;cursor:pointer;margin:12px 0 0}
+output{font-size:13px;letter-spacing:0}small{color:var(--sub)}
+.live{display:flex;gap:18px;align-items:center;margin:12px 0 18px}
+.live strong{font-size:54px;line-height:1.2}
+.buttons{gap:6px;flex-wrap:wrap}
+.stats,.notes{display:grid;gap:24px;padding:28px 0;border-bottom:1px solid var(--rule)}
+.stats{grid-template-columns:repeat(4,1fr)}.stats strong{font-size:clamp(28px,3vw,44px);display:block;line-height:1.25}
+.notes{grid-template-columns:1fr 1fr;gap:5%}.notes p{line-height:1.65}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:850px){.intro{display:block;padding:22px 0 12px}.lab{grid-template-columns:1fr}figure{height:clamp(350px,80vw,520px)}aside{border:0;border-top:1px solid var(--rule);padding:16px 20px}.stats{grid-template-columns:repeat(2,1fr)}.notes{grid-template-columns:1fr;gap:18px}.tags{left:12px;right:12px}.tag,small{font-size:10px}header{padding:15px 0}figcaption{left:12px;font-size:12px}.live{margin:0 0 10px}section{padding:12px 0}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="-22 -22 44 44" width="38" height="38" aria-hidden="true"><circle r="10" fill="#ffc675"/><circle r="17" fill="none" stroke="#ffc675" stroke-width="9" stroke-dasharray="1.22 7" /></svg>Sun of Anton</div><a class="tag" href="self-062.html">← SELF-062</a></header>
+<div class="intro"><div><small class="gold">SELF-063 &nbsp; / &nbsp; Hopf linking</small><h1>Linked once.</h1></div>
+<p>Each of Anton’s 169 fibers loops through every other fiber once. Move the starting points along the curves. Reverse one direction to change the sign.</p></div>
+<div class="lab">
+<figure>
+<canvas id="plot" tabindex="0" aria-label="Two oriented Hopf circles in a field of equatorial fibers. Drag or use arrow keys to rotate."></canvas>
+<div class="tags"><span class="tag gold" id="nameA"></span><span class="tag mint" id="nameB"></span></div>
+<figcaption>Drag to rotate · Arrow keys also work</figcaption>
+</figure>
+<aside>
+<small>Live Gauss integral</small><div class="live" aria-live="polite"><strong id="sign" class="mint">…</strong><output id="estimate"></output></div>
+<section class="gold">
+<div class="row"><label for="a">Fiber A</label><input type="number" min="0" max="168" value="78" id="a"></div>
+<div class="pair"><label for="pa">Phase A</label><output id="oa"></output></div>
+<input id="pa" type="range" min="0" max="360" value="0"></section>
+<section class="mint">
+<div class="row"><label for="b">Fiber B</label><input type="number" min="0" max="168" value="84" id="b"></div>
+<div class="pair"><label for="pb">Phase B</label><output id="ob"></output></div>
+<input id="pb" type="range" min="0" max="360" value="0"></section>
+<div class="buttons"><button id="rev" aria-pressed="false">Reverse B</button><button id="field" aria-pressed="true">Equator</button><button id="reset">Reset</button></div>
+<p style="font-size:13px;margin-top:14px">Choose two IDs from 0 to 168. The browser recomputes this pair separately from the recorded census.</p>
+</aside>
+</div>
+<div class="stats">
+<div><small>Pairs at +1</small><strong>14,196 / 14,196</strong></div>
+<div><small>Gauss integrals</small><strong>28,392</strong></div>
+<div><small>Peak phase drift</small><strong>1.22 × 10⁻¹⁵</strong></div>
+<div><small>Unresolved pairs</small><strong>0</strong></div>
+</div>
+<div class="notes">
+<article><h2>Two ways to count</h2><p>Take two circles in three dimensions. Count the signed crossings of one through the disk spanned by the other. Swap the circles and count again. Both counts agreed with the Gauss integral for every pair.</p>
+<p>The gold and mint markers show the starting phases. The arrows show direction. Changing the start leaves a full loop intact. Reversing one traversal changes +1 to −1. Moving the circles far apart gave zero within tolerance.</p>
+<p>Faint lines trace the equatorial set. Each fiber ID is 13<i>j</i> + <i>k</i>, with both indices running from 0 to 12.</p></article>
+<article><h2>Why two checks matter</h2><p>For pairs 66 / 163 and 77 / 162, the first two grids agreed within 10⁻⁸ but missed the disk count by 1.74 × 10⁻⁶. The <a href="self063-pilot.json">first run</a> stopped at HOLD.</p>
+<p>The full rerun required two successive grid doublings to agree within 10⁻⁸. Both pairs reached 512 samples per curve. Each pair was evaluated from zero phase and again with a distinct deterministic offset for each fiber. The largest discrepancy from a disk count was 1.22 × 10⁻¹⁵.</p>
+<p>These measurements cover the sampled geometry. They do not test durable succession or authentication. External finality remains HOLD.</p></article>
+</div>
+<footer><nav><a href="self063-results.json">Qualification JSON ↗</a><a href="https://github.com/DavidWise01/sun-of-anton/blob/main/self063-qualification.cpp">C++ source ↗</a></nav><span>Hegemonic · Diodic · Temporal &nbsp; .dlw</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('plot'),ctx=canvas.getContext('2d');
+const {sin,cos,PI,sqrt}=Math,T=2*PI;
+let yaw,pitch,reverse,field,job,drag;
+function data(i){
+ const p=T*(i%13)/13,h=PI*(1+Math.floor(i/13))/28,C=cos(h),S=sin(h);
+ return {p,C,S,E:[C*cos(p),C*sin(p),S],D:[-sin(p),cos(p),0]};
+}
+function circle(f,b){
+ return f.E.map((x,i)=>(x*cos(b)+f.D[i]*(sin(b)+f.S))/f.C);
+}
+function angle(f,a){return Math.atan2(sin(a-f.p)-f.S,f.C*cos(a-f.p))}
+function samples(f,start,n){
+ const g=new Float64Array(n*6);
+ for(let m=0;m<n;m++){
+  let a=start+T*m/n,u=f.S*cos(a-f.p),v=f.S*sin(a-f.p),k=1/(1-v);
+  let x=f.C*cos(a)*k,y=f.C*sin(a)*k,z=u*k;
+  g.set([x,y,z,-y+u*x*k,x+u*y*k,(-v+u*z)*k],6*m);
+ }
+ return g;
+}
+function integral(A,B,n){
+ let total=0;
+ for(let i=0;i<A.length;i+=6){
+  let row=0,dx=A[i+3],dy=A[i+4],dz=A[i+5];
+  for(let j=0;j<B.length;j+=6){
+   let x=A[i]-B[j],y=A[i+1]-B[j+1],z=A[i+2]-B[j+2],r=x*x+y*y+z*z;
+   row+=(x*(dy*B[j+5]-dz*B[j+4])+y*(dz*B[j+3]-dx*B[j+5])+z*(dx*B[j+4]-dy*B[j+3]))/(r*sqrt(r));
+  }
+  total+=row;
+ }
+ return total*PI/(n*n);
+}
+const ids=()=>[$('a').valueAsNumber,$('b').valueAsNumber];
+const phases=()=>[+$('pa').value*PI/180,+$('pb').value*PI/180];
+const valid=()=>ids().every(i=>Number.isInteger(i)&&i>=0&&i<169)&&ids()[0]!==ids()[1];
+function calculate(){
+ let [a,b]=ids().map(data),[u,v]=phases(),last=NaN,stable=0;
+ for(let n=32;n<=2048;n*=2){
+  let r=integral(samples(a,u,n),samples(b,v,n),n)*(reverse?-1:1);
+  stable=Math.abs(last-r)<1e-8?stable+1:0;last=r;
+  if(stable>=2&&Math.abs(Math.abs(r)-1)<1e-8){
+   $('sign').textContent=r<0?'−1':'+1';
+   $('estimate').textContent=r.toFixed(10)+' · N='+n;return;
+  }
+ }
+ $('sign').textContent='—';$('estimate').textContent='Unresolved';
+}
+function draw(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,k=Math.min(2,devicePixelRatio||1);
+ canvas.width=W*k;canvas.height=H*k;ctx.scale(k,k);ctx.translate(W/2,H/2);
+ let R=Math.min(W,H)*.417;
+ for(let i=0;i<120;i++){
+  let t=T*i/120;ctx.beginPath();ctx.moveTo(R*cos(t),R*sin(t));let r=R+(i%10?3:9);
+  ctx.lineTo(r*cos(t),r*sin(t));ctx.strokeStyle=i%10?'#35394c':'#777994';ctx.stroke();
+ }
+ if(!valid())return;
+ let colors=['#ffc675','#61e6cc'],which=ids(),F=which.map(data),P=phases(),segs=[];
+ function turn([x,y,z]){
+  let q=x*cos(yaw)-z*sin(yaw),r=x*sin(yaw)+z*cos(yaw);
+  return [q,-y*cos(pitch)+r*sin(pitch),y*sin(pitch)+r*cos(pitch)];
+ }
+ let pts=F.flatMap(f=>Array.from({length:144},(_,i)=>turn(circle(f,T*i/144))));
+ let range=[0,1].map(j=>[Math.min(...pts.map(p=>p[j])),Math.max(...pts.map(p=>p[j]))]);
+ let scale=Math.min(W*.82/(range[0][1]-range[0][0]),H*.74/(range[1][1]-range[1][0]));
+ function pos(f,t){return turn(circle(f,t)).map((x,i)=>i===2?x:(x-(range[i][0]+range[i][1])/2)*scale)}
+
+ if(field)for(let i=78;i<=90;i++)if(!which.includes(i)){
+  let f=data(i);ctx.beginPath();
+  for(let m=0;m<=240;m++){let [x,y]=pos(f,m*T/240);ctx.lineTo(x,y)}
+  ctx.strokeStyle='#afa0fc55';ctx.lineWidth=1.1;ctx.stroke();
+ }
+ F.forEach((f,j)=>{
+  for(let i=0;i<48;i++){
+   const path=Array.from({length:13},(_,k)=>pos(f,T*(12*i+k)/576));
+   segs.push({path,z:path[6][2],j});
+  }
+  let t=angle(f,P[j]),a=pos(f,t),b=pos(f,t+.001*(j&&reverse?-1:1));
+  segs.push({a,b,z:a[2],j,marker:true});
+ });
+ for(let {path,j,marker} of segs.sort((a,b)=>a.z-b.z)){
+  if(marker)continue;
+  ctx.beginPath();for(let [x,y] of path)ctx.lineTo(x,y);
+  ctx.lineCap='butt';ctx.strokeStyle='#10141f';ctx.lineWidth=11;ctx.stroke();
+  ctx.lineCap='round';ctx.strokeStyle=colors[j];ctx.lineWidth=5;ctx.stroke();
+  ctx.strokeStyle='#ffffff88';ctx.lineWidth=1.25;ctx.stroke();
+ }
+ for(let {a,b,j,marker} of segs)if(marker){
+  ctx.save();ctx.translate(a[0],a[1]);ctx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+  ctx.shadowBlur=16;ctx.shadowColor=colors[j];ctx.fillStyle=colors[j];ctx.beginPath();
+  ctx.moveTo(23,0);ctx.lineTo(9,-7);ctx.lineTo(9,7);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,8,0,T);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#10141f';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,3,0,T);ctx.fillStyle='white';ctx.fill();ctx.restore();
+ }
+}
+function update(){
+ clearTimeout(job);$('sign').textContent='—';
+ ['a','b'].forEach(i=>{
+  $('o'+i).textContent=$('p'+i).value+'°';
+  $('name'+i.toUpperCase()).textContent='Fiber '+i.toUpperCase()+' / '+$(i).value;
+ });
+ $('rev').setAttribute('aria-pressed',reverse);$('field').setAttribute('aria-pressed',field);
+ draw();$('estimate').textContent=valid()?'Computing…':'Choose distinct IDs 0–168';
+ if(valid())job=setTimeout(calculate,60);
+}
+function reset(){
+ yaw=-.12;pitch=.22;reverse=false;field=true;$('a').value=78;$('b').value=84;$('pa').value=80;$('pb').value=220;update();
+}
+$('reset').onclick=reset;$('rev').onclick=()=>{reverse=!reverse;update()};
+$('field').onclick=()=>{field=!field;$('field').setAttribute('aria-pressed',field);draw()};
+for(let el of document.querySelectorAll('input'))el.oninput=update;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.009;pitch+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()}};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=.1*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));pitch+=.1*((e.key==='ArrowDown')-(e.key==='ArrowUp'));draw()}};
+reset();new ResizeObserver(draw).observe(canvas);
+</script></html>
