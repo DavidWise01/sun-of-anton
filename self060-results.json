@@ -1,0 +1,59 @@
+{
+  "schema": "SELF-060/1",
+  "scope": "exact integer rotation groups, quotient products and synthetic append-only register",
+  "group_sizes": [
+    1,
+    4,
+    12,
+    24
+  ],
+  "quotient_sizes": [
+    4,
+    3,
+    2
+  ],
+  "quotient_element_orders": [
+    [
+      1,
+      2,
+      2,
+      2
+    ],
+    [
+      1,
+      3,
+      3
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "history_pairs": 24,
+  "accepted_records": 48,
+  "assertions_total": 1962,
+  "assertions_passed": 1962,
+  "assertions_by_condition": {
+    "group cardinality": 4,
+    "inverse membership": 41,
+    "group closure": 737,
+    "V4 axial half-turn identity": 1,
+    "faithful diagonal action": 1,
+    "A4 even diagonal permutations": 24,
+    "normality": 340,
+    "quotient index": 3,
+    "quotient product well-defined": 736,
+    "quotient element orders": 3,
+    "inverse restores orientation": 24,
+    "historical prefix": 24,
+    "replay agrees": 24
+  },
+  "failures": [],
+  "trust": {
+    "geometry": "PASS",
+    "durable_history": "UNTESTED",
+    "authentication": "UNTESTED",
+    "external_finality": "HOLD",
+    "live_pages": "UNVERIFIED"
+  }
+}
