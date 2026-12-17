@@ -1,0 +1,1851 @@
+{
+  "adverse": {
+    "baseline_cost": "27211/14112",
+    "forecast": [
+      [
+        [
+          [
+            "A",
+            3
+          ],
+          [
+            "B",
+            3
+          ],
+          [
+            "C",
+            1
+          ]
+        ],
+        4
+      ],
+      [
+        [
+          [
+            "A",
+            3
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "C",
+            1
+          ]
+        ],
+        1
+      ],
+      [
+        [
+          [
+            "A",
+            3
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "C",
+            3
+          ]
+        ],
+        3
+      ]
+    ],
+    "gated_cost": "27211/14112",
+    "gated_steps": [
+      {
+        "allocation": {
+          "A": 1,
+          "B": 2,
+          "C": 1
+        },
+        "certificate": {
+          "baseline_assumed_cost": "2885/882",
+          "baseline_schedule": [
+            "B",
+            "A",
+            "B",
+            "C",
+            "A",
+            "B",
+            "A"
+          ],
+          "candidate_assumed_cost": "2549/882",
+          "candidate_schedule": [
+            "B",
+            "A",
+            "B",
+            "A",
+            "B",
+            "C",
+            "A"
+          ],
+          "expected_benefit": "8/21",
+          "primitive_prefix_excess": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "50/21",
+            "-32/21",
+            "0",
+            "0"
+          ],
+          "reason": "REFUSE_EXCESS",
+          "scenarios": [
+            [
+              1,
+              "1/4"
+            ],
+            [
+              3,
+              "1/2"
+            ],
+            [
+              5,
+              "1/4"
+            ]
+          ],
+          "tolerance": "0",
+          "worst_prefix_excess": "50/21"
+        },
+        "local_realized_excess": "0",
+        "residual": {
+          "A": "-13/21",
+          "B": "22/21",
+          "C": "-3/7"
+        },
+        "schedule": [
+          "B",
+          "A",
+          "B",
+          "C",
+          "A",
+          "B",
+          "A"
+        ],
+        "score": "734/441"
+      },
+      {
+        "allocation": {
+          "A": 0,
+          "B": 1,
+          "C": 0
+        },
+        "certificate": {
+          "baseline_assumed_cost": "979/392",
+          "baseline_schedule": [
+            "B",
+            "A",
+            "A",
+            "B",
+            "C",
+            "A"
+          ],
+          "candidate_assumed_cost": "979/392",
+          "candidate_schedule": [
+            "B",
+            "A",
+            "A",
+            "B",
+            "C",
+            "A"
+          ],
+          "expected_benefit": "0",
+          "primitive_prefix_excess": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "reason": "IDENTICAL",
+          "scenarios": [
+            [
+              1,
+              "1/4"
+            ],
+            [
+              3,
+              "1/2"
+            ],
+            [
+              4,
+              "1/4"
+            ]
+          ],
+          "tolerance": "0",
+          "worst_prefix_excess": "0"
+        },
+        "local_realized_excess": "0",
+        "residual": {
+          "A": "-5/42",
+          "B": "8/21",
+          "C": "-11/42"
+        },
+        "schedule": [
+          "B",
+          "A",
+          "A",
+          "B",
+          "C",
+          "A"
+        ],
+        "score": "67/294"
+      },
+      {
+        "allocation": {
+          "A": 1,
+          "B": 1,
+          "C": 1
+        },
+        "certificate": {
+          "baseline_assumed_cost": "1891/2352",
+          "baseline_schedule": [
+            "B",
+            "A",
+            "C",
+            "A",
+            "B",
+            "C",
+            "A",
+            "C"
+          ],
+          "candidate_assumed_cost": "1891/2352",
+          "candidate_schedule": [
+            "B",
+            "A",
+            "C",
+            "A",
+            "B",
+            "C",
+            "A",
+            "C"
+          ],
+          "expected_benefit": "0",
+          "primitive_prefix_excess": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "reason": "IDENTICAL",
+          "scenarios": [
+            [
+              0,
+              "1/4"
+            ],
+            [
+              2,
+              "1/2"
+            ],
+            [
+              4,
+              "1/4"
+            ]
+          ],
+          "tolerance": "0",
+          "worst_prefix_excess": "0"
+        },
+        "local_realized_excess": "0",
+        "residual": {
+          "A": "1/168",
+          "B": "11/84",
+          "C": "-23/168"
+        },
+        "schedule": [
+          "B",
+          "A",
+          "C",
+          "A",
+          "B",
+          "C",
+          "A",
+          "C"
+        ],
+        "score": "169/4704"
+      }
+    ],
+    "history": [],
+    "oracle_cost": "27211/14112",
+    "prior": {
+      "A": "-4/3",
+      "B": "4/3",
+      "C": "0"
+    },
+    "ungated_cost": "109195/14112"
+  },
+  "all_budget_bound_checks": 25062,
+  "baseline_total_regret": "3397/420",
+  "exact_threshold_boundary_checks": 40,
+  "external_finality": "HOLD",
+  "first_admission": {
+    "budget": 2,
+    "certificate": {
+      "baseline_assumed_cost": "3097/1764",
+      "baseline_schedule": [
+        "C",
+        "B",
+        "C",
+        "A",
+        "B",
+        "C",
+        "B"
+      ],
+      "candidate_assumed_cost": "2929/1764",
+      "candidate_schedule": [
+        "C",
+        "B",
+        "C",
+        "B",
+        "C",
+        "A",
+        "B"
+      ],
+      "expected_benefit": "2/21",
+      "primitive_prefix_excess": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "65/42",
+        "-4/21",
+        "0",
+        "0"
+      ],
+      "reason": "ADMIT_BOUNDED",
+      "scenarios": [
+        [
+          3,
+          "1/4"
+        ],
+        [
+          5,
+          "1/2"
+        ],
+        [
+          7,
+          "1/4"
+        ]
+      ],
+      "tolerance": "2",
+      "worst_prefix_excess": "65/42"
+    },
+    "claims": [
+      [
+        "A",
+        1
+      ],
+      [
+        "B",
+        3
+      ],
+      [
+        "C",
+        3
+      ]
+    ],
+    "prior": {
+      "A": "1/12",
+      "B": "-5/6",
+      "C": "3/4"
+    }
+  },
+  "history_rejections": 11,
+  "limitations": "Default zero tolerance. Admit forecast change only if expected two-stage scenario objective strictly improves and maximum same-state squared-residual excess over every budget prefix is within exact tolerance. Repeated primitive blocks give the same excess. Refusal selects USD-053 for current residual state; this is a local bound, not a pathwise guarantee against a separate baseline trajectory. Synthetic forecasts remain uncalibrated. No real identity, payment, tax or custody integration.",
+  "migrated_prefix_records": 19,
+  "migration_head": "d0e3d4346b9ff57e3debaa9fd5d9070042f0378a1e3ef5820cb39cff0b43a70d",
+  "new_head": "3e007328a44393cc1196388153015457449b593d8ca58496563b536ab9834e9a",
+  "new_records": [
+    {
+      "closing": 0,
+      "decision": {
+        "commitment": "d2c9cbca60fd30cbff626ea431b90b27d5f1e96e4681443c1914a9da05ecccbd",
+        "epoch": 20,
+        "gate_certificates": [
+          {
+            "baseline_assumed_cost": "0",
+            "baseline_schedule": [
+              "F",
+              "G"
+            ],
+            "candidate_assumed_cost": "0",
+            "candidate_schedule": [
+              "F",
+              "G"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                1500,
+                "1/4"
+              ],
+              [
+                2000,
+                "3/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "1/9",
+            "baseline_schedule": [
+              "F",
+              "G"
+            ],
+            "candidate_assumed_cost": "1/9",
+            "candidate_schedule": [
+              "F",
+              "G"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                5226,
+                "1/4"
+              ],
+              [
+                10226,
+                "1/2"
+              ],
+              [
+                15226,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "0",
+            "baseline_schedule": [
+              "F",
+              "G"
+            ],
+            "candidate_assumed_cost": "0",
+            "candidate_schedule": [
+              "F",
+              "G"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                0,
+                "3/4"
+              ],
+              [
+                2000,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "1/8",
+            "baseline_schedule": [
+              "F",
+              "G"
+            ],
+            "candidate_assumed_cost": "1/8",
+            "candidate_schedule": [
+              "F",
+              "G"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                0,
+                "3/4"
+              ],
+              [
+                2925,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          }
+        ],
+        "history_ratios": [
+          [
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "2253/5000",
+            "19001/30000",
+            "9001/20000"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "previous": "d0e3d4346b9ff57e3debaa9fd5d9070042f0378a1e3ef5820cb39cff0b43a70d",
+        "profiles": [
+          [
+            "F",
+            22,
+            1,
+            0
+          ],
+          [
+            "G",
+            20,
+            1,
+            0
+          ]
+        ],
+        "schedules": [
+          [
+            "F",
+            "G"
+          ],
+          [
+            "F",
+            "G"
+          ],
+          [
+            "F",
+            "G"
+          ],
+          [
+            "F",
+            "G"
+          ]
+        ],
+        "tolerance": "0"
+      },
+      "digest": "e6b1d3a935943b47495be5d149372282c939b2463ec9edbb2784fd5c177847e2",
+      "epoch": 20,
+      "opening": 0,
+      "previous": "d0e3d4346b9ff57e3debaa9fd5d9070042f0378a1e3ef5820cb39cff0b43a70d",
+      "profiles": [
+        [
+          "F",
+          22,
+          1,
+          0
+        ],
+        [
+          "G",
+          20,
+          1,
+          0
+        ]
+      ],
+      "reserve_target": 132000,
+      "revenue": 11001,
+      "schema": "USD-056",
+      "tiers": [
+        {
+          "allocated": {
+            "F": 1000,
+            "G": 1000
+          },
+          "claims": [
+            [
+              "F",
+              1000
+            ],
+            [
+              "G",
+              1000
+            ]
+          ],
+          "funded_quota": {
+            "F": "1000",
+            "G": "1000"
+          },
+          "lifetime_paid_cents": {
+            "A": 9000,
+            "B": 2000,
+            "C": 8000,
+            "D": 10000,
+            "E": 7000,
+            "F": 6000,
+            "G": 3000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0"
+          },
+          "paid": 2000,
+          "primitive_schedule": [
+            "F",
+            "G"
+          ],
+          "revision": false,
+          "tier": "silicon",
+          "unfunded": 0,
+          "version": 12
+        },
+        {
+          "allocated": {
+            "F": 4501,
+            "G": 4500
+          },
+          "claims": [
+            [
+              "F",
+              10000
+            ],
+            [
+              "G",
+              10000
+            ]
+          ],
+          "funded_quota": {
+            "F": "9001/2",
+            "G": "9001/2"
+          },
+          "lifetime_paid_cents": {
+            "A": 90000,
+            "B": 20000,
+            "C": 80000,
+            "D": 100000,
+            "E": 60840,
+            "F": 39841,
+            "G": 15334
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "-1/3",
+            "F": "-1/3",
+            "G": "2/3"
+          },
+          "paid": 9001,
+          "primitive_schedule": [
+            "F",
+            "G"
+          ],
+          "revision": false,
+          "tier": "foundation",
+          "unfunded": 10999,
+          "version": 12
+        },
+        {
+          "allocated": {
+            "F": 0,
+            "G": 0
+          },
+          "claims": [
+            [
+              "F",
+              4000
+            ],
+            [
+              "G",
+              4000
+            ]
+          ],
+          "funded_quota": {
+            "F": "0",
+            "G": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 2,
+            "B": 2,
+            "C": 1,
+            "D": 0,
+            "E": 0,
+            "F": 0,
+            "G": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "644/765",
+            "B": "-227/306",
+            "C": "-1/10",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0"
+          },
+          "paid": 0,
+          "primitive_schedule": [
+            "F",
+            "G"
+          ],
+          "revision": false,
+          "tier": "enhancement",
+          "unfunded": 8000,
+          "version": 13
+        },
+        {
+          "allocated": {
+            "F": 0,
+            "G": 0
+          },
+          "claims": [
+            [
+              "F",
+              5850
+            ],
+            [
+              "G",
+              5850
+            ]
+          ],
+          "funded_quota": {
+            "F": "0",
+            "G": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0,
+            "E": 0,
+            "F": 0,
+            "G": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0"
+          },
+          "paid": 0,
+          "primitive_schedule": [
+            "F",
+            "G"
+          ],
+          "revision": false,
+          "tier": "dividend",
+          "unfunded": 11700,
+          "version": 12
+        }
+      ]
+    },
+    {
+      "closing": 0,
+      "decision": {
+        "commitment": "803e9baf4df333edaac5aa94c28c9eb32912751325e07e3fcb0b99cb94091147",
+        "epoch": 21,
+        "gate_certificates": [
+          {
+            "baseline_assumed_cost": "0",
+            "baseline_schedule": [
+              "F",
+              "G",
+              "H"
+            ],
+            "candidate_assumed_cost": "0",
+            "candidate_schedule": [
+              "F",
+              "G",
+              "H"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                2250,
+                "1/4"
+              ],
+              [
+                3000,
+                "3/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "4/9",
+            "baseline_schedule": [
+              "G",
+              "H",
+              "F"
+            ],
+            "candidate_assumed_cost": "4/9",
+            "candidate_schedule": [
+              "G",
+              "H",
+              "F"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                7834,
+                "1/4"
+              ],
+              [
+                15334,
+                "1/2"
+              ],
+              [
+                22834,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "0",
+            "baseline_schedule": [
+              "F",
+              "G",
+              "H",
+              "F",
+              "G",
+              "H",
+              "F",
+              "G",
+              "H",
+              "F",
+              "G",
+              "H",
+              "F",
+              "G"
+            ],
+            "candidate_assumed_cost": "0",
+            "candidate_schedule": [
+              "F",
+              "G",
+              "H",
+              "F",
+              "G",
+              "H",
+              "F",
+              "G",
+              "H",
+              "F",
+              "G",
+              "H",
+              "F",
+              "G"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                0,
+                "3/4"
+              ],
+              [
+                3500,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "1/3",
+            "baseline_schedule": [
+              "F",
+              "G",
+              "H"
+            ],
+            "candidate_assumed_cost": "1/3",
+            "candidate_schedule": [
+              "F",
+              "G",
+              "H"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                0,
+                "3/4"
+              ],
+              [
+                4387,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          }
+        ],
+        "history_ratios": [
+          [
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "19001/30000",
+            "9001/20000",
+            "9001/20000"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "previous": "e6b1d3a935943b47495be5d149372282c939b2463ec9edbb2784fd5c177847e2",
+        "profiles": [
+          [
+            "F",
+            22,
+            2,
+            0
+          ],
+          [
+            "G",
+            20,
+            1,
+            1
+          ],
+          [
+            "H",
+            23,
+            1,
+            0
+          ]
+        ],
+        "schedules": [
+          [
+            "F",
+            "G",
+            "H"
+          ],
+          [
+            "G",
+            "H",
+            "F"
+          ],
+          [
+            "F",
+            "G",
+            "H",
+            "F",
+            "G",
+            "H",
+            "F",
+            "G",
+            "H",
+            "F",
+            "G",
+            "H",
+            "F",
+            "G"
+          ],
+          [
+            "F",
+            "G",
+            "H"
+          ]
+        ],
+        "tolerance": "0"
+      },
+      "digest": "e7a1be40ab579d747d7d3ffe731fd14d0eae4a39e1f81d97b81a6ccad1dc0f84",
+      "epoch": 21,
+      "opening": 0,
+      "previous": "e6b1d3a935943b47495be5d149372282c939b2463ec9edbb2784fd5c177847e2",
+      "profiles": [
+        [
+          "F",
+          22,
+          2,
+          0
+        ],
+        [
+          "G",
+          20,
+          1,
+          1
+        ],
+        [
+          "H",
+          23,
+          1,
+          0
+        ]
+      ],
+      "reserve_target": 198000,
+      "revenue": 22001,
+      "schema": "USD-056",
+      "tiers": [
+        {
+          "allocated": {
+            "F": 1000,
+            "G": 1000,
+            "H": 1000
+          },
+          "claims": [
+            [
+              "F",
+              1000
+            ],
+            [
+              "G",
+              1000
+            ],
+            [
+              "H",
+              1000
+            ]
+          ],
+          "funded_quota": {
+            "F": "1000",
+            "G": "1000",
+            "H": "1000"
+          },
+          "lifetime_paid_cents": {
+            "A": 9000,
+            "B": 2000,
+            "C": 8000,
+            "D": 10000,
+            "E": 7000,
+            "F": 7000,
+            "G": 4000,
+            "H": 1000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "paid": 3000,
+          "primitive_schedule": [
+            "F",
+            "G",
+            "H"
+          ],
+          "revision": true,
+          "tier": "silicon",
+          "unfunded": 0,
+          "version": 13
+        },
+        {
+          "allocated": {
+            "F": 6333,
+            "G": 6334,
+            "H": 6334
+          },
+          "claims": [
+            [
+              "F",
+              10000
+            ],
+            [
+              "G",
+              10000
+            ],
+            [
+              "H",
+              10000
+            ]
+          ],
+          "funded_quota": {
+            "F": "19001/3",
+            "G": "19001/3",
+            "H": "19001/3"
+          },
+          "lifetime_paid_cents": {
+            "A": 90000,
+            "B": 20000,
+            "C": 80000,
+            "D": 100000,
+            "E": 60840,
+            "F": 46174,
+            "G": 21668,
+            "H": 6334
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "-1/3",
+            "F": "1/3",
+            "G": "1/3",
+            "H": "-1/3"
+          },
+          "paid": 19001,
+          "primitive_schedule": [
+            "G",
+            "H",
+            "F"
+          ],
+          "revision": true,
+          "tier": "foundation",
+          "unfunded": 10999,
+          "version": 13
+        },
+        {
+          "allocated": {
+            "F": 0,
+            "G": 0,
+            "H": 0
+          },
+          "claims": [
+            [
+              "F",
+              5000
+            ],
+            [
+              "G",
+              5000
+            ],
+            [
+              "H",
+              4000
+            ]
+          ],
+          "funded_quota": {
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 2,
+            "B": 2,
+            "C": 1,
+            "D": 0,
+            "E": 0,
+            "F": 0,
+            "G": 0,
+            "H": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "644/765",
+            "B": "-227/306",
+            "C": "-1/10",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "paid": 0,
+          "primitive_schedule": [
+            "F",
+            "G",
+            "H",
+            "F",
+            "G",
+            "H",
+            "F",
+            "G",
+            "H",
+            "F",
+            "G",
+            "H",
+            "F",
+            "G"
+          ],
+          "revision": true,
+          "tier": "enhancement",
+          "unfunded": 14000,
+          "version": 14
+        },
+        {
+          "allocated": {
+            "F": 0,
+            "G": 0,
+            "H": 0
+          },
+          "claims": [
+            [
+              "F",
+              5850
+            ],
+            [
+              "G",
+              5850
+            ],
+            [
+              "H",
+              5850
+            ]
+          ],
+          "funded_quota": {
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0,
+            "E": 0,
+            "F": 0,
+            "G": 0,
+            "H": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "paid": 0,
+          "primitive_schedule": [
+            "F",
+            "G",
+            "H"
+          ],
+          "revision": true,
+          "tier": "dividend",
+          "unfunded": 17550,
+          "version": 13
+        }
+      ]
+    },
+    {
+      "closing": 0,
+      "decision": {
+        "commitment": "fcf21aad595d96c28654cdfff5af49c81c535d9b67c6b53563830760ba0ac82c",
+        "epoch": 22,
+        "gate_certificates": [
+          {
+            "baseline_assumed_cost": "0",
+            "baseline_schedule": [
+              "G",
+              "H"
+            ],
+            "candidate_assumed_cost": "0",
+            "candidate_schedule": [
+              "G",
+              "H"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                1500,
+                "1/4"
+              ],
+              [
+                2000,
+                "3/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "5/18",
+            "baseline_schedule": [
+              "G",
+              "H"
+            ],
+            "candidate_assumed_cost": "5/18",
+            "candidate_schedule": [
+              "G",
+              "H"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                5223,
+                "1/4"
+              ],
+              [
+                10223,
+                "1/2"
+              ],
+              [
+                15223,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "0",
+            "baseline_schedule": [
+              "G",
+              "H",
+              "G",
+              "H",
+              "G",
+              "H",
+              "G",
+              "H",
+              "G"
+            ],
+            "candidate_assumed_cost": "0",
+            "candidate_schedule": [
+              "G",
+              "H",
+              "G",
+              "H",
+              "G",
+              "H",
+              "G",
+              "H",
+              "G"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                0,
+                "3/4"
+              ],
+              [
+                2250,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          },
+          {
+            "baseline_assumed_cost": "1/8",
+            "baseline_schedule": [
+              "G",
+              "H"
+            ],
+            "candidate_assumed_cost": "1/8",
+            "candidate_schedule": [
+              "G",
+              "H"
+            ],
+            "expected_benefit": "0",
+            "primitive_prefix_excess": [
+              "0",
+              "0",
+              "0"
+            ],
+            "reason": "IDENTICAL",
+            "scenarios": [
+              [
+                0,
+                "3/4"
+              ],
+              [
+                2925,
+                "1/4"
+              ]
+            ],
+            "tolerance": "0",
+            "worst_prefix_excess": "0"
+          }
+        ],
+        "history_ratios": [
+          [
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "9001/20000",
+            "9001/20000",
+            "19001/30000"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "previous": "e7a1be40ab579d747d7d3ffe731fd14d0eae4a39e1f81d97b81a6ccad1dc0f84",
+        "profiles": [
+          [
+            "G",
+            20,
+            1,
+            1
+          ],
+          [
+            "H",
+            23,
+            1,
+            0
+          ]
+        ],
+        "schedules": [
+          [
+            "G",
+            "H"
+          ],
+          [
+            "G",
+            "H"
+          ],
+          [
+            "G",
+            "H",
+            "G",
+            "H",
+            "G",
+            "H",
+            "G",
+            "H",
+            "G"
+          ],
+          [
+            "G",
+            "H"
+          ]
+        ],
+        "tolerance": "0"
+      },
+      "digest": "3e007328a44393cc1196388153015457449b593d8ca58496563b536ab9834e9a",
+      "epoch": 22,
+      "opening": 0,
+      "previous": "e7a1be40ab579d747d7d3ffe731fd14d0eae4a39e1f81d97b81a6ccad1dc0f84",
+      "profiles": [
+        [
+          "G",
+          20,
+          1,
+          1
+        ],
+        [
+          "H",
+          23,
+          1,
+          0
+        ]
+      ],
+      "reserve_target": 132000,
+      "revenue": 11001,
+      "schema": "USD-056",
+      "tiers": [
+        {
+          "allocated": {
+            "G": 1000,
+            "H": 1000
+          },
+          "claims": [
+            [
+              "G",
+              1000
+            ],
+            [
+              "H",
+              1000
+            ]
+          ],
+          "funded_quota": {
+            "G": "1000",
+            "H": "1000"
+          },
+          "lifetime_paid_cents": {
+            "A": 9000,
+            "B": 2000,
+            "C": 8000,
+            "D": 10000,
+            "E": 7000,
+            "F": 7000,
+            "G": 5000,
+            "H": 2000
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "paid": 2000,
+          "primitive_schedule": [
+            "G",
+            "H"
+          ],
+          "revision": true,
+          "tier": "silicon",
+          "unfunded": 0,
+          "version": 14
+        },
+        {
+          "allocated": {
+            "G": 4501,
+            "H": 4500
+          },
+          "claims": [
+            [
+              "G",
+              10000
+            ],
+            [
+              "H",
+              10000
+            ]
+          ],
+          "funded_quota": {
+            "G": "9001/2",
+            "H": "9001/2"
+          },
+          "lifetime_paid_cents": {
+            "A": 90000,
+            "B": 20000,
+            "C": 80000,
+            "D": 100000,
+            "E": 60840,
+            "F": 46174,
+            "G": 26169,
+            "H": 10834
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "-1/3",
+            "F": "1/3",
+            "G": "-1/6",
+            "H": "1/6"
+          },
+          "paid": 9001,
+          "primitive_schedule": [
+            "G",
+            "H"
+          ],
+          "revision": true,
+          "tier": "foundation",
+          "unfunded": 10999,
+          "version": 14
+        },
+        {
+          "allocated": {
+            "G": 0,
+            "H": 0
+          },
+          "claims": [
+            [
+              "G",
+              5000
+            ],
+            [
+              "H",
+              4000
+            ]
+          ],
+          "funded_quota": {
+            "G": "0",
+            "H": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 2,
+            "B": 2,
+            "C": 1,
+            "D": 0,
+            "E": 0,
+            "F": 0,
+            "G": 0,
+            "H": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "644/765",
+            "B": "-227/306",
+            "C": "-1/10",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "paid": 0,
+          "primitive_schedule": [
+            "G",
+            "H",
+            "G",
+            "H",
+            "G",
+            "H",
+            "G",
+            "H",
+            "G"
+          ],
+          "revision": true,
+          "tier": "enhancement",
+          "unfunded": 9000,
+          "version": 15
+        },
+        {
+          "allocated": {
+            "G": 0,
+            "H": 0
+          },
+          "claims": [
+            [
+              "G",
+              5850
+            ],
+            [
+              "H",
+              5850
+            ]
+          ],
+          "funded_quota": {
+            "G": "0",
+            "H": "0"
+          },
+          "lifetime_paid_cents": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0,
+            "E": 0,
+            "F": 0,
+            "G": 0,
+            "H": 0
+          },
+          "lifetime_rounding_cents": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0",
+            "E": "0",
+            "F": "0",
+            "G": "0",
+            "H": "0"
+          },
+          "paid": 0,
+          "primitive_schedule": [
+            "G",
+            "H"
+          ],
+          "revision": true,
+          "tier": "dividend",
+          "unfunded": 11700,
+          "version": 14
+        }
+      ]
+    }
+  ],
+  "policy_053_total_regret": "0",
+  "policy_epochs": 108,
+  "policy_gate_census": {
+    "IDENTICAL": 431,
+    "REFUSE_EXCESS": 1
+  },
+  "policy_oracle_matches": 36,
+  "policy_total_regret": "0",
+  "policy_trajectories": 36,
+  "policy_vs_053": {
+    "improved": 0,
+    "tied": 36,
+    "worse": 0
+  },
+  "predecessor_blobs": {
+    "usd-055-results.json": "6b5bf54aa726dc02a4cafa2ee28f59ecd035d222",
+    "usd-055.py": "367d81d1a395e074834fb02c12bb865b594f96f4"
+  },
+  "predecessor_commit": "0c4f8f88fcde94f449817d38265b08f2c7f02d91",
+  "real_payments": 0,
+  "scaled_period_budget_checks": 21001,
+  "schema": "USD-056",
+  "synthetic": true,
+  "tier_budget_comparisons": 432,
+  "tiny_trajectories": 240,
+  "tolerance_sweep": {
+    "0": {
+      "admitted": 0,
+      "better": 0,
+      "identical": 700,
+      "mean_regret_decimal": 0.03370039682539683,
+      "oracle_matches": 228,
+      "peak": "12/5",
+      "refused_excess": 20,
+      "refused_no_benefit": 0,
+      "regret": "3397/420",
+      "tied": 240,
+      "worse": 0
+    },
+    "1": {
+      "admitted": 3,
+      "better": 0,
+      "identical": 700,
+      "mean_regret_decimal": 0.03370039682539683,
+      "oracle_matches": 228,
+      "peak": "12/5",
+      "refused_excess": 17,
+      "refused_no_benefit": 0,
+      "regret": "3397/420",
+      "tied": 240,
+      "worse": 0
+    },
+    "1/2": {
+      "admitted": 1,
+      "better": 0,
+      "identical": 700,
+      "mean_regret_decimal": 0.03370039682539683,
+      "oracle_matches": 228,
+      "peak": "12/5",
+      "refused_excess": 19,
+      "refused_no_benefit": 0,
+      "regret": "3397/420",
+      "tied": 240,
+      "worse": 0
+    },
+    "1/4": {
+      "admitted": 0,
+      "better": 0,
+      "identical": 700,
+      "mean_regret_decimal": 0.03370039682539683,
+      "oracle_matches": 228,
+      "peak": "12/5",
+      "refused_excess": 20,
+      "refused_no_benefit": 0,
+      "regret": "3397/420",
+      "tied": 240,
+      "worse": 0
+    },
+    "1/8": {
+      "admitted": 0,
+      "better": 0,
+      "identical": 700,
+      "mean_regret_decimal": 0.03370039682539683,
+      "oracle_matches": 228,
+      "peak": "12/5",
+      "refused_excess": 20,
+      "refused_no_benefit": 0,
+      "regret": "3397/420",
+      "tied": 240,
+      "worse": 0
+    },
+    "2": {
+      "admitted": 11,
+      "better": 1,
+      "identical": 700,
+      "mean_regret_decimal": 0.03064484126984127,
+      "oracle_matches": 229,
+      "peak": "12/5",
+      "refused_excess": 9,
+      "refused_no_benefit": 0,
+      "regret": "3089/420",
+      "tied": 239,
+      "worse": 0
+    }
+  },
+  "ungated_total_regret": "127/10"
+}
