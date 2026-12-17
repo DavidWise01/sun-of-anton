@@ -1,0 +1,27 @@
+{
+  "schema": "SELF-056/1",
+  "scope": "local-pure-JavaScript-geometric-qualification",
+  "geometry": "ring torus R=1 r=0.36",
+  "winding_domain": "p,q integer -6..6",
+  "constitutional_nodes": 169,
+  "origin": 1,
+  "winding_pairs": 169,
+  "primitive_pairs": 96,
+  "nonprimitive_pairs": 72,
+  "stationary_pairs": 1,
+  "assertions_total": 1186,
+  "assertions_passed": 1186,
+  "failures": [],
+  "trust": {
+    "geometry": "PASS",
+    "historical_ledger": "NOT TESTED",
+    "authenticated_succession": "NOT TESTED",
+    "external_finality": "HOLD",
+    "github_pages": "NOT YET VERIFIED"
+  },
+  "notes": [
+    "Floating-point surface tolerance 1e-12, discrete 13x13 address test.",
+    "Sample-orbit check is modulo prime 13; it is not a proof of distributed consistency.",
+    "No live authority database, key material, or previous qualification receipt was modified."
+  ]
+}
