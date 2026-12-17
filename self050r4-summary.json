@@ -1,0 +1,62 @@
+{
+  "assertions_passed": 608,
+  "assertions_total": 608,
+  "contenders_per_normal_trial": 169,
+  "contradictory_successors": 0,
+  "denial_processes_launched": 8,
+  "denial_trials": 8,
+  "input_sha256": {
+    "self048.py": "ef2417d516c62bd15c4ca77fa50a60aeee17e3a82b94e7d9bcc60c54975f7811",
+    "self050r2.py": "24757c991c5c08a1946b246aff07fe6b14f357bd0793b8d4f638fd7296c188d0",
+    "self050r3-summary.json": "4dccac839cbf51f240d8738776b2651c4f2facbc7d3eda56a6b05201971f0773"
+  },
+  "limits": [
+    "Sum of sampled PSS is proportional memory and may miss peaks; this is a sampled operational guard, not hard kernel memory reservation. VmRSS sums overcount shared pages.",
+    "Resource denial is explicitly injected, not a kernel OOM or RLIMIT failure.",
+    "A 30-second monotonic deadline is monitored and is not hard real-time.",
+    "Process-capacity bound applies to intentionally gated contender batches, not unrelated system processes.",
+    "No cryptographic signatures, external witness, cold restart after machine failure, or external finality qualified."
+  ],
+  "max_normal_elapsed_s": 2.021899,
+  "max_observed_live_children": 32,
+  "max_sampled_sum_child_pss_kib": 163545,
+  "max_sampled_sum_child_vmrss_kib": 2941792,
+  "mean_normal_elapsed_s": 1.023519,
+  "memory_budget_kib": 524288,
+  "normal_originals": 6,
+  "normal_processes_launched": 4056,
+  "normal_successors": 18,
+  "normal_trials": 24,
+  "per_cap": {
+    "16": {
+      "peak_observed_live_children": 16,
+      "peak_pss_kib": 119678,
+      "peak_vmrss_kib": 1440784,
+      "trials": 8
+    },
+    "32": {
+      "peak_observed_live_children": 32,
+      "peak_pss_kib": 163545,
+      "peak_vmrss_kib": 2941792,
+      "trials": 8
+    },
+    "8": {
+      "peak_observed_live_children": 8,
+      "peak_pss_kib": 103758,
+      "peak_vmrss_kib": 680948,
+      "trials": 8
+    }
+  },
+  "resource_denials": 8,
+  "results_sha256": "67b93c54ef5be1c62ba1ba9757c4620042c6d5f4a4182e36fce12ca292c7ee22",
+  "schema": "SELF-050R4/1",
+  "scope": "synthetic-local-SQLite-process-cap-and-denial-tests",
+  "trust": {
+    "authenticated_authority": "UNTESTED",
+    "external_finality": "HOLD",
+    "independent_external_custody": "UNVERIFIED",
+    "live_pages": "UNVERIFIED",
+    "physical_power_loss": "UNTESTED",
+    "synthetic_qualification": "PASS"
+  }
+}
