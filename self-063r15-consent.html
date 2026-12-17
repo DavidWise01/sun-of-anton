@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consent-gated diffusion · SELF-063R15 · Sun of Anton</title>
+<style>
+*{box-sizing:border-box}body{background:#0b0e14;color:#f6f1e6;font:16px/1.55 system-ui;margin:0;--mint:#65e7ce;--gold:#ffc675;--rule:#30394a;--dim:#b8bfd1}main{max-width:1020px;margin:auto;padding:0 5% 45px}
+nav,footer,.row,.stats,.legend{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap}nav,footer{padding:22px 0;border-bottom:1px solid var(--rule)}
+nav,small,footer,output,.tag,.legend{font:13px/1.5 ui-monospace,monospace}a{color:var(--mint);text-underline-offset:4px}h1,h2,strong{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(40px,6.3vw,74px);line-height:1.05}h2{font-size:31px;line-height:1.2}p,small{color:var(--dim)}.tag{color:var(--mint);letter-spacing:.12em;margin:36px 0 12px}p{max-width:76ch}
+.stats{padding:16px 0 23px;border-bottom:1px solid var(--rule)}strong{display:block;font-size:34px;line-height:1.25}
+section{padding:28px 0;border-bottom:1px solid var(--rule)}.legend{justify-content:flex-start;gap:22px;color:var(--dim)}.gold{color:var(--gold)}.mint{color:var(--mint)}.track{background:#111721;border:1px solid var(--rule);border-radius:12px;padding:18px;margin:18px 0}
+canvas{width:100%;height:275px;display:block}button{font:inherit;font-size:14px;color:var(--dim);border:1px solid #424e60;background:none;border-radius:6px;cursor:pointer;padding:8px 13px}button[aria-pressed=true]{color:#0b0e14;background:var(--gold);border-color:var(--gold)}input{accent-color:var(--mint);width:100%;margin:18px 0}output{color:var(--gold)}.eq{font:clamp(16px,2.2vw,21px) Georgia,serif;color:var(--mint);line-height:1.7}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 0;border-bottom:1px solid var(--rule);font-weight:400}th{color:var(--dim);font-size:14px}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}code{overflow-wrap:anywhere}footer{border:0}@media(max-width:550px){.track{padding:12px}.stats{gap:12px}strong{font-size:25px}.legend{gap:10px;font-size:12px}canvas{height:236px}}
+</style></head>
+<body><main>
+<nav><a href="index.html">SUN OF ANTON</a><span>SELF-063R15</span><a href="self-063r14-diffusion.html">← R14</a></nav>
+<div class="tag">TEMPORAL DIFFUSION &nbsp; / &nbsp; 15</div>
+<h1>The right to pause</h1>
+<p>A fiber can leave the group without losing its current value. Its neighbors continue to evolve. When it returns, diffusion resumes from the value it kept.</p>
+<div class="stats"><div><strong class="mint">2,600 / 2,600</strong><small>checks passed</small></div><div><strong>347</strong><small>evolution trials</small></div><div><strong>169</strong><small>origins</small></div><div><strong>0</strong><small>failed checks</small></div></div>
+<section>
+<div class="row"><h2>Follow fiber 120</h2><div><button id="pause" aria-pressed="true">Withdraw &amp; rejoin</button> <button id="stay" aria-pressed="false">Stay in</button></div></div>
+<p>All 169 fibers start together. From time 0.5 to 1, only fibers 0–83 remain active in the withdrawal trial. From 1 to 1.5, fibers 42–168 take part. Everyone returns for the last interval. “Stay in” adds fiber 120 to the second interval.</p>
+<div class="track">
+<div class="legend"><span class="gold">━ Fiber 120</span><span class="mint">━ Fiber 40</span><span>┄ Global mean</span></div>
+<canvas id="chart" role="img" aria-label="State by time for fibers 120 and 40. A horizontal segment indicates a retained value during refusal."></canvas>
+<label for="time">Observation time</label>
+<input id="time" type="range" min="0" max="200" step="1" value="75">
+<div class="row"><output id="readout" for="time"></output><small id="group"></small></div>
+</div>
+<p id="note">Fiber 120 held 0.413509 throughout its withdrawal. Its value reached 0.215831 after the next half-unit of participation.</p>
+<small>The plot evaluates the closed form with κ = 0.01. The initial states and withdrawal schedule match the Python trial. Times use model units.</small>
+</section>
+<section><h2>Only mutual consent creates a coupling</h2>
+<p>Each interval starts with a Boolean flag for every fiber. With m consenting fibers, the active graph is a complete graph on m vertices. All other vertices are isolated. For a consenting fiber, μ is the mean of those m values at the start of the interval.</p>
+<div class="eq">wᵢⱼ = cᵢ cⱼ Λᵢⱼ<br>fᵢ(t) = μ + (fᵢ(0) − μ) exp(−mκt)</div>
+<p>With fewer than two participants the entire state stays fixed. Otherwise active squared disagreement falls by a factor of exp(−2mκt). The global mean is conserved even when membership changes. Each new group can have a different mean.</p></section>
+<section><h2>Qualification record</h2>
+<p>The original <a href="self-063.html">SELF-063 geometry</a> replay produced 14,196 positive links and a byte-identical JSON summary. Its pair records supplied the adjacency matrix for a separate SciPy matrix exponential comparison. The maximum component error was 4.87 × 10⁻¹⁴ or less, within the absolute tolerance of 10⁻¹⁰.</p>
+<table><thead><tr><th>Selected checks</th><th>Passed</th></tr></thead><tbody>
+<tr><td>Independent matrix exponential</td><td>347 / 347</td></tr>
+<tr><td>Global mean</td><td>347 / 347</td></tr>
+<tr><td>Bitwise retention for all refusing fibers</td><td>340 / 340</td></tr>
+<tr><td>Active output unchanged after adding 1,000 to every refusing input</td><td>339 / 339</td></tr>
+<tr><td>Active disagreement energy</td><td>345 / 345</td></tr>
+<tr><td>Malformed masks rejected</td><td>5 / 5</td></tr></tbody></table>
+<p>Counts vary because some tests require both groups or at least two participants. Coverage includes every active count from 0 to 169, every single refusal, and a four-interval switching trial. It does not exhaust all 2¹⁶⁹ masks.</p>
+<p>Consent is a simulated input. Authentication, durable custody and external finality remain open.</p>
+<p>Run <code>python3 self-063r15.py</code> in the checkout with NumPy, SciPy and g++ with OpenMP. The script rebuilds and runs the original C++ census before testing diffusion.</p></section>
+<footer><a href="https://github.com/DavidWise01/sun-of-anton/blob/main/self-063r15.py">Python source</a><a href="self-063r15-results.json">Full JSON receipt</a><a href="self063-results.json">Geometry receipt</a><span>.dlw</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), canvas=el('chart'), ctx=canvas.getContext('2d');
+let withdraw=true;
+const initial=Array.from({length:169},(_,i)=>i===0?-0:Math.sin(i+1)+.1*Math.cos(3*i));
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function active(i,k){return k===1?i<84||(!withdraw&&i===120):k===2?i>=42:true}
+function advance(x,k,t){
+ const a=x.filter((v,i)=>active(i,k)), mean=avg(a), q=Math.exp(-.01*a.length*t);
+ return x.map((v,i)=>active(i,k)?mean+(v-mean)*q:v);
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1;
+ canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+ const X=t=>38+(w-52)*t/2,Y=v=>16+(1-v)*(h-48)/1.2;
+ const start=[initial]; for(let k=0;k<4;k++) start.push(advance(start[k],k,.5));
+ const state=t=>{let k=Math.min(3,Math.floor(t*2));return advance(start[k],k,t-k*.5)};
+ const t=Number(el('time').value)/100, s=state(t), k=Math.min(3,Math.floor(2*t));
+ const line=(a,b,c,d,col)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.strokeStyle=col;ctx.stroke()};
+ ctx.font='11px monospace';ctx.fillStyle='#b8bfd1';
+ if(withdraw){ctx.fillStyle='#ffc67512';ctx.fillRect(X(.5),12,X(1)-X(.5),h-38);ctx.fillStyle='#ffc675';ctx.textAlign='center';ctx.fillText('PAUSE',X(.75),30)}
+ ctx.fillStyle='#b8bfd1';ctx.textAlign='right';
+ for(let a of [1,.8,.6,.4,.2,0,-.2]){line(X(0),Y(a),X(2),Y(a),'#30394a');ctx.fillText(a.toFixed(1),32,Y(a)+4)}
+ ctx.textAlign='center';for(let j=0;j<=4;j++){let x=X(j/2);line(x,12,x,h-28,'#30394a');ctx.fillText(j/2,x,h-9)}
+ ctx.setLineDash([4,4]);line(X(0),Y(avg(initial)),X(2),Y(avg(initial)),'#b8bfd1');ctx.setLineDash([]);
+ line(X(t),12,X(t),h-28,'#a3aabd');
+ for(let [i,col] of [[40,'#65e7ce'],[120,'#ffc675']]){
+ ctx.beginPath();ctx.lineWidth=2.5;ctx.strokeStyle=col;
+ for(let j=0;j<=200;j++){let u=j/100;ctx.lineTo(X(u),Y(state(u)[i]))}ctx.stroke();ctx.lineWidth=1;
+ ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(t),Y(s[i]),4,0,2*Math.PI);ctx.fill()}
+ el('readout').textContent='t = '+t.toFixed(2)+'  ·  #120 = '+s[120].toFixed(6)+'  ·  '+(active(120,k)?'active':'paused');
+ el('group').textContent=initial.filter((_,i)=>active(i,k)).length+' of 169 active';
+ el('note').textContent=withdraw?'Fiber 120 held '+start[1][120].toFixed(6)+' throughout its withdrawal. Its value reached '+start[3][120].toFixed(6)+' after the next half-unit of participation.':'With continued consent, fiber 120 moves from '+start[1][120].toFixed(6)+' to '+start[2][120].toFixed(6)+' during the second interval. Its participation also changes the group mean.';
+}
+for(let id of ['pause','stay']) el(id).onclick=()=>{withdraw=id==='pause';for(let j of ['pause','stay'])el(j).setAttribute('aria-pressed',String(j===id));draw()};
+el('time').oninput=draw;window.addEventListener('resize',draw);draw();
+</script></body></html>

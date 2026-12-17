@@ -1,0 +1,64 @@
+{
+  "stage": "SELF-063R15",
+  "parent": "d30a8b7e9cc790df4fe1c097223e5b7e9f52f7c2",
+  "status": "PASS",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "geometry": {
+    "source_sha256": "2fecc4ec9bbd5edb0c5509febfa8a7de032e7105aaa69bec3d1ac8682310a01b",
+    "pairs_sha256": "7f2a1c4aeab4fd64faae74587581fef5597a12e227d8e10ed3e8ad124543703f",
+    "identical_summary": true,
+    "positive_pairs": 14196,
+    "controls": {
+      "passed": true,
+      "reversed_gauss": -1,
+      "reversed_disk": -1,
+      "separated_gauss": 3.3886585544073995e-21,
+      "separated_disk": 0,
+      "coincident_disk_refused": true
+    },
+    "max_phase_drift": 1.2212453270876722e-15
+  },
+  "tolerance_absolute": 1e-10,
+  "trials": 347,
+  "checks": {
+    "mask_count": 170,
+    "edge_count": 347,
+    "dense_exponential": 347,
+    "global_mean": 347,
+    "frozen_bits": 340,
+    "identity": 4,
+    "active_mean": 346,
+    "no_influence": 339,
+    "active_energy": 345,
+    "R14": 7,
+    "withdraw_and_rejoin": 1,
+    "switching_mean": 1,
+    "detect_one_sided_leak": 1,
+    "reject_invalid_consent": 5
+  },
+  "assertions": 2600,
+  "failed": 0,
+  "max_absolute_errors": {
+    "dense_exponential": 4.862082958467795e-14,
+    "global_mean": 2.6020852139652106e-17,
+    "active_mean": 5.551115123125783e-17,
+    "active_energy": 5.329070518200751e-15,
+    "R14": 2.7755575615628914e-17,
+    "switching_mean": 4.336808689942018e-18
+  },
+  "fiber_120": [
+    0.9704461155749268,
+    0.41350913245481263,
+    0.41350913245481263,
+    0.21583103284813787,
+    0.08935867105271482
+  ],
+  "schedule": [
+    "all",
+    "0..83",
+    "42..168",
+    "all"
+  ],
+  "scope": "Synthetic Boolean masks. No authentication, custody or external finality."
+}
