@@ -1,0 +1,36 @@
+{
+  "schema": "SELF-057/1",
+  "scope": "synthetic in-memory discrete torus lift and append-only register",
+  "winding_domain": "integers -6..6 excluding zero pair; normalized by gcd",
+  "nonstationary_pairs": 168,
+  "stationary_pairs": 1,
+  "steps_per_primitive_orbit": 13,
+  "forward_reverse_trials": 168,
+  "accepted_step_records": 4368,
+  "max_history_records": 26,
+  "max_projected_closure_error": 0,
+  "assertions_total": 27553,
+  "assertions_passed": 27553,
+  "assertions_by_condition": {
+    "refusal retains state": 4368,
+    "one append": 4368,
+    "prefix retained": 4368,
+    "exact lifted displacement": 4368,
+    "stale predecessor refusal": 4368,
+    "record consistency": 4368,
+    "visible closure": 336,
+    "lifted endpoint": 336,
+    "history not erased": 336,
+    "distinct sampled orbit": 168,
+    "replay agrees": 168,
+    "stationary zero pair classified separately": 1
+  },
+  "failures": [],
+  "trust": {
+    "synthetic_geometry": "PASS",
+    "durable_history": "NOT TESTED",
+    "authentication": "NOT TESTED",
+    "external_finality": "HOLD",
+    "live_pages": "UNVERIFIED"
+  }
+}
