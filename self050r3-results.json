@@ -1,0 +1,164 @@
+{
+  "check_names": [
+    "origin_retained",
+    "at_most_one_successor",
+    "parent_ancestry",
+    "epoch_bounds",
+    "epoch_history_consistency",
+    "refusal_retained",
+    "tip_history_consistency",
+    "eligible_winner_or_original",
+    "sqlite_integrity",
+    "expected_process_exits",
+    "replay_authority_unchanged",
+    "replay_history_unchanged"
+  ],
+  "deadline_s": 30.0,
+  "inherited_sha256": {
+    "self048.py": "ef2417d516c62bd15c4ca77fa50a60aeee17e3a82b94e7d9bcc60c54975f7811",
+    "self050r1-results.json": "55934fb803cb7d8c94bb3076f217b2da6482cd2d84b4c9581430295d563bf2a4",
+    "self050r2-results.json": "36f70ad0954e455d009e79cd2a76865cb8ee07dfecef7bf3faa8ffe459c578bc",
+    "self050r2.py": "24757c991c5c08a1946b246aff07fe6b14f357bd0793b8d4f638fd7296c188d0"
+  },
+  "qualification": "pilot reexecution under R2 monitored deadline",
+  "schema": "SELF-050R3/1",
+  "scope": "local-synthetic-contention",
+  "trials": [
+    {
+      "admitted": 1,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 1.420776,
+      "epoch": 25,
+      "exitcode_census": {
+        "0": 169
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 81412,
+      "scenario": 1,
+      "tip": "C003",
+      "trial": 1
+    },
+    {
+      "admitted": 0,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 0.585723,
+      "epoch": 24,
+      "exitcode_census": {
+        "10": 169
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 81412,
+      "scenario": 2,
+      "tip": "W24",
+      "trial": 1
+    },
+    {
+      "admitted": 1,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 1.056958,
+      "epoch": 25,
+      "exitcode_census": {
+        "0": 111,
+        "12": 58
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 82424,
+      "scenario": 3,
+      "tip": "C168",
+      "trial": 1
+    },
+    {
+      "admitted": 1,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 1.279734,
+      "epoch": 25,
+      "exitcode_census": {
+        "0": 1,
+        "11": 168
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 82944,
+      "scenario": 4,
+      "tip": "C168",
+      "trial": 1
+    },
+    {
+      "admitted": 1,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 0.574909,
+      "epoch": 25,
+      "exitcode_census": {
+        "0": 168,
+        "13": 1
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 83472,
+      "scenario": 5,
+      "tip": "C003",
+      "trial": 1
+    },
+    {
+      "admitted": 0,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 1.238497,
+      "epoch": 24,
+      "exitcode_census": {
+        "12": 169
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 83888,
+      "scenario": 6,
+      "tip": "W24",
+      "trial": 1
+    },
+    {
+      "admitted": 1,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 0.512061,
+      "epoch": 25,
+      "exitcode_census": {
+        "0": 85,
+        "10": 84
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 84516,
+      "scenario": 7,
+      "tip": "C168",
+      "trial": 1
+    },
+    {
+      "admitted": 1,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "contenders": 169,
+      "elapsed_s": 1.146566,
+      "epoch": 25,
+      "exitcode_census": {
+        "0": 3,
+        "10": 56,
+        "11": 56,
+        "12": 53,
+        "13": 1
+      },
+      "failed_checks": [],
+      "rss_peak_child_kib": 85032,
+      "scenario": 8,
+      "tip": "C168",
+      "trial": 1
+    }
+  ]
+}
